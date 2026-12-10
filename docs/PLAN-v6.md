@@ -61,3 +61,7 @@ The tool's checks stay deterministic either way: the model proposes, the checks 
 - Claude's design notes: skins are CSS only (colours, type, effects); status is never carried by colour alone (a one-colour terminal skin
   cannot show green vs red), so every state has a symbol and a word; effects respect "reduce motion" and have an off switch.
 - "Health" is defined in the chat of 10 Dec (trust vs progress, two separate things); see the overview section once written.
+- Trust states (confirmed / changed / wrong / owed) are specdoctor's and Claude's business, not the map reader's. Paul: "Isn't that just for
+  specdoctor like you shouldn't see it failing, think what would someone use the map for? I think to navigate the docs and future plans or to
+  investigate and interrogate their build? Or to conceptualise and consider what to build next? Or what to delete or what to improve?"
+  The map is designed around those jobs; see "The map's jobs" once agreed.
