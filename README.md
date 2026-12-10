@@ -83,8 +83,10 @@ today. `--write` adds them.
 
 `map` writes `.specdoctor/map.html` (`-o` elsewhere): one self-contained file, no network, that opens anywhere (a phone included).
 
-- **Explore** (default): what changed this week, how the areas fit together (an area sits above what it uses), the areas with purposes and
-  pages by status. Tap an area for its pages, connections and files.
+- **Explore** (default): **the survey**, the areas drawn as land: each area a hill whose height is its size, contour lines, roads for
+  imports running downhill (north uses south), a red road where a boundary breaks, a mark for every page by status, and a live readout
+  (grid reference, elevation, the nearest area) under the pointer. Then what changed this week and the areas with purposes and pages by
+  status. Tap a hill for its area, a mark for its page.
 - **Investigate**: every feature by area, filterable by status. A page shows its body, the decisions behind it (quoted), its facts with
   their results, its files, what its code uses and is used by. A file shows its pages, imports and importers.
 - **Plan**: planned pages, what each needs first, what it would touch, plans untouched for three weeks; **Copy brief** for a plan or area.
@@ -93,7 +95,9 @@ today. `--write` adds them.
 
 Trust is not a lens: a page not confirmed right now carries one quiet "being re-checked" mark. Status is always a symbol and a word
 (● live, ◐ on-preview, ■ built, ○ planned, ✕ dropped, ↷ superseded), never colour alone. Skins (`--skin`, `"map": { "skin": ... }`, or the
-Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects follow "reduce motion" and have an off switch. `/` searches.
+Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects (contours drawing in, sheets rising as they scroll in, view transitions between pages, CRT flicker) follow "reduce motion" and
+have an off switch. `/` searches. Every section is a numbered plate (Fig. I, II, ...). Alegreya and Courier Prime are embedded (SIL OFL,
+`lib/fonts/`), so the file stays offline; it is about 300 KB.
 
 ### Switches
 
