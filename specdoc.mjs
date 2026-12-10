@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseBoundary, evalBoundary, projectModel } from './lib/project.mjs';
 import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';
+import { trailAppend } from './lib/trail.mjs';
 
 export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
 const INDEX_ORDER = ['live', 'on-preview', 'built', 'planned', 'dropped', 'superseded'];
@@ -1580,7 +1581,7 @@ export function changesSince(root, ref, pages) {
 }
 
 // Internals the v6 modules (lib/) use.
-export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules, toolCommand };
+export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules, toolCommand, stampsOf, INDEX_FILE };
 
 // ---------- CLI ----------
 
@@ -1606,18 +1607,24 @@ v6:
   suggest <id> [--write] [--json]      facts the page's text states that the code proves today
   decisions --transcript <file> [--json]   what the human said that reads like a decision, quoted verbatim
   init --hooks                         add the Claude Code hooks to .claude/settings.json (with or without --rules)
-  hook <session-start|post-tool|stop>  (run by Claude Code hooks; reads the hook JSON on stdin)`;
+  hook <session-start|post-tool|user-prompt|stop>  (run by Claude Code hooks; reads the hook JSON on stdin)
+v7:
+  serve [--port N] [--open]            the map live on http://127.0.0.1:4317 (rebuilds on change, shows the trail, takes comments); localhost only
+  comment <page-id|area:NAME|file:PATH|project> <text...>   leave a comment; the running session gets it at its next tool call or prompt
+  comments [--all] [--json]            open comments (--all adds answered and closed)
+  answer <id> <text...> | close <id>   answer a comment (status answered), or close the thread`;
 
 function parseArgs(argv) {
   const opts = { _: [], full: [], data: [] };
   const valued = { '--root': 'root', '--project': 'project', '--depth': 'depth', '-o': 'out', '--out': 'out', '--title': 'title',
     '--brief': 'brief', '--budget': 'budget', '--status': 'status', '--full': 'full', '--type': 'type', '--since': 'since', '--data': 'data',
-    '--rules': 'rules', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max' };
+    '--rules': 'rules', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write' };
+    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write', '--open': 'open' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (a === '--') { opts._.push(...argv.slice(i + 1)); break; } // everything after is text (comment, answer)
     if (a in valued) {
       if (i + 1 >= argv.length) throw new UsageError(`${a} needs a value`);
       const v = argv[++i];
@@ -1682,6 +1689,7 @@ export function main(argv, io = process) {
       const ids = rest.length ? [...new Set(rest)] : [...byId.keys()];
       for (const id of ids) if (!byId.has(id)) throw new UsageError(`no page with id "${id}"`);
       const { lines, code } = stampPages(byId, ids, projectRoot, { upgrade: opts.upgrade });
+      trailAppend(projectRoot, { session: null, kind: 'stamp', pages: ids });
       (opts.quiet ? lines.slice(-1) : lines).forEach(say);
       return code;
     }
