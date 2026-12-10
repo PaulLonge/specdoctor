@@ -6,6 +6,22 @@ One file (`specdoc.mjs`), Node 22+ built-ins only. No install, no build step. Gi
 
 Two headline checks: **stamps** say "this changed since someone last read it", **facts** say "this is still true".
 
+## Does it help an agent?
+
+A first trial on a real project (a 1,500-file TypeScript app with 53 pages): three questions about how the code behaves, each
+answered by two fresh Claude agents, one allowed the pages and one only the code.
+
+| | With pages | Code only |
+|---|---|---|
+| Tokens | 341k | 380k (**+11%**) |
+| Tool calls | 17 | 23 |
+| Time | 62 s | 114 s (**+84%**) |
+| Correct | 3 of 3 | 3 of 3 |
+
+The pages roughly halved the time and cut tokens by about 10%, with the gap widest on the harder questions (twice the steps
+code-only). Only the agents with pages also reported *why* the code is the way it is and which decisions were still open.
+Caveat: one run per question on one project; a larger trial on a well-known open-source project is planned.
+
 ## v6: the project explains itself
 
 A map of the whole codebase by intent and status (what each part is for, what is built, planned or dropped), kept true by checks against
