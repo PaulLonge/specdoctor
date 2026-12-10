@@ -120,14 +120,14 @@ test('comments: hooks deliver an open comment once per session (PostToolUse and 
   const id = /comment (\S+) on/.exec(p.run(['comment', 'view', 'check the row cap']).out)[1];
   const read = p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/db/query.ts' } });
   const ctx = read.hookSpecificOutput.additionalContext;
-  assert.match(ctx, new RegExp(`specdoctor: Paul commented on page view: "check the row cap" — reply with \`[^\`]*answer ${id} "\\.\\.\\."\` \\(or act on it, then answer\\)\\.`));
+  assert.match(ctx, new RegExp(`specdoctor: the user commented on page view: "check the row cap" — reply with \`[^\`]*answer ${id} "\\.\\.\\."\` \\(or act on it, then answer\\)\\.`));
   assert.equal(p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/db/query.ts' } }), null, 'delivered once');
   assert.equal(p.hook('user-prompt', { prompt: 'hi' }), null, 'and not again at the next prompt');
   assert.deepEqual(JSON.parse(p.run(['comments', '--json']).out)[0].delivered, [p.session]);
   assert.ok(readTrail(p.dir).some((e) => e.kind === 'comment' && e.session === p.session && e.pages?.[0] === 'view'));
   const other = p.hook('user-prompt', { prompt: 'hi' }, 'another-session');
   assert.equal(other.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
-  assert.match(other.hookSpecificOutput.additionalContext, /Paul commented on page view/);
+  assert.match(other.hookSpecificOutput.additionalContext, /the user commented on page view/);
   const s1 = p.hook('stop');
   assert.equal(s1.decision, 'block');
   assert.match(s1.reason, new RegExp(`comment ${id} on page view is still unanswered`));

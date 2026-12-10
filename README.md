@@ -150,10 +150,16 @@ specdoc close <id>
   `edit`, `create`, `owed`, `stamp`, `comment`, `stop`. The hooks write it (a few ms; never fails the session); `stamp` writes its own.
   Over 2000 lines it keeps the last 1000.
 - **Comments** are files, one per thread: `.specdoctor/inbox/<id>.json`. The PostToolUse and the new UserPromptSubmit hook hand every
-  open comment to the running session once ("Paul commented on page road-floors: ..."); the agent acts and replies with
+  open comment to the running session once ("the user commented on page road-floors: ..."); the agent acts and replies with
   `specdoc answer <id> "..."`. The Stop hook counts a delivered comment that is still open as owed. With no session running,
   `POST /api/ask` answers from the pages when `"llm": "api"` is set, otherwise queues the question as a comment for the next session.
 - `init --hooks` now adds UserPromptSubmit too; run it again in a project that has hooks.
+- **On the served map**: a green dot says it is live. The page the agent last touched glows, and each read, edit and stamp pulses
+  its page; **Where the agent is** lists the latest steps. A page or area panel shows its comment thread with Claude's answers and a
+  box to **Send to Claude** (delivered at its next step) or **Ask now**; pages and areas with open comments carry a 💬 count.
+  **Long-press an area** to add a planned page there; **long-press a page, then tap another** to say it needs that one first (written
+  as a stamped link). The map reloads itself when files change, keeping your place, and waits while you are typing.
+  The static file (`specdoc map`) has the same panel with **Copy for Claude** instead: the note, plan or link as text to paste.
 
 ## Stamps: know when a page has drifted
 

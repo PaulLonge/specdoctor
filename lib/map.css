@@ -239,3 +239,24 @@ footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui);
 .zc.absent { opacity: .06; }
 .zbox.absent { opacity: .3; }
 .zoom.past { outline: 2px dashed var(--accent); outline-offset: -2px; }
+/* live: the dot, the agent's place, pulses, comment counts, the thread and forms in the panel */
+.livedot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--soft); margin-right: 6px; vertical-align: 1px; }
+[data-live="on"] .livedot { background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 30%, transparent); }
+.zc.here { border-color: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent); }
+.zc.pulse-read { animation: pread 1.6s ease-out; }
+.zc.pulse-edit { animation: pedit 2.4s ease-out; }
+.zc.pulse-stamp { animation: pstamp 2s ease-out; }
+@keyframes pread { from { box-shadow: 0 0 0 14px color-mix(in srgb, var(--built) 60%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+@keyframes pedit { from { box-shadow: 0 0 0 18px color-mix(in srgb, var(--warn) 65%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+@keyframes pstamp { from { box-shadow: 0 0 0 14px color-mix(in srgb, var(--live) 65%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+[data-comments]::after { content: attr(data-comments) " 💬"; position: absolute; top: 6px; right: 6px; z-index: 2; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font: 600 16px/1.3 var(--ui); }
+.zoom.linking .zc { cursor: crosshair; }
+.zthread:empty { display: none; }
+.zthread { margin-top: 8px; display: grid; gap: 6px; }
+.zmsg { padding: 6px 10px; border-radius: 10px; background: var(--bg2); font-size: .88rem; }
+.zmsg.claude { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.zmsg p { margin: 4px 0 0; color: var(--ink); }
+.zsay textarea, .zpanel input { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font: .9rem/1.4 var(--ui); resize: vertical; }
+.ztrail { padding: 6px 12px; font: .86rem/1.5 var(--ui); }
+.ztrail > div { padding: 4px 0; border-top: 1px solid var(--line); }
+.ztrail > div:first-child { border-top: 0; }
