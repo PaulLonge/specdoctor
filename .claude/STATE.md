@@ -14,14 +14,12 @@ and `packages/road/docs/specdoc/`). Name chosen by Paul 10 Dec: **specdoctor** (
   The Gallery rooms isohel, kessler, betonbrut). Fonts embedded from lib/fonts (OFL).
 
 ## Next
-1. Map: Paul (10 Dec) wants the simple readable look back (not contours), plus pinch-to-zoom, 3D view; discussing the
-   "dream vision" (continuous zoom, live agent trail, time slider, blast radius, plan-by-touch) before building.
-2. VRD: v6 done on wip/specdoc-v6-main (63a0b14) and wip/specdoc-v6-road (c65f63d), not landed: both branches already
-   fail unrelated tests (main: tests/debut-variety.test.ts x2; road-slice: packages/road/tests/tokens.test.ts x1).
-   Landing = merging with a red check: needs Paul's OK. Both copies also carry the typedEquals fix (now upstream, a616b23).
-3. gymlog: v6 on main (60dc830). Re-copy the tool after the map rework (picks up a616b23's fixes too).
-4. Publish: held: commit author lines carry Paul's personal Gmail; rewrite to noreply first needs his OK. No LICENSE yet.
-5. Token trial.
+1. v7 (docs/PLAN-v7.md), step 1 done (7b1b059): plain look back, zoomable map (LOD, find, full screen), blast radius
+   ("What breaks?", "If this changes"). Next: step 2, `specdoc serve` + live trail; then comments / talk to Claude.
+2. Copies: gymlog main, VRD main + road-slice on v6; being re-copied to 7b1b059. VRD tests green on both branches
+   (dafa22f8 main, 67b61e8c road-slice).
+3. Publish: held: commit author lines carry Paul's personal Gmail; rewrite to noreply first needs his OK. No LICENSE yet.
+4. Token trial.
 
 ## Copies in other repos (not yet pointed here)
 - victory-road-daily: `tools/specdoc/` v4 on main (the show), v5.1 on road-slice (the Road).
