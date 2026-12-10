@@ -14,12 +14,14 @@ and `packages/road/docs/specdoc/`). Name chosen by Paul 10 Dec: **specdoctor** (
   The Gallery rooms isohel, kessler, betonbrut). Fonts embedded from lib/fonts (OFL).
 
 ## Next
-1. Point VRD (main + road-slice) and gymlog copies at v6. Paul said yes 10 Dec; not started because sessions in other
-   folders can't be launched over Remote Control. Start them from the desktop app (or a session in each repo).
-2. Publish: Paul said yes, but held: every commit's author line carries his personal Gmail address. Options: make it
-   public as is, or rewrite author emails to a GitHub noreply address first (rewrites pushed history: needs his OK).
-   Also no LICENSE file yet.
-3. Token trial: headless sessions on axisless/Hoop Hex with and without pages; report.
+1. Map: Paul (10 Dec) wants the simple readable look back (not contours), plus pinch-to-zoom, 3D view; discussing the
+   "dream vision" (continuous zoom, live agent trail, time slider, blast radius, plan-by-touch) before building.
+2. VRD: v6 done on wip/specdoc-v6-main (63a0b14) and wip/specdoc-v6-road (c65f63d), not landed: both branches already
+   fail unrelated tests (main: tests/debut-variety.test.ts x2; road-slice: packages/road/tests/tokens.test.ts x1).
+   Landing = merging with a red check: needs Paul's OK. Both copies also carry the typedEquals fix (now upstream, a616b23).
+3. gymlog: v6 on main (60dc830). Re-copy the tool after the map rework (picks up a616b23's fixes too).
+4. Publish: held: commit author lines carry Paul's personal Gmail; rewrite to noreply first needs his OK. No LICENSE yet.
+5. Token trial.
 
 ## Copies in other repos (not yet pointed here)
 - victory-road-daily: `tools/specdoc/` v4 on main (the show), v5.1 on road-slice (the Road).
