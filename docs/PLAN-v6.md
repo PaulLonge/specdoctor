@@ -52,3 +52,12 @@ The tool's checks stay deterministic either way: the model proposes, the checks 
 - Regex imports miss dynamic imports and aliases unless configured; real parsers fix most of it.
 - Code-map tools exist (dependency graphs, Sourcegraph, CodeSee). What is new here, as far as the research found: a map of intent and
   status, checked against the code. Say that, not "first code map".
+
+## The map's look (Paul, 10 Dec)
+- Layout by function, not by a game: "I didn't mean use game ideas I just meant in colouring and style. We should design it in the way that
+  works best". No mockup first ("I don't think a mockup is needed").
+- Skins: "the [green] and black colour from fallout and the CRT effect or idk. Or animation effects stuff like that. So yeah I meant option D
+  explore skins. Yeah several skins to choose from or built custom each time could be fun."
+- Claude's design notes: skins are CSS only (colours, type, effects); status is never carried by colour alone (a one-colour terminal skin
+  cannot show green vs red), so every state has a symbol and a word; effects respect "reduce motion" and have an off switch.
+- "Health" is defined in the chat of 10 Dec (trust vs progress, two separate things); see the overview section once written.
