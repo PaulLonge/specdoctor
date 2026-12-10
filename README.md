@@ -1,0 +1,295 @@
+# specdoc
+
+A small tool that keeps a folder of short design pages honest, and can hand any slice of them to another AI or a reviewer as one clean file.
+
+One file (`specdoc.mjs`), Node 22+ built-ins only. No install, no build step. Git is used if present, never required (only `pack --since` and `stale --diff` need it).
+
+Two headline checks: **stamps** say "this changed since someone last read it", **facts** say "this is still true".
+
+## Stamps: know when a page has drifted
+
+A page says what it depends on: other pages (`links:`) and code or data files (`code:`). Each entry can carry a **stamp**, the first 8 hex characters of a SHA-256 of what the entry pointed at when someone last read it against this page:
+
+```
+links: [starter-kits@3f2a1c9b, catch-kits@90be11d2]
+code: [src/game/command.ts@a1b2c3d4]
+```
+
+- `check` recomputes every stamp on every run. If a target changed, it warns `<file>: <target> changed since stamped`, and ends with `N pages changed since stamped (specdoc stale)`. Re-read the page against the change (`stale --since <ref>` shows the diffs), fix it if needed, then re-stamp.
+- `stamp <id>...` (or `stamp --all`) writes the current stamps into those pages' headers. Only the `links:`, `replaces:`, `about:` and `code:` lines change; everything else, line endings included, stays byte-for-byte. It prints each entry that changed, then `N pages, M entries changed, U unresolved`. An entry whose target does not resolve (no page, no file, anchor not found) is left as it is with a WARN; the rest are stamped. Exit 1 only when nothing resolved and something did not. `--quiet` prints only the summary line.
+- A file's stamp hashes its bytes with CRLF turned into LF (so a checkout on Windows matches one on Linux). A `path#anchor` stamp hashes only the anchor's extent (see Anchors).
+- A link's stamp (an entry naming a page) hashes only that page's essentials: `title`, `status`, `summary` and `superseded_by` (whitespace-normalised). Editing its body or links, or re-stamping it, never makes the pages that link to it look changed; changing what it is, or retiring it, does.
+- A live, built or on-preview page with `code:` entries and no stamps at all gets a `no stamps` warning.
+- A `code:` entry may be a folder (`src/kits/`): its stamp hashes the sorted `relpath\0filestamp` lines of every file under it (dot-folders and `node_modules` skipped), so adding, removing or editing any file changes it.
+
+Stamps need no git, survive rebases and squashes, and work on uncommitted files. Wherever an id or path is used (link checks, pack, index) the stamp is stripped.
+
+## Anchors: claim part of a file
+
+On a big shared file, a whole-file claim goes stale whenever anyone touches it. `code:`, file entries in `links:`, and fact paths accept `path#anchor`, and the stamp then covers only that part:
+
+```
+code: [src/calculations.ts#checkPR@1c2d3e4f, data/exercises.json#exercises, docs/GUIDE.md#Progression, src/legacy.js#L10-L40]
+```
+
+- `#name` in code names a **declaration**: `function`, `class`, `const`/`let`/`var` (destructuring too: `const [a, setA] = useState()` declares both), `type`, `interface`, `enum`, `def` (optionally `export`/`export default`/`async`), at any depth; or a member: a method `name(...) {` (a signature inside an interface or type), `name:`/`name?:` in an object, type or interface, a class field `name =`. A member counts only where no enclosing `{` is a function or block body, so a call, an assignment or an object built inside a function never matches. Comment lines never match; TS overload signatures are skipped.
+- **Never a silent guess.** One top-level declaration (outside every bracket, unindented) of `name` wins; otherwise exactly one declaration must match. More than one is `ambiguous anchor path#name (N matches: lines a, b): use #Parent.name or #name@<line>`. `#Parent.name` looks only inside Parent's extent (chains: `#A.B.c`); `#name@120` takes the declaration nearest line 120 (a hint, so small drifts are fine).
+- The extent starts at the doc comment directly above (one `/* */` block, or the `//` lines up to a blank or rule line like `// ----`) and decorators (editing the doc comment is editing the thing) and runs until the brackets opened after the declaration close and the statement ends: at a `;`, or a newline at bracket depth 0 unless the line ends in an operator (`=`, `=>`, `|`, `&`, `?`...) or the next starts with `.`, `|`, `&`, `?` or `:`. `function`/`class`/`interface`/`enum` and methods need their `{` first. Python: the `def`/`class` line until the next line indented no deeper.
+- **Declare-then-fill:** after `const|let|var name`, the statements right after it at the same indentation that fill it (`name.set(`/`push(`/`add(`..., `name.x =`, `name[k] =`, `Object.assign(name`, a `for` block doing so) belong to it, up to the next declaration or statement that does not.
+- Limits of the small scanner: brackets inside `'...'`, `"..."`, template literals and comments are skipped (a quote that does not close on its line, like an apostrophe in JSX text, is given up at the line end); a regex literal (a `/` after an operator or opening bracket that closes on its line) is skipped; `${...}` nesting is not understood, and `<T, U>` generics do not count as brackets.
+- `#a.b.0` or `#list[id=x]` in a `.json` file: that subtree, as written. `#Heading text` (or its slug) in a `.md` file: from that heading, any case, to the next heading of the same or higher level (so an H1 is the whole file: claim the file). `#L10-L40` (or `#L10`): a line range, fragile, for files with no symbols.
+- An anchor not found or ambiguous: ERROR on built, on-preview and live pages, WARN on planned and retired ones. `stamp` leaves it as it is.
+- `coverage` counts a file as claimed when any non-retired page claims it whole or claims any anchor in it.
+- A path may not contain `#`; an anchor in a header list may not contain `,` or `]`.
+
+**What to claim.** A page claims the one or two symbols it is *about*, its subject, not every function it mentions. Mention the others in prose, with `[[links]]` to their pages. Facts carry the "still true" checks (a fact may read any file, or be scoped to `path#name`); stamps only say "go look". A page claiming twelve symbols goes stale on every edit to any of them and teaches you to stamp without reading. `specdoc claim <id> <entry>...` / `unclaim` edit the `code:` line for you (stamping new entries, keeping line endings), so nobody scripts header edits.
+
+## Facts: know a claim is still true
+
+A ` ```facts ` block in the body holds one fact per line (blank lines and `#` comments skipped; blocks inside history are ignored):
+
+```facts
+src/world/seats.ts: FOUR_NEWCOMER_WEEKDAY = 3
+src/world/seats.ts#pickSeat: has "weekday"
+src/game/notes.ts: code-lacks "missedYou"
+src/engine/: lacks "acwr"
+src/engine/ai.ts: absent
+src/engine/load.ts: LOW_TRUST_RPE absent
+data/exercises.json: exercises.length = 239
+data/exercises.json: exercises[id=dips].holdLimitKg = 30
+```
+
+- Paths are from the project root, like `code:`. `path#anchor` scopes any fact to the anchor's extent (line numbers in messages stay the file's).
+- `has "text"` / `lacks "text"`: the literal text between the first and last `"` does / does not occur. Inside it, `\"` is a quote and `\\` a backslash; other backslashes are kept.
+- `code-has` / `code-lacks`: the same, with comments removed first: whole `//` lines and trailing `//` comments (after a space, `;` or `,`, outside quotes), `/* ... */` blocks, `<!-- -->`; `#` comments instead for `.py`, `.sh`, `.yml`, `.yaml`, `.toml`; only `<!-- -->` for `.md` and HTML-like files. So a comment saying a name was removed no longer fails `lacks`.
+- `present` / `absent`: the file, folder (or anchor) exists / does not. On a retired page, `present` holding warns as usual.
+- A folder (a path ending `/`, or naming a directory) takes `has`, `lacks`, `code-has`, `code-lacks`: every file under it is searched (dot-folders, `node_modules`, binary files and files over 1 MB skipped); a failure names the first file and line.
+- `.json` files: NAME is a dotted path (numeric parts index arrays; `list[key=value]` picks the first element whose `key`, as text, equals value, after a JSON parse of value when it parses; a last part `length` counts an array's items or an object's keys). The value is parsed as JSON when it parses, else taken as a string, and compared by `JSON.stringify`. `NAME absent`: the path does not exist.
+- Other files: NAME is an identifier. The FIRST line assigning it wins: `NAME = v`, `NAME: Type = v`, `NAME: v` (object literal, YAML), `"NAME": v`, not preceded by a word character, `$` or `.` (`==`, `===` and `=>` are not assignments). After `NAME:`, the value starts after the first `=` outside quotes and brackets (`<>` counted, so `Record<Exclude<T,'off'>, number> = {...}` works); with no such `=` it is the `NAME: v` form. Comment lines (starting `//`, `/*`, `*`, `#` or `<!--`) are skipped, so a commented-out old value never wins. The value is the rest of that line minus a trailing `//` or `#` comment (one that follows a space, `;` or `,`, outside quotes), then a trailing `,` or `;`. One pair of matching quotes is stripped from both sides. Compared as text: `4` and `4.0` differ; two keys on one line read as one value. `NAME absent`: no line assigns it (a failure gives the line).
+- built / on-preview / live: a failing fact is an ERROR `fact fails: <line> (file says <actual>)`, `(NAME not found)` or `(file not found)`. planned: not checked, unless `check --planned`, which reports failures as `INFO planned fact fails: ...` (never an error or warning; for "this gap is still there" facts). dropped / superseded: a fact that still holds is a WARN `retired page's fact still holds` (we replaced X, but the code still does X); failing ones are silent.
+- Facts are not stamped and stay in the body text (packs show them as written). `index --json` lists them per checked page as `facts: [{ line, ok, actual }]`.
+
+## Ontology: types and typed relations
+
+All optional, free text, no fixed lists:
+
+```
+---
+id: floor-9
+title: Floor 9: Ditto
+status: built
+summary: Ditto copies your last move; the swap is taught here.
+type: floor
+floor: 9
+teaches: [swap]
+uses: [dash, catching]
+replaces: [old-floor-9]
+about: [ditto-decision]
+switch: [VRD_FLOOR9, !VRD_TWO_A_DAY]
+---
+```
+
+- `type:` one word or hyphenated words. `index` gains a Type column when any page has one; `list --type` and `pack --type` filter by it.
+- `replaces: [ids]` works exactly like `links` (resolved, stamped, packed, followed by depth). WARN when a built/on-preview/live page replaces a page that is not dropped/superseded, or one whose `superseded_by` names a different page. Packs show `Replaces:` / `Replaced by` from either `replaces` or `superseded_by`.
+- `about: [ids]` is for pages this one discusses without depending on them (a decision pointing at what it retired, a live page pointing at the planned page that fixes its gap). Resolved, stamped, packed and mapped (a dotted `about` edge) like `links`, but exempt from the status rules: no "links to planned / dropped / superseded page" warnings for `about` entries, nor for `[[id]]`s to pages listed in the same page's `about`.
+- `teaches: [terms]` / `uses: [terms]`: terms, not page ids (matched case-insensitively). WARN when a non-retired page uses a term no non-retired page teaches (catches spelling slips), and when it uses a term at an order lower than every ordered page that teaches it. The order is a number in the header key `order`, or the key named by `orderKey` in `specdoc.json` (e.g. `floor`); pages without one skip the ordering rule.
+- `switch: NAME` reads `NAME` from the JSON file named by `switches` in `specdoc.json` (one your project generates). `true`, `"on"`, `"live"` mean live; `false`, `"off"`, `""` mean not live; another status word means that status. WARN when the page's status disagrees or NAME is missing; ERROR when the file is not configured, missing or invalid.
+  A list, `switch: [VRD_LOOPS, !VRD_TWO_A_DAY]`, is live when every entry holds (`!NAME` holds when NAME is off; in a list a status word other than live counts as not on). Its `switchValue` in JSON is the combined boolean (null when a name is missing).
+
+## Sibling repos
+
+`code:`, file entries in `links:` (any entry with a `/`) and fact paths may point outside the project root (`../other-repo/docs/DESIGN.md`). They are stamped and checked like any file; a missing one is a WARN `sibling not found` (never an error), and `stamp` leaves that entry as it is.
+
+## A page
+
+One markdown file per page, named `<id>.md`, anywhere under the pages root (subfolders are fine). It starts with a header between `---` lines:
+
+```
+---
+id: controls-trainer
+title: Trainer mode controls
+status: built
+summary: One gesture per role; one stroke, fires on lift; where you draw only aims.
+links: [kits-floors-1-10@3f2a1c9b, floors-1-10@0c41d7aa]
+code: [src/game/command.ts@a1b2c3d4]
+superseded_by:
+---
+Body in markdown. Inline references to other pages are written [[page-id]].
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `id` | yes | Must equal the file name without `.md`. Unique across the folder. |
+| `title` | yes | Human title. Used as the heading in packs. |
+| `status` | yes | One of `planned`, `built`, `on-preview`, `live`, `dropped`, `superseded`. |
+| `summary` | yes | One line. Shown in the index and in pack summary tables. |
+| `links` | no | Page ids this page depends on, each optionally `@stamp`. |
+| `code` | no | Paths relative to the project root that the page describes (files, folders or `path#anchor`), each optionally `@stamp`. |
+| `superseded_by` | no | Page id. Required when `status: superseded`. |
+
+Header syntax is deliberately tiny: `key: value` per line, lists as `[a, b, c]`, an empty value means "not set". It is not YAML, but one pair of matching surrounding quotes is stripped from a single value (`title: "A: B"` is `A: B`). (`verified`, free text, is still accepted on older pages.)
+
+Statuses have no word for "on main but not deployed" or "live but known wrong": use the nearest status and say it in the body; a known gap is a `planned` page that the live page names in `about:`.
+
+Every `.md` file under the root is a page, except the generated `INDEX.md` at the root, anything under `briefs/` (see pack), and saved packs (files whose first line starts with `<!-- specdoc pack`). Folders starting with `.` are skipped. Other header keys are described under Ontology above.
+
+History you want to keep but not hand to a reviewer goes between `<!-- history -->` and `<!-- /history -->`: packs leave it out, and it does not count towards the word limit.
+
+## Commands
+
+```
+node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] ...
+```
+
+- `--root` is the pages folder; default `docs/pages` (relative to where you run it).
+- The project root (for `code:` paths) is the nearest folder above the pages root holding `.git`; if there is none, the nearest holding `package.json`. `--project <dir>` overrides.
+- Optional `specdoc.json` in the pages root: `maxWords` (default 900), `orderKey` (default `order`), `switches` (path from the project root), `coverage` (see below). Unknown keys are a warning.
+
+### check [--json] [--planned]
+
+Validates every page and brief. Prints `ERROR|WARN <file>: <message>` per finding (every one, so a page with three broken links shows three, and its facts are still checked), then `N pages changed since stamped (specdoc stale)` when any are, then a count line. Never writes files. `--planned` adds `INFO` lines for failing facts on planned pages (and `, N info` to the count, `info` to the JSON).
+
+Errors (exit 1):
+- missing or malformed header; missing required field; `id` not matching the file name; duplicate id; `status` not in the list
+- a `links` entry or body `[[id]]` that names no page; `superseded` without a resolving `superseded_by`
+- an unclosed history block; a failing fact on an active page, or a malformed fact line; a `links`/`replaces` file inside the project that does not exist; an anchor not found on an active page
+- a `switch:` with no switches file configured, or a missing or invalid one
+- a brief with no header, no `title` or `ids`, or an id / `full` entry / `[[id]]` that names no page
+
+Warnings (exit 0 if there are no errors):
+- a stamp that no longer matches; an active page with `code:` and no stamps; a retired page's fact that still holds
+- `replaces`, `teaches`/`uses` and `switch` disagreements (see Ontology); a non-number order; a missing sibling path
+- a saved pack inside the pages root
+- body (history excluded) longer than `maxWords`; a `code:` path that does not exist; an anchor not found on a planned or retired page
+- a live, built or on-preview page linking to a dropped or superseded page; a live page linking to a planned page (both end `(use about: for a reference)`)
+- `possible duplicate of <id>`: two non-retired pages (or two retired ones) with the same title (case and punctuation ignored), or the same `code:` set of 2+ entries (non-retired pages: only when they also share a `type`, since a decision and the mechanism it governs often claim the same files)
+- `superseded_by` naming a page that is itself dropped or superseded
+- `TODO`, `TBD`, `???` or `NEEDS CLARIFICATION` in a live, built or on-preview body (outside code fences)
+- `INDEX.md` missing or out of date; unknown header keys; a brief missing its `## Asking` or `## Questions` section
+
+`--json` prints `{ "ok": bool, "errors": [...], "warnings": [...] }`; each finding has `level`, `file`, `id`, `message`.
+
+Exit codes: 0 clean or warnings only, 1 errors, 2 usage error (bad command or option, pages root not found, bad `specdoc.json`, unknown id).
+
+### stamp <id>... | --all [--quiet] | --upgrade [<id>...]
+
+See Stamps above. `--upgrade` rewrites only link stamps written by v4 that are still fresh (nothing changed, so no re-read is needed) to the v5 form, and prints `upgraded N link stamps in M pages`.
+
+### claim <id> <entry>... | unclaim <id> <entry>...
+
+Adds entries to (or removes them from) a page's `code:` line; only that line changes (one is added before the closing `---` when there is none), line endings kept. A new entry is stamped when it resolves; one that does not (missing file, anchor not found or ambiguous) is added unstamped with a WARN. Prints one line per entry. Exit 1 when an entry did not resolve or, for `unclaim`, was not claimed.
+
+### stale [--since <ref | YYYY-MM-DD>] [--diff] [--json]
+
+The re-reading list: every page with "changed since stamped" entries, `<file> (<status>)` then the entries, then `N pages, M entries changed since stamped`. With `--since <ref>` (a git ref or a date, as for `pack`), each changed file entry is followed by its `git diff <ref>` hunks (`--diff` alone diffs against `HEAD`); for an anchor, only the hunks that overlap the anchor's current lines, clipped to the lines inside it (git merges nearby changes into one hunk; the `@@` header is git's). `--diff` needs git (usage error without). `--json`: `[{ id, file, status, entries: [{ key, target, diff? }] }]`. Always exit 0.
+
+### index [--stdout | --json]
+
+Writes `INDEX.md` in the pages root: a generated-file notice, then one table per status in the order live, on-preview, built, planned, dropped, superseded (empty ones skipped), columns id (linked), title, summary, sorted by id. Deterministic, so `check` compares it byte-for-byte. `--stdout` prints it instead.
+
+`--json` prints (and writes nothing) an array, in the same order, of `{ id, title, status, summary, file, links, code, stale }`; `stale` lists the entries whose stamp no longer matches. Keys a page has are added: `type`, `replaces`, `teaches`, `uses`, `switch` + `switchValue` (null when missing), `facts`.
+
+### list [--status s[,s]] [--type t[,t]] [--json]
+
+One line per page, `id  status  title`, optionally filtered by status and type. `--json` gives the same records as `index --json`.
+
+### coverage [--json]
+
+Needs `"coverage": { "src": ["src", "scripts"], "ignore": ["**/*.test.ts"] }` in `specdoc.json` (exit 2 without it). Lists every file under the `src` folders (dot-folders and `node_modules` skipped) that no non-retired page's `code:` claims (a folder entry claims everything under it), then the files claimed only by dropped/superseded pages (code left behind), then (when there are any; informational) the files claimed only through anchors, with the anchors (`anchorsOnly` in JSON). Grouped by folder, then `N files, M claimed, K unclaimed, R claimed only by retired pages[, A only through anchors]`. Globs match the project-relative path: `*` (no slash), `**` (anything), `?`. A report, not a gate: always exit 0.
+
+### pack
+
+```
+node specdoc.mjs pack [<id>...] [--brief <name>] [--type t[,t]] [--since <ref|YYYY-MM-DD>] [--depth N] [--title "..."]
+                      [-o <file>] [--full <ids>] [--full-links] [--history] [--budget <tokens>] [--data <path[#a.b]>] [--mermaid]
+```
+
+Joins the named pages (plus every non-retired page of the `--type`s), and the pages they link to (header `links`/`replaces` and body `[[id]]`) up to `--depth` levels (default 1), into ONE standalone markdown file:
+
+- first line `<!-- specdoc pack: generated <date>, do not edit; regenerate with specdoc pack -->`. **Packs are regenerated, never committed as docs**: one saved under the pages root is skipped as a page and warned about.
+- `# title` (if any), then `Packed <date> from <commit>` (`+dirty` when the pages root has uncommitted changes; just `Packed <date>` without git; UTC)
+- named pages (and any given by `--full a,b`) in full, each as `## <title> (<status>)`, then `Replaced by ...` / `Replaces: ...` lines where they apply, then the body
+- pages pulled in only by links go in one table at the end, `## Also referenced` (title, status, summary). `--full-links` shows them in full instead
+- dropped and superseded pages pulled in only by links are left out, and listed at the end (and on stderr); name them to include them
+- `[[id]]` becomes the page's title in bold, or `**<title>** (not included)` when that page is not in the pack; headings in a body are pushed down two levels
+- headers are stripped (`code` and stamps never appear); history blocks are left out unless `--history`
+- order: named pages as given, then linked pages breadth-first in order of first mention (header links, then body references)
+
+On stderr: an estimated size (words x 1.35 tokens) and words per page. `--budget <tokens>` exits 1, writing nothing, when the pack would be bigger.
+
+- `--since <ref | YYYY-MM-DD>` (needs git; a date means the last commit before 00:00 UTC that day) adds `## What changed since ...` after the Asking text: a `Page | Change` table (`new`, `removed`, `status a -> b`, `edited`, `renamed id a -> b`) comparing the pages at that commit with the working tree. With no ids, brief or `--type`, the new and changed pages become the named pages.
+- `--data <path>` or `<file.json#dotted.path>` (repeatable or comma-separated; or `data: [..]` in a brief) adds a `## Data` section before the Questions: the file, or that JSON subtree, in a fenced block. Counted in the size and budget.
+- `--mermaid` adds a `## Map` (before the Questions): a Mermaid flowchart of the pack's pages only, with link edges, dashed `replaces` edges and teaches-to-uses edges labelled with the term.
+
+**Briefs.** A saved recipe for a pack lives in `<root>/briefs/<name>.md`:
+
+```
+---
+title: Controls review
+ids: [controls-trainer, beam]
+depth: 1
+full: [starter-kits]
+---
+## Asking
+Who you are writing for and what you want from them. [[id]] links work here.
+
+## Questions
+1. The numbered questions, answered after reading everything.
+```
+
+`pack --brief <name>` prints the title, the `## Asking` section, the pages, then the `## Questions` section last. Ids, `--depth`, `--title`, `--full` and `--data` on the command line override the brief's.
+
+## Starting a project
+
+Rules you need without knowing you need them belong in the file every AI session reads (`CLAUDE.md`, `AGENTS.md`), not behind a page. Set them up first, before any code:
+
+1. Copy `specdoc.mjs` into the project (e.g. `tools/specdoc/specdoc.mjs`). Copy the tests too if you want them.
+2. `node tools/specdoc/specdoc.mjs init --rules CLAUDE.md` creates `docs/pages/`, `specdoc.json` (coverage `src` guessed from `src/`, `lib/`, `app/`) and `INDEX.md`, never overwriting a file, and writes the rules block below into `CLAUDE.md` between `<!-- specdoc:rules -->` and `<!-- /specdoc:rules -->`: appended after one blank line, or replaced between the markers on a re-run, keeping the file's line endings. The file is added to `"rules"` in `specdoc.json`, and `check` then warns when its block differs from the current rules. `specdoc rules` prints the block.
+   - The path is from the project root. If that file does not exist there but one of the same name does in a subfolder (an app nested in a repo), `init` refuses: `did you mean gymlog/CLAUDE.md?`. Likewise `init` without `--root`, when `docs/pages` has no `specdoc.json` but one exists elsewhere in the project: `did you mean --root gymlog/docs/pages?`. `--force` creates it anyway.
+   - When the pages root is not `docs/pages`, the rules' Tool line carries `--root <root>`, so every command in them works as written from the project root.
+   - When the tool lives inside the project, `init` also adds `<tool dir>/*.mjs text eol=lf` to `.gitattributes` (unless a line with `eol=lf` already covers it): a CRLF checkout breaks the `#!` line when a test runner imports the tool.
+3. Write the first pages, `status: planned`, before the code they describe. Run `index` and `check`; add `check` to the test run (it exits 1 on errors).
+4. When something lands: update `status`, re-read the page against the code, add facts, `stamp` it, run `index`. To brief a reviewer: `pack --brief <name>`.
+
+The rules block, with `<root>` and `<tool>` filled in as the defaults (`init` and `rules` fill in your project's paths):
+
+````markdown
+## Design pages (specdoc)
+Tool: `node tools/specdoc/specdoc.mjs` (below: `specdoc`).
+Design lives in `docs/pages/` as small pages, one thing each; `docs/pages/INDEX.md` is generated. These rules bind every session and agent.
+1. **Page before code.** Before building anything, find its page (INDEX.md or `specdoc list --json`). None: write one with `status: planned` first.
+2. **Decisions get pages the same session.** A choice the human makes in chat becomes (or updates) a page with `type: decision`, quoting them and dated.
+   Never leave a decision only in chat, a commit message or STATE.md.
+3. **Built means proved.** When something is built: set the status, claim what the page is about (`specdoc claim <id> <path>`; in a big shared file
+   `path#symbol`, not the whole file; its subject, not every function it mentions), put the numbers and claims the page makes in a ```facts block,
+   then `specdoc stamp <id>` and `specdoc index`. Never say "built" or "live" from memory: read the page and run `specdoc check`.
+4. **A failing fact is a real disagreement.** Fix the code or the page (and say which, and why); never delete a fact to make check pass.
+5. **Replacing something:** the new page lists it in `replaces:`; the old page becomes `superseded` and keeps facts describing the OLD behaviour, so
+   check warns while the old code still runs. Remove the old code, or record on the page why it stays.
+6. **"Changed since stamped"** means re-read the page against the change, fix it, then stamp. Never stamp without reading.
+7. **Keep pages small** (under ~300 words); point at code instead of copying it; numbers that must be stated go in facts.
+8. **Handing work to another AI or a person:** `specdoc pack <ids>` (or `--brief <name>`, `--since <date>`). Packs are regenerated, never saved as docs.
+9. **Work-state files** (STATE.md and the like) hold only what is in flight. What is built, live, planned or dropped is the index, not a list there.
+10. `specdoc check` runs with the tests; errors fail them. `specdoc coverage` lists code no page describes: give new code a page.
+````
+
+Parallel writers: give each agent disjoint page types (not just folders) and one owner per page; let the lead stamp after merging (stamps in headers conflict even when the text agrees).
+
+## Upgrading from v4
+
+Replace `specdoc.mjs`; nothing breaks and no wall of warnings appears:
+
+- **Link stamps** written by v4 (whole linked page) are still accepted while fresh; `stamp` writes the new essentials form as pages are re-stamped. `stamp --upgrade` converts every still-fresh one at once, with no re-reading needed.
+- **Rules block:** the text changed, so `check` warns `rules block in CLAUDE.md is out of date` once. Run `init --rules CLAUDE.md` again to refresh it (and get the `.gitattributes` line).
+- **Quoted header values** now lose their quotes, so `INDEX.md` may be out of date once: run `index`. In `has "..."`, `\"` and `\\` are now escapes.
+- **Stale noise on big files:** when one shared file keeps flagging dozens of pages, move those claims to anchors (`types.ts#Session`) and re-stamp; `stale --since <ref>` shows what to re-read.
+- New warnings only where something is likely wrong: `possible duplicate of <id>`.
+- **v5.1** (after the first real use): an anchor matching several declarations is now an error naming them (it used to pick one silently); fix with `#Parent.name`. Extents now include the doc comment above and declare-then-fill statements, so anchor stamps change once: re-read and re-stamp.
+
+## Tests
+
+```
+node --test "tools/specdoc/*.test.mjs"
+```
+
+(Node 22+ treats `--test` arguments as file globs, so a bare directory like `tools/specdoc/` does not work.)
