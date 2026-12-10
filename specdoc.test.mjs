@@ -806,6 +806,38 @@ test('coverage: directory claim, ignore glob, retired-only files, totals; exit 2
   p.cleanup();
 });
 
+test('coverage: a src entry may be a file (a tool at the root); a missing one is a usage error', () => {
+  const p = project();
+  for (const f of ['tool.mjs', 'lib/a.mjs', 'lib/a.test.mjs', 'other.mjs']) put(p, f, f);
+  p.write('specdoc.json', JSON.stringify({ coverage: { src: ['tool.mjs', 'lib'], ignore: ['**/*.test.mjs'] } }));
+  p.page('tool', { code: '[tool.mjs]' });
+  const j = JSON.parse(p.run('coverage', '--json').out);
+  assert.deepEqual(j, { files: 2, claimed: ['tool.mjs'], unclaimed: ['lib/a.mjs'], retiredOnly: [] });
+  p.write('specdoc.json', JSON.stringify({ coverage: { src: ['gone.mjs'] } }));
+  const r = p.run('coverage');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /coverage src "gone.mjs" not found/);
+  p.cleanup();
+});
+
+test('code is literal: [[id]] and TODO inside inline code or a fence are not references or markers (a page can show the syntax)', () => {
+  assert.deepEqual(bodyRefs('see [[b]]; write `[[id]]` or ``[[x]]``\n```\n[[c]]\n```\n[[d]]'), ['b', 'd']);
+  const p = cleanProject(({ page }) => {
+    page('b');
+    page('a', {}, 'Links are written `[[id]]`; a `TODO` in code is fine; history goes after `<!-- history -->`. See [[b]].\n\n```\n[[nope]] TBD\n```\n<!-- history -->\nOld notes.\n<!-- /history -->');
+  });
+  const r = p.run('check');
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /names no page|leftover markers/);
+  const pack = p.run('pack', 'a').out;
+  assert.match(pack, /`\[\[id\]\]`/, 'inline code kept as written');
+  assert.match(pack, /\[\[nope\]\] TBD/, 'fenced code kept as written');
+  assert.match(pack, /See \*\*Title b\*\*/);
+  assert.doesNotMatch(pack, /Old .*notes/, 'a real history block is still left out');
+  assert.match(stripHistory('a `<!-- history -->` b\n<!-- history -->\nx\n<!-- /history -->\nc'), /^a `<!-- history -->` b\n\nc$/);
+  p.cleanup();
+});
+
 test('directory stamps: a code: folder stamps, and changes when a file under it changes', () => {
   const p = cleanProject(({ page, dir }) => {
     fs.mkdirSync(path.join(dir, 'src', 'kit', 'deep'), { recursive: true });
@@ -1010,12 +1042,13 @@ test('init on an empty project creates the root, specdoc.json (src guessed) and 
   fs.writeFileSync(path.join(p.dir, 'lib'), 'a file, not a folder');
   const r = p.run('init');
   assert.equal(r.code, 0, r.err);
-  assert.equal(r.out, 'created docs/pages\ncreated docs/pages/specdoc.json\ncreated docs/pages/INDEX.md\n');
+  assert.equal(r.out, 'created docs/pages\ncreated docs/pages/specdoc.json\ncreated docs/pages/INDEX.md\ncreated .gitignore: .specdoctor/\n');
+  assert.equal(fs.readFileSync(path.join(p.dir, '.gitignore'), 'utf8'), '.specdoctor/\n', 'local state (map, trail, comments) is never committed');
   assert.deepEqual(JSON.parse(p.read('specdoc.json')), { coverage: { src: ['src', 'app'], ignore: [] } });
   assert.match(p.run('check').out, /^0 pages, 0 errors, 0 warnings$/m);
   assert.equal(p.run('coverage').code, 0);
   const before = [p.read('specdoc.json'), p.read('INDEX.md')];
-  assert.equal(p.run('init').out, 'left alone docs/pages\nleft alone docs/pages/specdoc.json\nleft alone docs/pages/INDEX.md\n');
+  assert.equal(p.run('init').out, 'left alone docs/pages\nleft alone docs/pages/specdoc.json\nleft alone docs/pages/INDEX.md\nleft alone .gitignore (already ignores .specdoctor/)\n');
   assert.deepEqual([p.read('specdoc.json'), p.read('INDEX.md')], before);
   const bare = project();
   fs.rmSync(bare.pages, { recursive: true });
@@ -1031,9 +1064,11 @@ test('init --rules: appends to a CRLF file keeping CRLF, re-run is a no-op, repl
   p.page('a');
   p.run('index');
   put(p, 'CLAUDE.md', '# Project\r\nRule one.\r\n\r\n\r\n');
+  put(p, '.gitignore', 'node_modules/\r\n.env');
   const r = p.run('init', '--rules', 'CLAUDE.md');
   assert.equal(r.code, 0, r.err);
-  assert.equal(r.out, 'left alone docs/pages\ncreated docs/pages/specdoc.json\nleft alone docs/pages/INDEX.md\nappended rules block to CLAUDE.md\n');
+  assert.equal(r.out, 'left alone docs/pages\ncreated docs/pages/specdoc.json\nleft alone docs/pages/INDEX.md\nappended rules block to CLAUDE.md\nappended to .gitignore: .specdoctor/\n');
+  assert.equal(fs.readFileSync(path.join(p.dir, '.gitignore'), 'utf8'), 'node_modules/\r\n.env\r\n.specdoctor/\r\n', 'CRLF kept');
   const claude = () => fs.readFileSync(path.join(p.dir, 'CLAUDE.md'), 'utf8');
   assert.equal(claude(), `# Project\r\nRule one.\r\n\r\n${BLOCK_FOR(p, '\r\n')}\r\n`);
   assert.deepEqual(JSON.parse(p.read('specdoc.json')).rules, ['CLAUDE.md']);
@@ -1075,6 +1110,13 @@ test('rules prints the block with <root> and <tool> filled in from the project r
 test('README carries the current rules text with the default paths', { skip: !fs.existsSync(path.join(path.dirname(TOOL), 'README.md')) && 'README.md not copied' }, () => {
   const readme = fs.readFileSync(path.join(path.dirname(TOOL), 'README.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(readme.includes(rulesText('docs/pages', 'node tools/specdoc/specdoc.mjs')), 'README rules block is out of date: paste `rules` output');
+});
+
+// specdoctor keeps its own design pages (dogfooding): they must check clean. Skipped in a vendored copy, which has no pages.
+const OWN_PAGES = path.join(path.dirname(TOOL), 'docs', 'pages', 'specdoc.json');
+test('specdoctor\'s own pages check clean', { skip: !fs.existsSync(OWN_PAGES) && 'no docs/pages next to the tool' }, () => {
+  const r = spawnSync(process.execPath, [TOOL, 'check'], { cwd: path.dirname(TOOL), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 // ---------- v5 ----------

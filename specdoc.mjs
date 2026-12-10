@@ -69,16 +69,34 @@ export function parseHeader(text) {
   return { fields, raw, body: lines.slice(end + 1).join('\n') };
 }
 
-// Unique [[id]] references in a body, in order of appearance.
+// A body with fenced code blocks and `inline code` blanked out (same length, newlines kept), so syntax shown as code is
+// not read as syntax: [[id]] references, history markers and leftover markers are read from this.
+const INLINE_CODE = /(`+)[^`\n]*?\1/g;
+function proseOnly(body) {
+  let fenced = false;
+  const blank = (s) => s.replace(/[^\n]/g, ' ');
+  return body.split('\n').map((line) => {
+    if (FENCE.test(line)) { fenced = !fenced; return blank(line); }
+    return fenced ? blank(line) : line.replace(INLINE_CODE, blank);
+  }).join('\n');
+}
+
+// Unique [[id]] references in a body, in order of appearance (not inside code: a page may show the syntax as an example).
 export function bodyRefs(body) {
-  return [...new Set([...body.matchAll(REF)].map((m) => m[1]))];
+  return [...new Set([...proseOnly(body).matchAll(REF)].map((m) => m[1]))];
 }
 
 export const splitStamp = (entry) => {
   const m = STAMPED.exec(entry);
   return m ? { target: m[1], stamp: m[2] } : { target: entry, stamp: null };
 };
-export const stripHistory = (body) => body.replace(HISTORY_BLOCK, '');
+// The body without its history blocks (markers shown as code do not count).
+export const stripHistory = (body) => {
+  const cuts = [...proseOnly(body).matchAll(HISTORY_BLOCK)];
+  let out = '', at = 0;
+  for (const m of cuts) { out += body.slice(at, m.index); at = m.index + m[0].length; }
+  return out + body.slice(at);
+};
 const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
 const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 const splitList = (v) => asList(v).flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
@@ -99,7 +117,7 @@ const isOutside = (projectRoot, target) => {
 // Problem with the history markers in a body, or null.
 function historyProblem(body) {
   let open = false;
-  for (const m of body.matchAll(HISTORY_TAG)) {
+  for (const m of proseOnly(body).matchAll(HISTORY_TAG)) {
     if (m[1] && !open) return '<!-- /history --> without an opening <!-- history -->';
     if (!m[1] && open) return 'unclosed <!-- history --> block (a second one opens before it closes)';
     open = !m[1];
@@ -107,14 +125,10 @@ function historyProblem(body) {
   return open ? 'unclosed <!-- history --> block' : null;
 }
 
-// Leftover markers (TODO, TBD, ???, NEEDS CLARIFICATION) outside code fences, unique, in order.
+// Leftover markers (TODO, TBD, ???, NEEDS CLARIFICATION) outside code (fences and inline), unique, in order.
 function leftoverMarkers(body) {
   const found = new Set();
-  let fenced = false;
-  for (const line of body.split('\n')) {
-    if (FENCE.test(line)) { fenced = !fenced; continue; }
-    if (!fenced) for (const m of line.matchAll(MARKERS)) found.add(m[0]);
-  }
+  for (const m of proseOnly(body).matchAll(MARKERS)) found.add(m[0]);
   return [...found];
 }
 
@@ -792,7 +806,7 @@ export function loadConfig(root) {
   }
   if (data.coverage !== undefined) {
     const c = data.coverage;
-    if (!c || !isStrings(c.src) || (c.ignore !== undefined && !isStrings(c.ignore))) bad('coverage must be { "src": ["dir", ...], "ignore": ["glob", ...] }');
+    if (!c || !isStrings(c.src) || (c.ignore !== undefined && !isStrings(c.ignore))) bad('coverage must be { "src": ["dir or file", ...], "ignore": ["glob", ...] }');
     config.coverage = c;
   }
   if (data.rules !== undefined) {
@@ -1179,8 +1193,9 @@ export function coverage(pages, projectRoot, cfg) {
   const files = new Set();
   for (const d of cfg.src) {
     const abs = path.resolve(projectRoot, d);
-    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new UsageError(`coverage src "${d}" is not a folder`);
-    for (const f of walkFiles(abs)) files.add(slash(path.relative(projectRoot, f)));
+    if (!fs.existsSync(abs)) throw new UsageError(`coverage src "${d}" not found`);
+    // a folder: every file under it; a file (a tool that lives at the root, say): that file
+    for (const f of fs.statSync(abs).isDirectory() ? walkFiles(abs) : [abs]) files.add(slash(path.relative(projectRoot, f)));
   }
   const all = [...files].filter((f) => !ignore.some((re) => re.test(f))).sort();
   const claims = pages.flatMap((p) => p.code.map((c) => {
@@ -1309,6 +1324,18 @@ function gitattributes(projectRoot, dir) {
   return `${old === null ? 'created' : 'appended to'} .gitattributes: ${want}`;
 }
 
+// Makes .gitignore ignore `.specdoctor/` (the map, the trail, comments, serve.json: local state, never committed), in a git
+// project. `stamp` and the hooks write the trail there, so without this the first stamp leaves an untracked folder.
+function gitignoreState(projectRoot) {
+  if (!fs.existsSync(path.join(projectRoot, '.git'))) return null;
+  const abs = path.join(projectRoot, '.gitignore');
+  const old = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  if ((old || '').split(/\r?\n/).some((l) => /^\/?\.specdoctor\/?\s*$/.test(l.trim()))) return 'left alone .gitignore (already ignores .specdoctor/)';
+  const eol = old && old.includes('\r\n') ? '\r\n' : '\n';
+  fs.writeFileSync(abs, (old || '') + (old && !old.endsWith('\n') ? eol : '') + '.specdoctor/' + eol);
+  return `${old === null ? 'created' : 'appended to'} .gitignore: .specdoctor/`;
+}
+
 // Sets up a project: pages root, specdoc.json, INDEX.md (never overwritten), with rulesFile the rules block, and when the tool
 // lives inside the project a .gitattributes line. Returns one line per file: what was created, updated or left alone.
 // A rulesFile missing at the project root while one of that name exists in a subfolder is a usage error, unless force.
@@ -1347,6 +1374,8 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
   }
   const toolDir = path.dirname(fileURLToPath(import.meta.url));
   if (!isOutside(projectRoot, toolDir)) out.push(gitattributes(projectRoot, slash(path.relative(projectRoot, toolDir))));
+  const ignored = gitignoreState(projectRoot);
+  if (ignored) out.push(ignored);
   return out;
 }
 
@@ -1390,7 +1419,8 @@ function packBody(body, included, { history = false, shift = 2, byId } = {}) {
   return (history ? body : stripHistory(body)).split(/\r?\n/).map((line) => {
     if (FENCE.test(line)) fenced = !fenced;
     if (!fenced && shift) line = line.replace(/^(#{1,6})(?=\s)/, (h) => '#'.repeat(Math.min(6, h.length + shift)));
-    return line.replace(REF, (_, id) => refText(id, included, byId));
+    if (fenced || FENCE.test(line)) return line;
+    return line.split(/(`+[^`]*?`+)/).map((s, i) => (i % 2 ? s : s.replace(REF, (_, id) => refText(id, included, byId)))).join('');
   }).join('\n').trim();
 }
 

@@ -1,0 +1,17 @@
+---
+id: boundaries
+title: Boundary facts
+status: built
+summary: The intended shape as facts (area a never uses b, uses only, uses nothing, only via), proved by check from the import graph.
+area: model
+code: [lib/project.mjs#parseBoundary@c1f63c59, lib/project.mjs#evalBoundary@f098cff4, lib/project.mjs#areaEdges@d7a6c015]
+---
+Four forms: `area A uses B only via "spec"`, `area A never uses B`, `area A uses only B, C`, `area A uses nothing`. A break is a
+failing fact naming each import that breaks it (`file:line imports "spec"`), and the map draws it as a dashed red arrow.
+
+This repo's own shape is on [[architecture]].
+
+```facts
+lib/project.mjs#parseBoundary: has "never\s+uses"
+lib/project.mjs#evalBoundary: has "imports \"${first.spec}\""
+```

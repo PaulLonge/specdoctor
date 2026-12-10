@@ -464,3 +464,11 @@ test('serve: createThread feeds the same files the CLI reads (library and CLI ag
   assert.ok(JSON.parse(p.run(['comments', '--json']).out).some((x) => x.id === t.id));
   p.done();
 });
+
+test('map: every tool command the map tells you to run is a real command', () => {
+  const js = fs.readFileSync(path.join(path.dirname(TOOL), 'lib', 'map.js'), 'utf8');
+  const named = [...js.matchAll(/D\.project\.tool \+ ' ([a-z-]+)/g)].map((m) => m[1]);
+  assert.ok(named.length >= 3, 'found the commands the map names');
+  const usage = spawnSync(process.execPath, [TOOL], { encoding: 'utf8' }).stderr;
+  for (const c of new Set(named)) assert.match(usage, new RegExp(`^  ${c}\\b`, 'm'), `map.js names "${c}", which is not a command`);
+});

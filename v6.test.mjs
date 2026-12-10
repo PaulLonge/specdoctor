@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { deriveAreas, jsImports, pyImports, importGraph, areaEdges, loadAreas, parseBoundary, regexSymbols } from './lib/project.mjs';
+import { deriveAreas, jsImports, pyImports, importGraph, areaEdges, loadAreas, parseBoundary, regexSymbols, placeLabel, areaOf } from './lib/project.mjs';
 import { decisionQuotes, humanMessages } from './lib/decisions.mjs';
 import { mergeHooks } from './lib/hooks.mjs';
 
@@ -311,4 +311,11 @@ test('overview: coverage.ignore files are not owed, pages in no area are counted
   const r = p.run(['hook', 'post-tool'], JSON.stringify({ session_id: `ig-${path.basename(p.dir)}`, cwd: p.dir, tool_name: 'Write', tool_input: { file_path: 'src/ui/__tests__/new.test.ts' }, tool_response: { type: 'create' } }));
   assert.doesNotMatch(r.out, /no page claims/, 'an ignored new file is not flagged');
   p.done();
+});
+
+test('areas may name single files: areaOf finds them, and they read as files (no trailing slash)', () => {
+  const files = ['tool.mjs', 'lib/a.mjs', 'lib/b.mjs'];
+  const areas = loadAreas({ areas: { core: ['tool.mjs'], lib: 'lib', b: ['lib/b.mjs'] } }, files);
+  assert.deepEqual(files.map((f) => areaOf(f, areas)?.name), ['core', 'lib', 'b']);
+  assert.deepEqual(['tool.mjs', 'lib', ''].map((f) => placeLabel(f, files)), ['tool.mjs', 'lib/', '(root)']);
 });
