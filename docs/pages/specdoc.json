@@ -18,8 +18,8 @@
     "model": { "folders": ["lib/project.mjs", "lib/langs.mjs", "lib/overview.mjs"], "purpose": "The project model: files, areas, claims, the import graph, boundaries, and the one-screen overview." },
     "agent": { "folders": ["lib/hooks.mjs", "lib/survey.mjs", "lib/decisions.mjs"], "purpose": "What helps the running agent: Claude Code hooks, survey and suggest, decisions from chat." },
     "llm": { "folders": ["lib/llm.mjs"], "purpose": "The optional model call (llm \"api\"): plain fetch to the Messages API, off by default." },
-    "map": { "folders": ["lib/map.mjs", "lib/map.js", "lib/map.css", "lib/history.mjs"], "purpose": "The map: one self-contained HTML file, its client, the time slider history and This change." },
+    "map": { "folders": ["lib/map.mjs", "lib/map.js", "lib/map-place.js", "lib/map.css", "lib/history.mjs"], "purpose": "The map: one self-contained HTML file, its client, the time slider history and This change." },
     "live": { "folders": ["lib/serve.mjs", "lib/trail.mjs", "lib/inbox.mjs", "lib/changes.mjs"], "purpose": "specdoc serve: the live map on 127.0.0.1, the trail, the comments inbox, changes on this branch." }
   },
-  "entries": ["lib/map.js"]
+  "entries": ["lib/map.js", "lib/map-place.js"]
 }

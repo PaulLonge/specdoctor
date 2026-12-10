@@ -4,22 +4,22 @@
   --live: #2f7d4f; --preview: #7a5ab8; --built: #2c5d8a; --planned: #8a7f72; --dropped: #a33b2b; --superseded: #8a6a2a; --warn: #a33b2b;
   --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; --radius: 10px; --shadow: 0 1px 0 rgba(60, 40, 20, .08), 0 2px 10px rgba(60, 40, 20, .06);
-  --glow: none; --grid: none;
+  --glow: none; --grid: none; --trace-in: #1d7684;
 }
 [data-skin="night"] {
   --bg: #11141a; --bg2: #181c24; --card: #1b2029; --ink: #dfe5ee; --soft: #8d97a8; --line: #2c3340; --accent: #e0a05b; --accent-ink: #11141a;
   --live: #6fcf97; --preview: #b19cf0; --built: #7fb2e5; --planned: #8d97a8; --dropped: #ef7b6b; --superseded: #d9b26a; --warn: #ef7b6b;
-  --font: var(--ui); --shadow: 0 1px 0 rgba(0, 0, 0, .3);
+  --font: var(--ui); --shadow: 0 1px 0 rgba(0, 0, 0, .3); --trace-in: #5cc6cf;
 }
 [data-skin="terminal"], [data-skin="amber"] {
   --p: #39ff7a; --bg: #050a06; --bg2: #08120a; --card: #07100a; --ink: var(--p); --soft: color-mix(in srgb, var(--p) 62%, black); --line: color-mix(in srgb, var(--p) 28%, black);
-  --accent: var(--p); --accent-ink: #050a06;
+  --accent: var(--p); --accent-ink: #050a06; --trace-in: color-mix(in srgb, var(--p) 45%, white);
   --live: var(--p); --preview: var(--p); --built: var(--p); --planned: var(--soft); --dropped: var(--soft); --superseded: var(--soft); --warn: var(--p);
   --font: var(--mono); --ui: var(--mono); --radius: 2px; --shadow: none; --glow: 0 0 4px color-mix(in srgb, var(--p) 55%, transparent);
 }
 [data-skin="amber"] { --p: #ffb23e; --bg: #0c0702; --bg2: #140b03; --card: #110902; --accent-ink: #0c0702; }
 [data-skin="blueprint"] {
-  --bg: #134a7c; --bg2: #11406b; --card: rgba(255, 255, 255, .06); --ink: #f2f7ff; --soft: #b5cbe6; --line: rgba(255, 255, 255, .35); --accent: #ffe08a; --accent-ink: #134a7c;
+  --bg: #134a7c; --bg2: #11406b; --card: rgba(255, 255, 255, .06); --ink: #f2f7ff; --soft: #b5cbe6; --line: rgba(255, 255, 255, .35); --accent: #ffe08a; --accent-ink: #134a7c; --trace-in: #8ff0e6;
   --live: #ffffff; --preview: #ffe08a; --built: #ffffff; --planned: #b5cbe6; --dropped: #ffb3a8; --superseded: #ffd9a0; --warn: #ffb3a8;
   --font: "Segoe Print", "Bradley Hand", var(--mono); --ui: var(--mono); --radius: 0; --shadow: none;
   --grid: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 24px 24px;
@@ -134,7 +134,7 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .zoom.focus .zedges path.on.break { stroke: var(--warn); }
 .zoom:not([data-lod="0"]) .zedges path:not(.on) { opacity: .35; }
 .zlabels { position: absolute; inset: 0; pointer-events: none; }
-.zlabel { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; background: none; padding: 2px 0; text-align: left; font: 600 .92rem/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.zlabel { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; background: color-mix(in srgb, var(--card) 80%, transparent); border-radius: 6px; padding: 2px 4px; text-align: left; font: 600 .92rem/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .zlabel span { font-weight: 400; font-size: .78rem; color: var(--soft); }
 .zbox { position: absolute; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
 .zbox.loose { border-style: dashed; background: transparent; }
@@ -222,7 +222,40 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 10px; font: .8rem var(--ui); cursor: pointer; }
 .filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); text-shadow: none; }
 footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui); color: var(--soft); }
-.zlabel.beside { background: color-mix(in srgb, var(--bg2) 85%, transparent); padding: 1px 6px; border-radius: 6px; }
+.zleads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.zleads path { fill: none; stroke: var(--soft); stroke-width: 1; opacity: .7; }
+.zleads path.guide { stroke-dasharray: 3 3; opacity: .9; }
+.zedges circle.anchor { fill: var(--soft); }
+/* gutter names: wrapped, never cut, on a quiet backing so they read over the drawing */
+.zlabel.gut { white-space: normal; overflow: visible; overflow-wrap: break-word; line-height: 1.15; font-size: .78rem; padding: 2px 5px; border-radius: 6px; background: color-mix(in srgb, var(--bg2) 88%, transparent); }
+.zlabel.gut.gl { text-align: right; }
+.zlabel.gut span { display: none; }
+.zfloor { position: absolute; left: 0; top: 0; font: .72rem/1.2 var(--ui); color: var(--soft); text-align: right; padding: 2px 5px; background: color-mix(in srgb, var(--bg2) 88%, transparent); border-radius: 6px; }
+.zfloor b { font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; }
+/* the trace: out (what it uses) in the accent colour, in (what uses it) in a second colour, 2 hops fainter, the rest dimmed */
+.zoom.focus .zedges path.on.out { stroke: var(--accent); }
+.zoom.focus .zedges path.on.in { stroke: var(--trace-in); }
+.zoom.focus .zedges path.on.far { opacity: .5; }
+.zedges #zarr-out path { fill: var(--accent); } .zedges #zarr-in path { fill: var(--trace-in); }
+.zoom.tracing:not(.blasting) .zbox.tr-dim, .zoom.tracing:not(.blasting) .zc.tr-dim { opacity: .3; }
+.zoom.tracing:not(.blasting) .zbox.tr-2, .zoom.tracing:not(.blasting) .zc.tr-2 { opacity: .7; }
+.zoom.tracing .zbox.tr-out { border-color: var(--accent); }
+.zoom.tracing .zbox.tr-in { border-color: var(--trace-in); }
+.zoom.tracing .zlabel.tr-dim { opacity: .4; }
+.zoom.tracing .zlabel.tr-2 { opacity: .75; }
+.zoom.tracing .zlabel.tr-self b { color: var(--accent); }
+/* a neighbour's name gets a bar on the side facing the drawing (drawn outside the flow, so the stack holds) */
+.zoom.tracing .zlabel.tr-out::after, .zoom.tracing .zlabel.tr-in::after { content: ""; position: absolute; top: 2px; bottom: 2px; left: 0; width: 3px; border-radius: 2px; background: var(--accent); }
+.zoom.tracing .zlabel.gl.tr-out::after, .zoom.tracing .zlabel.gl.tr-in::after { left: auto; right: 0; }
+.zoom.tracing .zlabel.tr-in::after { background: var(--trace-in); }
+.zoom.tracing .zlabel.tr-out.tr-in::after { background: linear-gradient(var(--accent) 50%, var(--trace-in) 50%); }
+.zrel.capped .extra { display: none; }
+button.chip.more { cursor: pointer; color: var(--soft); }
+.zrel { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0 2px; }
+.zrel .meta { font: .74rem var(--ui); color: var(--soft); margin-right: 2px; }
+button.chip.rel { cursor: pointer; color: var(--ink); }
+button.chip.rel.out { border-color: var(--accent); } button.chip.rel.in { border-color: var(--trace-in); }
+.zstatus { font: .8rem/1.35 var(--ui); color: var(--soft); margin: 6px 2px 0; min-height: 1.35em; }
 /* 3D floors: perspective on the viewport, the world keeps its children's depth; cycles are red in 2D and 3D */
 .zoom.d3 { perspective: 2200px; perspective-origin: 50% 50%; }
 .zoom.d3 .zworld { transform-style: preserve-3d; }
@@ -260,3 +293,4 @@ footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui);
 .ztrail { padding: 6px 12px; font: .86rem/1.5 var(--ui); }
 .ztrail > div { padding: 4px 0; border-top: 1px solid var(--line); }
 .ztrail > div:first-child { border-top: 0; }
+.zedges marker path { opacity: 1 !important; }

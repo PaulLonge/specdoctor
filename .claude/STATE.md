@@ -8,7 +8,7 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 - Import graph for Rust, Java/Scala/Kotlin, Go, C/C++ (10 Dec, `lib/langs.mjs`, regex + one index per graph; 145 tests). Tried on
   xai-org/x-algorithm (2,454 files): graph 1.7 s, map 4.8 s; Rust `crate::/self::/super::` 100% resolved, JVM imports into project
   packages 94.6% (excl. generated thrift; the misses are types absent from the published repo); area graph 25 areas / 11 edges (was
-  20 / 1). Map at 412px: fit view hides most area labels (pre-existing label culling, same before), zoom shows them.
+  20 / 1). Map at 412px: every area named since map v8 (gutter labels, map-labels page).
 - specdoctor has its own pages (dogfooding, 10 Dec): `docs/pages/`, 44 pages (36 built, 8 live decisions), 7 areas in
   `docs/pages/specdoc.json`, coverage 16/16 files, `check` clean and run by the tests ("specdoctor's own pages check clean"),
   rules block in the new `CLAUDE.md`. Tool bugs found and fixed (139 tests): coverage `src` could not name a file; areas naming
@@ -51,12 +51,13 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 6. Public trial IN PROGRESS (started 10 Dec): forks PaulLonge/fastify and PaulLonge/x-algorithm, pages on branch `specdoctor` of each.
    10 questions per repo written from code before pages exist (answer keys held outside the repos until the runs finish);
    each question x3 with pages and x3 code-only (Sonnet agents, 120 runs), graded against the key. Publish questions, keys, raw
-   numbers under docs/trial/ and lead the README with the result. Known gap to fix after: phone-width map hides/truncates area
-   labels on a 25-area repo.
+   numbers under docs/trial/ and lead the README with the result.
 
 7. OVERNIGHT 10-11 Dec (Paul authorized): (a) finish fastify + x-algorithm pages (resumed after usage limits);
    (b) run + grade + publish the 120-run trial (keys held in the session scratchpad until runs finish); (c) map design research
-   from the 'seven skills' reel (anima, SeeCode, teardown...), readable-not-ornate; (d) phone-width area label fix. Morning report.
+   from the 'seven skills' reel (anima, SeeCode, teardown...), readable-not-ornate; (d) DONE 11 Dec, map v8: gutter labels, directional trace
+   (1/2 hops), 3D floor key, uses/used-by chips, Esc unwind, arrow keys, status line, #focus= links (pages map-labels,
+   map-trace, map-keys; 156 tests). Later round, not started: route player, layout lint (RESEARCH-seecode.md). Morning report.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).

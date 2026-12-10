@@ -15,7 +15,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (36)
+## built (39)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -36,8 +36,11 @@
 | [llm-switch](llm-switch.md) |  | The llm switch | llm is off by default; "agent" prints briefs for the running agent; "api" calls the Messages API with plain fetch, no SDK. |
 | [map-3d](map-3d.md) |  | 3D floors | The 3D button tilts the layered map into floors, one per dependency layer: an arrow pointing up a floor is visible at a glance. |
 | [map-file](map-file.md) |  | The map: one self-contained HTML file | map writes .specdoctor/map.html: the data and the client inlined, no network, opens anywhere, a phone included. |
+| [map-keys](map-keys.md) |  | Keyboard, status line and deep links | Esc unwinds one mode at a time; arrow keys step to a neighbouring area; a status line says what is selected; #focus= links open on it. |
+| [map-labels](map-labels.md) |  | Gutter labels: every area named when zoomed out | Zoomed out, an area name that does not fit in its box goes to a left or right gutter, stacked by height with a leader line to its box. |
 | [map-layout](map-layout.md) |  | The layered layout | Areas laid out as a layered (Sugiyama) graph: an area above what it uses, implied links hidden, crossings minimised, long links routed. |
 | [map-lenses](map-lenses.md) |  | Explore, Investigate, Plan, Prune | Four lenses on one map, Explore by default: what the project is, one feature in depth, what to build next, what to remove. |
+| [map-trace](map-trace.md) |  | Trace and neighbours | Tap or hover an area or page: what it uses in the accent colour, what uses it in a second colour, the rest faded; the panel lists both as chips that fly there. |
 | [map-zoom](map-zoom.md) |  | Continuous zoom, find and blast radius | One canvas: pinch or scroll to zoom from areas to pages to files and facts; find flies to a result; What breaks? lights importers. |
 | [ontology](ontology.md) |  | Types and typed relations | Optional header keys: type, replaces, about, teaches/uses terms, an order key and switch flags, each with its own check. |
 | [overview](overview.md) |  | The overview: one screen every session starts with | overview prints ~500 tokens: what the project is, progress and trust, each area, what is owed and what is planned. |
