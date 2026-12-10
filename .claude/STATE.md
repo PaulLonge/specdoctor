@@ -54,5 +54,9 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    numbers under docs/trial/ and lead the README with the result. Known gap to fix after: phone-width map hides/truncates area
    labels on a 25-area repo.
 
+7. OVERNIGHT 10-11 Dec (Paul authorized): (a) finish fastify + x-algorithm pages (resumed after usage limits);
+   (b) run + grade + publish the 120-run trial (keys held in the session scratchpad until runs finish); (c) map design research
+   from the 'seven skills' reel (anima, SeeCode, teardown...), readable-not-ornate; (d) phone-width area label fix. Morning report.
+
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
