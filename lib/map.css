@@ -125,12 +125,14 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .zoom:fullscreen { height: 100vh; border-radius: 0; }
 .zworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .zedges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.zedges path { fill: none; stroke: var(--soft); stroke-width: 1.2; opacity: .2; }
-.zedges path.break { stroke: var(--warn); stroke-dasharray: 6 4; stroke-width: 2; opacity: .9; }
-.zoom.focus .zedges path { opacity: .05; }
-.zoom.focus .zedges path.on { opacity: 1; stroke: var(--accent); stroke-width: 2.2; }
-.zoom.focus .zedges path.on.break { stroke: var(--warn); }
+.zedges path { fill: none; stroke: var(--soft); opacity: .75; stroke-linecap: round; }
+.zedges path.break { stroke: var(--warn); stroke-dasharray: 6 4; opacity: 1; }
+.zedges path.implied { stroke-dasharray: 2 5; }
 .zedges marker path { fill: var(--soft); stroke: none; }
+.zoom.focus .zedges path { opacity: .15; }
+.zoom.focus .zedges path.on { opacity: 1; stroke: var(--accent); }
+.zoom.focus .zedges path.on.break { stroke: var(--warn); }
+.zoom:not([data-lod="0"]) .zedges path:not(.on) { opacity: .35; }
 .zlabels { position: absolute; inset: 0; pointer-events: none; }
 .zlabel { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; background: none; padding: 2px 0; text-align: left; font: 600 .92rem/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .zlabel span { font-weight: 400; font-size: .78rem; color: var(--soft); }
@@ -139,7 +141,9 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .zhead { padding: 14px 24px 0; height: 64px; overflow: hidden; }
 .zhead b { display: block; font: 600 22px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zhead span { display: block; font: 13px/1.3 var(--ui); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zempty { margin: 0 24px; font: 15px var(--ui); color: var(--soft); }
+.zempty { display: none; }
+.zbox.compact { border-radius: 36px; }
+.zbox.compact .zhead { padding: 12px 22px 0; height: auto; }
 .zc { position: absolute; width: 240px; height: 230px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; font-family: var(--ui); }
 .zc.planned { border-style: dashed; opacity: .85; }
 .zc.dropped, .zc.superseded { opacity: .55; }
@@ -218,4 +222,4 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 10px; font: .8rem var(--ui); cursor: pointer; }
 .filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); text-shadow: none; }
 footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui); color: var(--soft); }
-.zoom:not([data-lod="0"]) .zedges path:not(.on) { display: none; }
+.zlabel.beside { background: color-mix(in srgb, var(--bg2) 85%, transparent); padding: 1px 6px; border-radius: 6px; }
