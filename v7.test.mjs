@@ -371,7 +371,7 @@ test('serve: /api/ask queues a comment when llm is off, and answers from the pag
   const old = { url: process.env.ANTHROPIC_BASE_URL, key: process.env.SPECDOC_TEST_KEY };
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${fake.address().port}`;
   process.env.SPECDOC_TEST_KEY = 'test-key';
-  p.put('docs/pages/specdoc.json', JSON.stringify({ llm: { route: 'api', keyEnv: 'SPECDOC_TEST_KEY' } }));
+  p.put('docs/pages/specdoc.json', JSON.stringify({ llm: { route: 'api', model: 'test-model', keyEnv: 'SPECDOC_TEST_KEY' } }));
   const s2 = await up(p);
   try {
     const a = await call(s2, 'POST', '/api/ask', { target: 'view', question: 'What is the row cap?' });

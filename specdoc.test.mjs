@@ -1072,7 +1072,7 @@ test('rules prints the block with <root> and <tool> filled in from the project r
   p.cleanup();
 });
 
-test('README carries the current rules text with the default paths', () => {
+test('README carries the current rules text with the default paths', { skip: !fs.existsSync(path.join(path.dirname(TOOL), 'README.md')) && 'README.md not copied' }, () => {
   const readme = fs.readFileSync(path.join(path.dirname(TOOL), 'README.md'), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(readme.includes(rulesText('docs/pages', 'node tools/specdoc/specdoc.mjs')), 'README rules block is out of date: paste `rules` output');
 });

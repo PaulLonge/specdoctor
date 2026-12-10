@@ -26,7 +26,9 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    the OLD main: run `git fetch; git reset --hard origin/main` there (it had no unique commits).
 4. Token trial done 10 Dec (VRD, 3 questions x pages/code-only, Sonnet subagents): all correct; with pages 341k tokens/17 steps/62s vs
    380k/23/114s; pages also surfaced decisions and open questions. One run each: indicative only.
-5. Roll-out started 10 Dec (background agents from this session): hoophex (rules pages vs code), axisless, guest-star. Hooks off.
+5. Roll-out done 10 Dec, hooks off in all three: hoophex master dc88cb8 (34 pages, 93%, rulebook/engine disagreements in its STATE),
+   guest-star main 56df9bb (43 pages, risk areas only ~6%, deployed OK), axisless master d4f22e43 (55 pages, 98.9%).
+   Their vendored copies predate the upstream fixes below (README test skip, no baked model id, __pycache__ skip).
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).

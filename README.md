@@ -114,7 +114,7 @@ Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects follow "re
 | Switch | Off (default) | On |
 |---|---|---|
 | `"parsers": "auto"` | regex imports and symbols | the project's own TypeScript and Python's `ast` when present (still zero install) |
-| `"llm": "agent"` or `"api"` | purposes written by hand | **agent**: the tool prints briefs, the running agent writes. **api**: `survey --write` and `decisions` call the Claude API (`{ "route": "api", "model": "claude-opus-5-5", "keyEnv": "ANTHROPIC_API_KEY", "workspaceEnv": "..." }`) |
+| `"llm": "agent"` or `"api"` | purposes written by hand | **agent**: the tool prints briefs, the running agent writes. **api**: `survey --write` and `decisions` call the Claude API (`{ "route": "api", "model": "<model id>", "keyEnv": "ANTHROPIC_API_KEY", "workspaceEnv": "..." }`) |
 | `"decisions": true` | off | the Stop hook proposes decision pages from what the human said, quoted verbatim |
 
 The checks stay deterministic either way: the model proposes, the checks prove. `decisions --transcript <session.jsonl>` lists the
@@ -398,7 +398,7 @@ Who you are writing for and what you want from them. [[id]] links work here.
 
 Rules you need without knowing you need them belong in the file every AI session reads (`CLAUDE.md`, `AGENTS.md`), not behind a page. Set them up first, before any code:
 
-1. Copy `specdoc.mjs` into the project (e.g. `tools/specdoc/specdoc.mjs`). Copy the tests too if you want them.
+1. Copy `specdoc.mjs` and `lib/` into the project (e.g. `tools/specdoc/`). Copy the tests too if you want them (the README test is skipped when `README.md` is not copied).
 2. `node tools/specdoc/specdoc.mjs init --rules CLAUDE.md` creates `docs/pages/`, `specdoc.json` (coverage `src` guessed from `src/`, `lib/`, `app/`) and `INDEX.md`, never overwriting a file, and writes the rules block below into `CLAUDE.md` between `<!-- specdoc:rules -->` and `<!-- /specdoc:rules -->`: appended after one blank line, or replaced between the markers on a re-run, keeping the file's line endings. The file is added to `"rules"` in `specdoc.json`, and `check` then warns when its block differs from the current rules. `specdoc rules` prints the block.
    - The path is from the project root. If that file does not exist there but one of the same name does in a subfolder (an app nested in a repo), `init` refuses: `did you mean gymlog/CLAUDE.md?`. Likewise `init` without `--root`, when `docs/pages` has no `specdoc.json` but one exists elsewhere in the project: `did you mean --root gymlog/docs/pages?`. `--force` creates it anyway.
    - When the pages root is not `docs/pages`, the rules' Tool line carries `--root <root>`, so every command in them works as written from the project root.

@@ -131,12 +131,12 @@ export function fileStamp(abs) {
   } catch { return null; }
 }
 
-// Absolute paths of every file under dir, skipping dot-folders and node_modules.
+// Absolute paths of every file under dir, skipping dot-folders, node_modules and __pycache__ (compiled Python made folder stamps go stale).
 function walkFiles(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, e.name);
-    if (e.isDirectory()) { if (!e.name.startsWith('.') && e.name !== 'node_modules') out.push(...walkFiles(abs)); }
+    if (e.isDirectory()) { if (!e.name.startsWith('.') && e.name !== 'node_modules' && e.name !== '__pycache__') out.push(...walkFiles(abs)); }
     else if (e.isFile()) out.push(abs);
   }
   return out;
