@@ -48,5 +48,11 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    guest-star main 56df9bb (43 pages, risk areas only ~6%, deployed OK), axisless master d4f22e43 (55 pages, 98.9%).
    Their vendored copies predate the upstream fixes below (README test skip, no baked model id, __pycache__ skip).
 
+6. Public trial IN PROGRESS (started 10 Dec): forks PaulLonge/fastify and PaulLonge/x-algorithm, pages on branch `specdoctor` of each.
+   10 questions per repo written from code before pages exist (answer keys held outside the repos until the runs finish);
+   each question x3 with pages and x3 code-only (Sonnet agents, 120 runs), graded against the key. Publish questions, keys, raw
+   numbers under docs/trial/ and lead the README with the result. Known gap to fix after: phone-width map hides/truncates area
+   labels on a 25-area repo.
+
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
