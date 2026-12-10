@@ -13,9 +13,11 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
   - step 4: plan by long-press (area -> planned page, page -> needs link), 3D floors, time slider (git history), This change.
   - Verified in headless Chrome: VRD + gymlog maps at 412 and 1200 wide; live loop on a fixture (trail glow, send + answer thread,
     plan, needs written stamped, check clean).
-- Copies being upgraded to 33671e3 by a subagent: gymlog main, VRD main, VRD road-slice.
+- Copies on 33671e3: gymlog main (6aba73a), VRD main (2917d4c3), VRD road-slice (7b657cbc). Their specdoc hooks stay OFF
+  (Paul's call, per their STATE); `init --hooks` would add the whole set.
 
 ## Next
+0. v7.test.mjs "serve (CLI): starts on a free port" flaked once in gymlog's copy (empty stdout; passed on rerun). Harden it.
 1. Tidy: two "changes since base" functions (lib/history.mjs `changesSince` for the map, lib/changes.mjs `changesAgainst` for
    /api/changes); fold into one.
 2. Serve on the phone: binds 127.0.0.1 only; reaching it from the phone needs a tunnel or a LAN opt-in flag (not built; security call).
