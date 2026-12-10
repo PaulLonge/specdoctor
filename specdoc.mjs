@@ -9,13 +9,14 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseBoundary, evalBoundary, projectModel } from './lib/project.mjs';
+import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';
 
 export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
 const INDEX_ORDER = ['live', 'on-preview', 'built', 'planned', 'dropped', 'superseded'];
 const REQUIRED = ['id', 'title', 'status', 'summary'];
 const LIST_KEYS = ['links', 'replaces', 'about', 'code']; // entries that resolve and carry stamps
 const TERM_KEYS = ['teaches', 'uses'];
-const SINGLE_KEYS = [...REQUIRED, 'verified', 'superseded_by', 'type'];
+const SINGLE_KEYS = [...REQUIRED, 'verified', 'superseded_by', 'type', 'area'];
 const KNOWN_KEYS = [...SINGLE_KEYS, ...LIST_KEYS, ...TERM_KEYS, 'switch']; // plus the order key (specdoc.json orderKey)
 const BRIEF_KEYS = ['title', 'ids', 'depth', 'full', 'data'];
 const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project'];
@@ -1252,8 +1253,13 @@ const RULES_BLOCK = /<!-- specdoc:rules -->[\s\S]*?<!-- \/specdoc:rules -->/;
 // The rules for this pages root and this tool file, both as paths from the project root (the command gains `--root` when the
 // pages root is not the default, so the commands work as written from the project root).
 function projectRules(root, projectRoot) {
+  return rulesText(slash(path.relative(projectRoot, root)) || '.', toolCommand(root, projectRoot));
+}
+// The command that runs this tool from the project root: `node <tool>` (+ `--root <root>` when not the default).
+function toolCommand(root, projectRoot) {
   const rel = (p) => slash(path.relative(projectRoot, p)) || '.';
-  return rulesText(rel(root), `node ${rel(fileURLToPath(import.meta.url))}${rel(root) === DEFAULT_ROOT ? '' : ` --root ${rel(root)}`}`);
+  const r = rel(root);
+  return `node ${rel(fileURLToPath(import.meta.url))}${r === DEFAULT_ROOT ? '' : ` --root ${r}`}`;
 }
 
 // Writes the rules block into a file: replaced between the markers, else appended after one blank line, else a new file.
@@ -1570,7 +1576,7 @@ export function changesSince(root, ref, pages) {
 }
 
 // Internals the v6 modules (lib/) use.
-export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules };
+export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules, toolCommand };
 
 // ---------- CLI ----------
 
@@ -1587,16 +1593,25 @@ const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project
   rules                                print the rules block for CLAUDE.md / AGENTS.md
   pack [<id>...] [--brief <name>] [--type t[,t]] [--since <ref|YYYY-MM-DD>] [--depth N] [--title "..."] [-o <file>]
        [--full <ids>] [--full-links] [--history] [--budget <tokens>] [--data <path[#a.b]>] [--mermaid]
-                                       join pages (+ linked pages as a summary table) into one markdown file`;
+                                       join pages (+ linked pages as a summary table) into one markdown file
+v6:
+  overview [--json]                    one screen (~500 tokens): what the project is, its areas, what is owed, what is planned
+  areas [--json]                       the areas, their files and pages, and which area uses which (from imports)
+  map [-o <file>] [--skin <name>] [--json]   the map: one self-contained HTML file (default .specdoctor/map.html)
+  survey [--write] [--json] [--per-area N] [--max N]   draft areas, page skeletons and proved facts for an existing project
+  suggest <id> [--write] [--json]      facts the page's text states that the code proves today
+  decisions --transcript <file> [--json]   what the human said that reads like a decision, quoted verbatim
+  init --hooks                         add the Claude Code hooks to .claude/settings.json (with or without --rules)
+  hook <session-start|post-tool|stop>  (run by Claude Code hooks; reads the hook JSON on stdin)`;
 
 function parseArgs(argv) {
   const opts = { _: [], full: [], data: [] };
   const valued = { '--root': 'root', '--project': 'project', '--depth': 'depth', '-o': 'out', '--out': 'out', '--title': 'title',
     '--brief': 'brief', '--budget': 'budget', '--status': 'status', '--full': 'full', '--type': 'type', '--since': 'since', '--data': 'data',
-    '--rules': 'rules' };
+    '--rules': 'rules', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force' };
+    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a in valued) {
@@ -1623,11 +1638,24 @@ export function main(argv, io = process) {
     const opts = parseArgs(argv);
     const [command, ...rest] = opts._;
     if (opts.help) { say(USAGE); return 0; }
-    if (!['check', 'index', 'pack', 'stamp', 'claim', 'unclaim', 'stale', 'list', 'coverage', 'init', 'rules'].includes(command)) throw new UsageError(command ? `unknown command "${command}"` : 'no command given');
+    if (![...['check', 'index', 'pack', 'stamp', 'claim', 'unclaim', 'stale', 'list', 'coverage', 'init', 'rules'], ...V6_COMMANDS].includes(command)) throw new UsageError(command ? `unknown command "${command}"` : 'no command given');
     const root = path.resolve(opts.root || 'docs/pages');
     const projectRoot = opts.project ? path.resolve(opts.project) : findProjectRoot(root);
     if (command === 'rules') { say(projectRules(root, projectRoot)); return 0; }
-    if (command === 'init') { init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root }).forEach(say); return 0; }
+    if (command === 'init') {
+      init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root }).forEach(say);
+      if (opts.hooks) say(installHooks(root, projectRoot));
+      return 0;
+    }
+    if (V6_COMMANDS.includes(command)) {
+      const r = runV6(command, rest, opts, { root, projectRoot, io });
+      if (!(r instanceof Promise)) return r;
+      return r.catch((e) => {
+        if (e instanceof UsageError) { note(`specdoc: ${e.message}`); return 2; }
+        note(`specdoc: ${e.message}`);
+        return 1;
+      });
+    }
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new UsageError(`pages root not found: ${slash(root)}`);
 
     if (command === 'check') {
@@ -1750,5 +1778,7 @@ export function main(argv, io = process) {
 // Run as a command only when executed directly (case-insensitive on Windows, where drive/folder case can differ).
 const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
 if (process.argv[1] && norm(fileURLToPath(import.meta.url)) === norm(path.resolve(process.argv[1]))) {
-  process.exitCode = main(process.argv.slice(2));
+  const code = main(process.argv.slice(2));
+  if (code instanceof Promise) code.then((c) => { process.exitCode = c; });
+  else process.exitCode = code;
 }
