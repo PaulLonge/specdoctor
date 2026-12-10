@@ -11,7 +11,7 @@ code: [lib/map.js#explore@c8e91409, lib/map.js#investigate@e16cb451, lib/map.js#
 - **Investigate**: every feature by area, filterable by status; a page shows its body, the decisions behind it (quoted), its facts
   with results, its files, and what its code uses and is used by.
 - **Plan**: planned pages, what each needs first, what it would touch, plans untouched for three weeks, **Copy brief**.
-- **Prune**: code nothing imports, retired pages whose code remains, areas with 8+ files and fewer than one page per 15 files,
+- **Prune**: code nothing imports (JS/TS, Python, Rust: where the graph knows importers file by file), retired pages whose code remains, areas with 8+ files and fewer than one page per 15 files,
   files changed 3+ times in 90 days, files 2+ others import.
 
 ```facts

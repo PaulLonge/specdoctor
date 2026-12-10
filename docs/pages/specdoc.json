@@ -15,7 +15,7 @@
   "areas": {
     "core": { "folders": ["specdoc.mjs"], "purpose": "The CLI entry and the page checks: header, stamps, anchors, facts, ontology, index, coverage, pack, init and the rules block." },
     "commands": { "folders": ["lib/cli.mjs"], "purpose": "The v6 and v7 commands: overview, areas, survey, suggest, decisions, map, hook, comment, serve." },
-    "model": { "folders": ["lib/project.mjs", "lib/overview.mjs"], "purpose": "The project model: files, areas, claims, the import graph, boundaries, and the one-screen overview." },
+    "model": { "folders": ["lib/project.mjs", "lib/langs.mjs", "lib/overview.mjs"], "purpose": "The project model: files, areas, claims, the import graph, boundaries, and the one-screen overview." },
     "agent": { "folders": ["lib/hooks.mjs", "lib/survey.mjs", "lib/decisions.mjs"], "purpose": "What helps the running agent: Claude Code hooks, survey and suggest, decisions from chat." },
     "llm": { "folders": ["lib/llm.mjs"], "purpose": "The optional model call (llm \"api\"): plain fetch to the Messages API, off by default." },
     "map": { "folders": ["lib/map.mjs", "lib/map.js", "lib/map.css", "lib/history.mjs"], "purpose": "The map: one self-contained HTML file, its client, the time slider history and This change." },

@@ -30,7 +30,7 @@
 | [decisions-from-chat](decisions-from-chat.md) |  | Decisions from chat | Optional: finds what the human said that reads like a decision, quoted verbatim, and asks the agent to make decision pages. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
 | [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once. |
-| [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes by default, or with the project's own TypeScript and Python ast under parsers "auto". |
+| [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto". |
 | [index-and-list](index-and-list.md) |  | INDEX.md, list and index --json | index writes a deterministic INDEX.md (one table per status); list and index --json give the same records to tools. |
 | [init-and-rules](init-and-rules.md) |  | init and the rules block | init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF. |
 | [llm-switch](llm-switch.md) |  | The llm switch | llm is off by default; "agent" prints briefs for the running agent; "api" calls the Messages API with plain fetch, no SDK. |

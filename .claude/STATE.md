@@ -5,6 +5,10 @@ victory-road-daily on 10 Dec 2026 (v5.1 from origin/road-slice 95dbbecb; history
 Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 
 ## Now
+- Import graph for Rust, Java/Scala/Kotlin, Go, C/C++ (10 Dec, `lib/langs.mjs`, regex + one index per graph; 145 tests). Tried on
+  xai-org/x-algorithm (2,454 files): graph 1.7 s, map 4.8 s; Rust `crate::/self::/super::` 100% resolved, JVM imports into project
+  packages 94.6% (excl. generated thrift; the misses are types absent from the published repo); area graph 25 areas / 11 edges (was
+  20 / 1). Map at 412px: fit view hides most area labels (pre-existing label culling, same before), zoom shows them.
 - specdoctor has its own pages (dogfooding, 10 Dec): `docs/pages/`, 44 pages (36 built, 8 live decisions), 7 areas in
   `docs/pages/specdoc.json`, coverage 16/16 files, `check` clean and run by the tests ("specdoctor's own pages check clean"),
   rules block in the new `CLAUDE.md`. Tool bugs found and fixed (139 tests): coverage `src` could not name a file; areas naming

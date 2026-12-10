@@ -50,8 +50,25 @@ in `specdoc.json` (configured areas replace the derived ones):
 
 Imports are read from JS/TS (`import`, `export ... from`, `require`, `import()`), Python (absolute, relative, and a module with a unique
 file name when a script folder is put on `sys.path`), HTML (`<script src>`, `<link href>`) and CSS (`@import`). Specifiers resolve
-relative paths, `.js` written for `.ts`, `index` files, tsconfig/jsconfig `paths`, `aliases` and workspace package names. A page can name
-its area with `area: <name>`. `areas` lists the areas, their files and pages, and which areas each uses (with import counts).
+relative paths, `.js` written for `.ts`, `index` files, tsconfig/jsconfig `paths`, `aliases` and workspace package names.
+
+Other languages are read with regexes too, against one index per run:
+
+- **Rust**: crates from `Cargo.toml` (`[package]` or `[lib]` name, hyphens read as underscores), and any other `lib.rs`/`main.rs` as a
+  crate root (Bazel-style trees have no `Cargo.toml`: `use xai_feed_pipeline::...` finds `feed-pipeline/lib.rs` when that folder's
+  words are all in the name). `mod x;` (with `#[path]`) and `use` trees (`crate::`, `self::`, `super::`, another crate, groups and
+  renames) link to the deepest module file the path names. `std`, `extern crate` and crates not in the project are external.
+- **Java, Scala, Kotlin**: `package` (Scala: chained clauses and `package x { }` blocks) and top-level types give qualified names. An
+  import links to its type's file; a member import (`import static a.B.m`, `import a.B.Inner`) to the type; a wildcard (`a._`, `a.*`,
+  `given`, `{B, C => D, _}`) to the package's folder; a Kotlin top-level function to its package's folder. Scala imports may be
+  relative to the enclosing package. A subpackage the project does not have (generated `thriftscala`) stays external.
+- **Go**: an import under a `go.mod` module path links to the package folder.
+- **C/C++** (and CUDA): `#include "x"` next to the file, in any `include/` folder, at the root, or the one file whose path ends with
+  it; `<x>` is external.
+
+A folder target counts as importing every code file directly in that folder (blast radius and "used by" see it). Constants with
+literal values (`pub const MAX: u32 = 5;`, `static final int MAX = 5;`, `const val`, Go `const`) are symbols `suggest` can turn into
+facts. A page can name its area with `area: <name>`. `areas` lists the areas, their files and pages, and which areas each uses (with import counts).
 
 ### Boundary facts
 
@@ -139,8 +156,12 @@ decision-like messages of a transcript; with `llm` "api" it drafts pages into `.
 ### Honest limits
 
 - Hooks are Claude Code only; other agents get the CLI (`overview` in their rules file).
-- Regex imports miss imports built at runtime and unconfigured aliases; `parsers: "auto"` fixes most of that for TS and Python. Other
-  languages are listed but not parsed (no tree-sitter).
+- Regex imports miss imports built at runtime and unconfigured aliases; `parsers: "auto"` fixes most of that for TS and Python. Ruby,
+  PHP, C#, Swift, Lua and shell are listed but not parsed (no tree-sitter).
+- Rust, JVM, Go and C/C++ are read by regex, not compiled. Java, Scala, Kotlin and Go code uses its own package without imports, so
+  those references are not edges, and "nothing imports these" is only judged for JS/TS, Python and Rust. Rust macros, inline modules
+  and `pub use` re-exports are not followed (an import through a re-export links to the module that re-exports it). Generated code
+  (protobuf, Thrift) is not in the tree, so imports of it stay external.
 - "Nothing imports these" is a lead, not a verdict: frameworks load files by convention.
 - Code-map tools exist (dependency graphs, Sourcegraph). What is new here: a map of intent and status, checked against the code.
 
