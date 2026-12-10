@@ -5,13 +5,15 @@ victory-road-daily on 10 Dec 2026 (v5.1 from origin/road-slice 95dbbecb; history
 and `packages/road/docs/specdoc/`). Name chosen by Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 
 ## Now
-- v6 agreed 10 Dec: build all seven parts; the map's look and jobs agreed too. All in docs/PLAN-v6.md. Not started.
+- v6 built (10 Dec): all seven parts of docs/PLAN-v6.md: overview, areas + boundary facts, hooks (session start, pages on read,
+  owed on edit, Stop), survey/suggest, decisions from chat, llm/parsers switches, the map (4 lenses, 5 skins). 110 tests pass.
+- First trial runs (scratch copies, repos untouched): hoophex survey 34 pages, 0 errors, map 111 KB; axisless survey 42 pages,
+  overview ~330 tokens, hook on read ~0.1s, map ~1s.
 
-## Next (agreed order, 10 Dec)
-1. Decide the moonshot / map design with Paul.
-2. Build it here.
-3. Trials on axisless and Hoop Hex, measuring tokens with and without pages.
-4. Fix what the trials find; publish.
+## Next
+1. Token trial: headless sessions on axisless/Hoop Hex with and without pages; report.
+2. Ask Paul: point VRD and gymlog copies here (replace tools/specdoc with specdoc.mjs + lib/); publish (repo is private).
+3. Map polish from Paul's look at it on his phone.
 
 ## Copies in other repos (not yet pointed here)
 - victory-road-daily: `tools/specdoc/` v4 on main (the show), v5.1 on road-slice (the Road).

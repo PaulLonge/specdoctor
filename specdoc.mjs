@@ -1244,6 +1244,8 @@ export const RULES = [
   '8. **Handing work to another AI or a person:** `specdoc pack <ids>` (or `--brief <name>`, `--since <date>`). Packs are regenerated, never saved as docs.',
   '9. **Work-state files** (STATE.md and the like) hold only what is in flight. What is built, live, planned or dropped is the index, not a list there.',
   '10. `specdoc check` runs with the tests; errors fail them. `specdoc coverage` lists code no page describes: give new code a page.',
+  '11. **Start from the overview** (`specdoc overview`; the hooks load it, and bring a file\'s pages when it is read). A new code file is claimed by',
+  '   a page when it is created; an edited file leaves its pages owed until they are re-read and stamped. The map: `specdoc map`.',
 ].join('\n');
 export const rulesText = (root, tool) => RULES.replaceAll('<root>', root).replaceAll('<tool>', tool);
 const RULES_OPEN = '<!-- specdoc:rules -->';

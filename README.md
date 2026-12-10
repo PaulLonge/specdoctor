@@ -6,6 +6,114 @@ One file (`specdoc.mjs`), Node 22+ built-ins only. No install, no build step. Gi
 
 Two headline checks: **stamps** say "this changed since someone last read it", **facts** say "this is still true".
 
+## v6: the project explains itself
+
+A map of the whole codebase by intent and status (what each part is for, what is built, planned or dropped), kept true by checks against
+the code, that both the agent and the human can navigate. `specdoc.mjs` now needs the `lib/` folder next to it (still Node built-ins only).
+
+| | What | Command |
+|---|---|---|
+| 1 | **Overview**: one screen (~500 tokens) every session starts with: the project, its areas, what is owed, what is planned | `overview` |
+| 2 | **Architecture**: which area uses which, from the imports; the intended shape as boundary facts that `check` proves | `areas`, facts |
+| 3 | **Pages arrive on their own**: reading a file brings the pages that claim it (~100 tokens each, once a session) | hooks |
+| 4 | **Born with the code**: a new file must be claimed; an edit leaves its pages owed; the agent is sent back once to settle them | hooks |
+| 5 | **Survey**: drafts areas, page skeletons and proved facts for an existing project in seconds | `survey`, `suggest` |
+| 6 | **Decisions from chat** (optional): what the human said that reads like a decision, quoted verbatim, proposed as pages | hooks, `decisions` |
+| 7 | **The map**: one self-contained HTML file, phone-first, four lenses (Explore, Investigate, Plan, Prune), five skins | `map` |
+
+### Areas and imports
+
+An **area** is a part of the project. With no configuration they come from the folders: each top-level folder holding code is an area; a
+container (`src`, `lib`, `packages`, `apps`, ...) gives one area per subfolder; code at the root is `root`. Name, merge and describe them
+in `specdoc.json` (configured areas replace the derived ones):
+
+```json
+{ "areas": { "road": { "folders": ["packages/road"], "purpose": "The daily Road." }, "show": "packages/show", "tools": ["tools", "scripts"] },
+  "aliases": { "@show": "packages/show/src" }, "entries": ["worker/index.ts"], "project": { "about": "One line on what this is." } }
+```
+
+Imports are read from JS/TS (`import`, `export ... from`, `require`, `import()`), Python (absolute, relative, and a module with a unique
+file name when a script folder is put on `sys.path`), HTML (`<script src>`, `<link href>`) and CSS (`@import`). Specifiers resolve
+relative paths, `.js` written for `.ts`, `index` files, tsconfig/jsconfig `paths`, `aliases` and workspace package names. A page can name
+its area with `area: <name>`. `areas` lists the areas, their files and pages, and which areas each uses (with import counts).
+
+### Boundary facts
+
+The intended shape, written as facts on any page and proved by `check` like any fact:
+
+```facts
+area road uses show only via "@show"
+area engine never uses webapp
+area lib uses nothing
+area ui uses only db, shared
+```
+
+A break is an error on a built/live page, naming each import that breaks it. The map draws a broken boundary as a dashed line.
+
+### Overview
+
+`overview` prints one screen: the project's name and one line (`project.about`, `package.json` or the README), **progress** (how much of
+what is planned exists) and **trust** (how much of what exists is proved now: confirmed, changed since stamped, wrong, never proved), each
+area with its folders, files, pages and uses, then **Owed** and **Planned**. `--json` for tools.
+
+### Hooks (Claude Code)
+
+`init --hooks` merges three hooks into `.claude/settings.json` (other settings and hooks kept; re-running replaces only ours):
+
+- **SessionStart**: the overview, as context.
+- **PostToolUse** (Read, Edit, Write, MultiEdit, NotebookEdit): the pages claiming the file arrive, once a session each. An edit says which
+  pages it leaves owed. A new code file no page claims is flagged.
+- **Stop**: when pages for files edited this session changed since stamped or have failing facts, or new files are unclaimed, the agent is
+  sent back once with the list. The next stop passes, and an item never blocks twice.
+
+Hooks never fail a session: bad input or any error prints nothing. Their per-session state lives in the system temp folder.
+
+### Survey and suggest
+
+`survey` (dry run) / `survey --write` drafts, for a project with few pages: the areas (into `specdoc.json` when none are set), one
+`type: area` page per area with a boundary fact of today's wiring, and up to 5 pages per area for its most imported files (`--per-area`,
+`--max`), each claiming the file's main symbol and carrying up to 4 facts for its literal constants, each checked to hold. Pages are stamped
+and indexed; existing pages are never overwritten. Summaries read `(survey draft: ...)` until someone writes the purpose; the overview lists
+them as owed.
+
+`suggest <id>` proposes facts for a page: constants in the files it claims or names whose name or value its text mentions, each proved
+today. `--write` adds them.
+
+### The map
+
+`map` writes `.specdoctor/map.html` (`-o` elsewhere): one self-contained file, no network, that opens anywhere (a phone included).
+
+- **Explore** (default): what changed this week, how the areas fit together (an area sits above what it uses), the areas with purposes and
+  pages by status. Tap an area for its pages, connections and files.
+- **Investigate**: every feature by area, filterable by status. A page shows its body, the decisions behind it (quoted), its facts with
+  their results, its files, what its code uses and is used by. A file shows its pages, imports and importers.
+- **Plan**: planned pages, what each needs first, what it would touch, plans untouched for three weeks; **Copy brief** for a plan or area.
+- **Prune**: code nothing imports (list real entry points in `entries`), dropped pages whose code remains, big areas with few pages, files
+  that change constantly, files everything depends on.
+
+Trust is not a lens: a page not confirmed right now carries one quiet "being re-checked" mark. Status is always a symbol and a word
+(● live, ◐ on-preview, ■ built, ○ planned, ✕ dropped, ↷ superseded), never colour alone. Skins (`--skin`, `"map": { "skin": ... }`, or the
+Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects follow "reduce motion" and have an off switch. `/` searches.
+
+### Switches
+
+| Switch | Off (default) | On |
+|---|---|---|
+| `"parsers": "auto"` | regex imports and symbols | the project's own TypeScript and Python's `ast` when present (still zero install) |
+| `"llm": "agent"` or `"api"` | purposes written by hand | **agent**: the tool prints briefs, the running agent writes. **api**: `survey --write` and `decisions` call the Claude API (`{ "route": "api", "model": "claude-opus-5-5", "keyEnv": "ANTHROPIC_API_KEY", "workspaceEnv": "..." }`) |
+| `"decisions": true` | off | the Stop hook proposes decision pages from what the human said, quoted verbatim |
+
+The checks stay deterministic either way: the model proposes, the checks prove. `decisions --transcript <session.jsonl>` lists the
+decision-like messages of a transcript; with `llm` "api" it drafts pages into `.specdoctor/proposed/`.
+
+### Honest limits
+
+- Hooks are Claude Code only; other agents get the CLI (`overview` in their rules file).
+- Regex imports miss imports built at runtime and unconfigured aliases; `parsers: "auto"` fixes most of that for TS and Python. Other
+  languages are listed but not parsed (no tree-sitter).
+- "Nothing imports these" is a lead, not a verdict: frameworks load files by convention.
+- Code-map tools exist (dependency graphs, Sourcegraph). What is new here: a map of intent and status, checked against the code.
+
 ## Stamps: know when a page has drifted
 
 A page says what it depends on: other pages (`links:`) and code or data files (`code:`). Each entry can carry a **stamp**, the first 8 hex characters of a SHA-256 of what the entry pointed at when someone last read it against this page:
@@ -271,6 +379,8 @@ Design lives in `docs/pages/` as small pages, one thing each; `docs/pages/INDEX.
 8. **Handing work to another AI or a person:** `specdoc pack <ids>` (or `--brief <name>`, `--since <date>`). Packs are regenerated, never saved as docs.
 9. **Work-state files** (STATE.md and the like) hold only what is in flight. What is built, live, planned or dropped is the index, not a list there.
 10. `specdoc check` runs with the tests; errors fail them. `specdoc coverage` lists code no page describes: give new code a page.
+11. **Start from the overview** (`specdoc overview`; the hooks load it, and bring a file's pages when it is read). A new code file is claimed by
+   a page when it is created; an edited file leaves its pages owed until they are re-read and stamped. The map: `specdoc map`.
 ````
 
 Parallel writers: give each agent disjoint page types (not just folders) and one owner per page; let the lead stamp after merging (stamps in headers conflict even when the text agrees).
@@ -285,6 +395,15 @@ Replace `specdoc.mjs`; nothing breaks and no wall of warnings appears:
 - **Stale noise on big files:** when one shared file keeps flagging dozens of pages, move those claims to anchors (`types.ts#Session`) and re-stamp; `stale --since <ref>` shows what to re-read.
 - New warnings only where something is likely wrong: `possible duplicate of <id>`.
 - **v5.1** (after the first real use): an anchor matching several declarations is now an error naming them (it used to pick one silently); fix with `#Parent.name`. Extents now include the doc comment above and declare-then-fill statements, so anchor stamps change once: re-read and re-stamp.
+
+## Upgrading to v6
+
+Replace `specdoc.mjs` and add the `lib/` folder next to it (copy both). Nothing else changes until you use a v6 command:
+
+- The rules block gained rule 11, so `check` warns that the rules block is out of date once: run `init --rules CLAUDE.md` again.
+- `init` now writes `<tool dir>/**/*.mjs text eol=lf` to `.gitattributes`, covering `lib/`.
+- New header key `area`; new `specdoc.json` keys `areas`, `aliases`, `parsers`, `llm`, `decisions`, `map`, `entries`, `mapIgnore`, `project`.
+- Then: `survey` on a project with few pages, `init --hooks`, `map`.
 
 ## Tests
 
