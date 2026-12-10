@@ -120,6 +120,33 @@ decision-like messages of a transcript; with `llm` "api" it drafts pages into `.
 - "Nothing imports these" is a lead, not a verdict: frameworks load files by convention.
 - Code-map tools exist (dependency graphs, Sourcegraph). What is new here: a map of intent and status, checked against the code.
 
+## v7: serve, the trail and comments
+
+The map as the place where you and the agent meet. All of it lives in `.specdoctor/` (add it to `.gitignore`); nothing leaves your computer.
+
+```
+specdoc serve [--port N] [--open]     http://127.0.0.1:4317 (the next free port up to +10)
+specdoc comment <page-id|area:NAME|file:PATH|project> <text...>
+specdoc comments [--all] [--json]     open comments (--all adds answered and closed)
+specdoc answer <id> <text...>         append an answer, status answered
+specdoc close <id>
+```
+
+- **serve** shows the same map as `specdoc map`, live. It watches the pages and the code (not `.git`, `node_modules`, dot-folders or
+  the coverage ignores), rebuilds 400 ms after the last change and tells the browser (`GET /events`: `reload`, `trail`, `comments`).
+  It binds 127.0.0.1 only, refuses any other `Host`, and refuses a POST from another `Origin`; bodies are capped at 64 KB.
+  It writes `.specdoctor/serve.json` (`{ port, pid }`) while it runs. API: `GET /api/data`, `/api/comments`, `/api/trail`,
+  `/api/changes?base=<ref>`; `POST /api/comments`, `/api/comments/<id>/close`, `/api/ask`, `/api/plan`, `/api/needs`. Planned pages and
+  needs are written in the page format and followed by `specdoc index`.
+- **The trail** is `.specdoctor/trail.jsonl`, one line per event: `{ t, session, kind, file?, pages? }`, kind one of `start`, `read`,
+  `edit`, `create`, `owed`, `stamp`, `comment`, `stop`. The hooks write it (a few ms; never fails the session); `stamp` writes its own.
+  Over 2000 lines it keeps the last 1000.
+- **Comments** are files, one per thread: `.specdoctor/inbox/<id>.json`. The PostToolUse and the new UserPromptSubmit hook hand every
+  open comment to the running session once ("Paul commented on page road-floors: ..."); the agent acts and replies with
+  `specdoc answer <id> "..."`. The Stop hook counts a delivered comment that is still open as owed. With no session running,
+  `POST /api/ask` answers from the pages when `"llm": "api"` is set, otherwise queues the question as a comment for the next session.
+- `init --hooks` now adds UserPromptSubmit too; run it again in a project that has hooks.
+
 ## Stamps: know when a page has drifted
 
 A page says what it depends on: other pages (`links:`) and code or data files (`code:`). Each entry can carry a **stamp**, the first 8 hex characters of a SHA-256 of what the entry pointed at when someone last read it against this page:
