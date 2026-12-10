@@ -824,6 +824,7 @@ export function loadConfig(root) {
   }
   if (data.map !== undefined) {
     if (!isObj(data.map)) bad('map must be { "skin": "...", "title": "..." }');
+    if (data.map.history !== undefined && typeof data.map.history !== 'boolean') bad('map.history must be true or false');
     config.map = data.map;
   }
   for (const k of ['entries', 'mapIgnore']) {

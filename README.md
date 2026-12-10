@@ -97,6 +97,8 @@ today. `--write` adds them.
 - **Prune**: code nothing imports (list real entry points in `entries`), dropped pages whose code remains, big areas with few pages, files
   that change constantly, files everything depends on.
 
+- **Data for the time slider and the change view** (in `map --json`, embedded in the map): `history` is up to 24 git samples from the first commit touching the pages root to HEAD (page statuses, code files per area, from `git ls-tree`/`cat-file`; sampling stops after about 2.5 s; `null` outside git or with fewer than 2 commits; `"map": { "history": false }` turns it off). `changes` is what this branch touched against the merge-base with `origin/HEAD`, `main` or `master` (on that branch tip: the last 10 commits), plus uncommitted files, the pages claiming those files, and the pages whose own file changed.
+
 Trust is not a lens: a page not confirmed right now carries one quiet "being re-checked" mark. Status is always a symbol and a word
 (● live, ◐ on-preview, ■ built, ○ planned, ✕ dropped, ↷ superseded), never colour alone. Skins (`--skin`, `"map": { "skin": ... }`, or the
 Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects follow "reduce motion" and have an off switch. `/` searches.
