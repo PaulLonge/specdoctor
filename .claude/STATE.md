@@ -21,8 +21,12 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 1. Tidy: two "changes since base" functions (lib/history.mjs `changesSince` for the map, lib/changes.mjs `changesAgainst` for
    /api/changes); fold into one.
 2. Serve on the phone: binds 127.0.0.1 only; reaching it from the phone needs a tunnel or a LAN opt-in flag (not built; security call).
-3. Publish: held: commit author lines carry Paul's personal Gmail; rewrite to noreply first needs his OK. No LICENSE yet.
-4. Token trial.
+3. Publish: history rewritten 10 Dec to Paul's chosen address (force-pushed, main e85c027; repo user.email set). Waiting on his
+   licence choice (MIT suggested), then make the GitHub repo public. The main checkout C:\Users\robyn\Projects\specdoctor still has
+   the OLD main: run `git fetch; git reset --hard origin/main` there (it had no unique commits).
+4. Token trial done 10 Dec (VRD, 3 questions x pages/code-only, Sonnet subagents): all correct; with pages 341k tokens/17 steps/62s vs
+   380k/23/114s; pages also surfaced decisions and open questions. One run each: indicative only.
+5. Roll-out started 10 Dec (background agents from this session): hoophex (rules pages vs code), axisless, guest-star. Hooks off.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
