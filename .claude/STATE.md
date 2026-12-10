@@ -21,9 +21,8 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 1. Tidy: two "changes since base" functions (lib/history.mjs `changesSince` for the map, lib/changes.mjs `changesAgainst` for
    /api/changes); fold into one.
 2. Serve on the phone: binds 127.0.0.1 only; reaching it from the phone needs a tunnel or a LAN opt-in flag (not built; security call).
-3. Publish: history rewritten 10 Dec to Paul's chosen address (force-pushed, main e85c027; repo user.email set). Waiting on his
-   licence choice (MIT suggested), then make the GitHub repo public. The main checkout C:\Users\robyn\Projects\specdoctor still has
-   the OLD main: run `git fetch; git reset --hard origin/main` there (it had no unique commits).
+3. Published 10 Dec: MIT licence, repo public. History rewritten to Paul's chosen address (main e85c027 onward). The main
+   checkout (repo root, not this worktree) still has the pre-rewrite main: `git fetch; git reset --hard origin/main` there.
 4. Token trial done 10 Dec (VRD, 3 questions x pages/code-only, Sonnet subagents): all correct; with pages 341k tokens/17 steps/62s vs
    380k/23/114s; pages also surfaced decisions and open questions. One run each: indicative only.
 5. Roll-out done 10 Dec, hooks off in all three: hoophex master dc88cb8 (34 pages, 93%, rulebook/engine disagreements in its STATE),
