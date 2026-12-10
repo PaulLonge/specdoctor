@@ -1353,14 +1353,15 @@ test('init: .gitattributes line for the tool folder (created, appended keeping C
   const tool = path.join(p.dir, 'gymlog', 'tools', 'specdoc', 'specdoc.mjs');
   fs.mkdirSync(path.dirname(tool), { recursive: true });
   fs.copyFileSync(TOOL, tool);
+  fs.cpSync(path.join(path.dirname(TOOL), 'lib'), path.join(path.dirname(tool), 'lib'), { recursive: true });
   const run = (...args) => { const r = spawnSync(process.execPath, [tool, ...args], { cwd: p.dir, encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; };
   const attrs = () => fs.readFileSync(path.join(p.dir, '.gitattributes'), 'utf8');
-  assert.match(run('init').out, /^created \.gitattributes: gymlog\/tools\/specdoc\/\*\.mjs text eol=lf$/m);
-  assert.equal(attrs(), 'gymlog/tools/specdoc/*.mjs text eol=lf\n');
+  assert.match(run('init').out, /^created \.gitattributes: gymlog\/tools\/specdoc\/\*\*\/\*\.mjs text eol=lf$/m);
+  assert.equal(attrs(), 'gymlog/tools/specdoc/**/*.mjs text eol=lf\n');
   assert.match(run('init').out, /^left alone \.gitattributes \(already keeps the tool LF\)$/m);
   put(p, '.gitattributes', '* text=auto\r\n*.png binary');
   assert.match(run('init').out, /^appended to \.gitattributes: /m);
-  assert.equal(attrs(), '* text=auto\r\n*.png binary\r\ngymlog/tools/specdoc/*.mjs text eol=lf\r\n');
+  assert.equal(attrs(), '* text=auto\r\n*.png binary\r\ngymlog/tools/specdoc/**/*.mjs text eol=lf\r\n');
   put(p, '.gitattributes', '*.mjs text eol=lf\n');
   assert.match(run('init').out, /^left alone \.gitattributes/m);
   // --rules: CLAUDE.md missing at the root, but gymlog/CLAUDE.md exists

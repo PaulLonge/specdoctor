@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parseBoundary, evalBoundary, projectModel } from './lib/project.mjs';
 
 export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
 const INDEX_ORDER = ['live', 'on-preview', 'built', 'planned', 'dropped', 'superseded'];
@@ -17,7 +18,7 @@ const TERM_KEYS = ['teaches', 'uses'];
 const SINGLE_KEYS = [...REQUIRED, 'verified', 'superseded_by', 'type'];
 const KNOWN_KEYS = [...SINGLE_KEYS, ...LIST_KEYS, ...TERM_KEYS, 'switch']; // plus the order key (specdoc.json orderKey)
 const BRIEF_KEYS = ['title', 'ids', 'depth', 'full', 'data'];
-const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules'];
+const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project'];
 const ACTIVE = ['live', 'built', 'on-preview'];
 const GONE = ['dropped', 'superseded'];
 const INDEX_FILE = 'INDEX.md';
@@ -494,6 +495,8 @@ export function factLines(body) {
 // `path[#anchor]: NAME = value | NAME absent | has "text" | lacks "text" | code-has "text" | code-lacks "text" | absent | present`
 // -> { line, file, kind, name, value, text } or null. In "text", \" and \\ are unescaped.
 export function parseFact(line) {
+  const b = parseBoundary(line);
+  if (b) return b;
   const m = /^(.+?):\s+(.*)$/.exec(line);
   if (!m) return null;
   const [, file, rest] = m;
@@ -601,7 +604,11 @@ function folderTexts(abs, projectRoot) {
 }
 
 // Checks one parsed fact against its file, folder or file#anchor. Returns { ok, actual, note, missing? }.
-export function evalFact(f, projectRoot) {
+export function evalFact(f, projectRoot, model = null) {
+  if (f.kind === 'boundary') {
+    if (!model) return { ok: false, actual: null, note: 'boundary facts need the project model' };
+    return evalBoundary(f, { areas: model.areas, uses: model.uses });
+  }
   const { file, anchor } = splitAnchor(f.file);
   const abs = path.resolve(projectRoot, file);
   let stat = null;
@@ -656,13 +663,14 @@ export function evalFact(f, projectRoot) {
 }
 
 // Results for a page's facts, or null when there are none or the page is planned (unless `planned`).
-export function pageFacts(p, projectRoot, planned = false) {
+export function pageFacts(p, projectRoot, planned = false, model = null) {
   if (!ACTIVE.includes(p.status) && !GONE.includes(p.status) && !(planned && p.status === 'planned')) return null;
   const lines = factLines(p.body);
   if (!lines.length) return null;
   return lines.map((line) => {
     const f = parseFact(line);
-    return f ? { line, file: f.file, ...evalFact(f, projectRoot) } : { line, ok: false, actual: null, malformed: true };
+    if (f?.rule === 'malformed') return { line, ok: false, actual: null, malformed: true };
+    return f ? { line, file: f.file, ...evalFact(f, projectRoot, model) } : { line, ok: false, actual: null, malformed: true };
   });
 }
 
@@ -760,7 +768,8 @@ function briefFindings(b, byId) {
 // specdoc.json in the pages root: { maxWords, orderKey, switches, coverage, rules }. Bad values are usage errors.
 export function loadConfig(root) {
   const file = path.join(root, CONFIG_FILE);
-  const config = { maxWords: 900, orderKey: 'order', switches: null, coverage: null, rules: [], unknown: [] };
+  const config = { maxWords: 900, orderKey: 'order', switches: null, coverage: null, rules: [], unknown: [], areas: null, aliases: {},
+    parsers: 'regex', llm: { route: 'off' }, decisions: false, map: {}, entries: [], mapIgnore: [], project: {} };
   if (!fs.existsSync(file)) return config;
   let data;
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new UsageError(`${CONFIG_FILE}: invalid JSON (${e.message})`); }
@@ -787,6 +796,43 @@ export function loadConfig(root) {
   if (data.rules !== undefined) {
     if (!isStrings(data.rules)) bad('rules must be a list of paths from the project root');
     config.rules = data.rules;
+  }
+  const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  if (data.areas !== undefined) {
+    const okArea = (v) => (typeof v === 'string') || isStrings(v) || (isObj(v) && isStrings(v.folders) && ['purpose', 'title'].every((k) => v[k] === undefined || typeof v[k] === 'string'));
+    if (!isObj(data.areas) || !Object.entries(data.areas).every(([k, v]) => /^[\w.-]+$/.test(k) && okArea(v))) bad('areas must be { "name": "folder" | ["folder", ...] | { "folders": [...], "purpose": "..." } } (names: letters, digits, . _ -)');
+    config.areas = data.areas;
+  }
+  if (data.aliases !== undefined) {
+    if (!isObj(data.aliases) || !Object.values(data.aliases).every((v) => typeof v === 'string')) bad('aliases must be { "@name": "folder from the project root" }');
+    config.aliases = data.aliases;
+  }
+  if (data.parsers !== undefined) {
+    if (!['regex', 'auto'].includes(data.parsers)) bad('parsers must be "regex" (default) or "auto" (the project\'s TypeScript and Python ast when present)');
+    config.parsers = data.parsers;
+  }
+  if (data.llm !== undefined) {
+    const v = data.llm;
+    const route = v === false ? 'off' : typeof v === 'string' ? v : isObj(v) ? v.route : null;
+    if (!['off', 'agent', 'api'].includes(route)) bad('llm must be false, "agent", "api" or { "route": "agent" | "api", "model": "...", "keyEnv": "...", "workspaceEnv": "..." }');
+    config.llm = { ...(isObj(v) ? v : {}), route };
+  }
+  if (data.decisions !== undefined) {
+    if (typeof data.decisions !== 'boolean') bad('decisions must be true or false');
+    config.decisions = data.decisions;
+  }
+  if (data.map !== undefined) {
+    if (!isObj(data.map)) bad('map must be { "skin": "...", "title": "..." }');
+    config.map = data.map;
+  }
+  for (const k of ['entries', 'mapIgnore']) {
+    if (data[k] === undefined) continue;
+    if (!isStrings(data[k])) bad(`${k} must be a list of ${k === 'entries' ? 'globs' : 'folders'} from the project root`);
+    config[k] = data[k];
+  }
+  if (data.project !== undefined) {
+    if (!isObj(data.project)) bad('project must be { "name": "...", "about": "one line" }');
+    config.project = data.project;
   }
   config.unknown = Object.keys(data).filter((k) => !CONFIG_KEYS.includes(k));
   return config;
@@ -871,6 +917,7 @@ export function check(root, projectRoot, opts = {}) {
   const known = [...KNOWN_KEYS, config.orderKey];
   let switches = null;
   let staleCount = 0;
+  const model = projectModel(root, projectRoot, config, pages);
   for (const k of config.unknown) findings.push(finding('warning', CONFIG_FILE, null, `unknown key "${k}"`));
   for (const f of config.rules) {
     const problem = rulesProblem(path.resolve(projectRoot, f), projectRules(root, projectRoot));
@@ -936,7 +983,7 @@ export function check(root, projectRoot, opts = {}) {
       const b = byId.get(r);
       if (b && b.superseded_by && b.superseded_by !== p.id) add('warning', p, `${p.id} replaces ${r}, but ${r} says superseded_by ${b.superseded_by}`);
     }
-    for (const f of pageFacts(p, projectRoot, opts.planned) || []) {
+    for (const f of pageFacts(p, projectRoot, opts.planned, model) || []) {
       if (p.status === 'planned') { if (!f.ok) add('info', p, `planned fact fails: ${f.line} (${f.malformed ? 'malformed' : f.note})`); }
       else if (f.malformed) add('error', p, `malformed fact line: ${f.line}`);
       else if (f.missing && isOutside(projectRoot, f.file)) { if (ACTIVE.includes(p.status)) add('warning', p, `sibling not found: ${f.file}`); }
@@ -1091,7 +1138,7 @@ export function renderIndex(pages) {
 }
 
 // Records for index --json and list --json. Optional keys appear only when the page has them.
-export function pageRecords(pages, byId, projectRoot, config = { orderKey: 'order' }) {
+export function pageRecords(pages, byId, projectRoot, config = { orderKey: 'order' }, model = null) {
   const sw = pages.some((p) => p.switch.length) ? loadSwitches(config, projectRoot).data || {} : {};
   return indexed(pages).map((p) => {
     const r = { id: p.id, title: p.title, status: p.status, summary: p.summary, file: p.file, links: p.links, code: p.code, stale: staleEntries(p, byId, projectRoot).map((e) => e.target) };
@@ -1102,7 +1149,7 @@ export function pageRecords(pages, byId, projectRoot, config = { orderKey: 'orde
       r.switch = p.switch;
       r.switchValue = Array.isArray(p.switch) ? (state ? state === 'live' : null) : Object.hasOwn(sw, p.switch) ? sw[p.switch] : null;
     }
-    const facts = pageFacts(p, projectRoot);
+    const facts = pageFacts(p, projectRoot, false, model);
     if (facts) r.facts = facts.map(({ line, ok, actual }) => ({ line, ok, actual }));
     return r;
   });
@@ -1238,13 +1285,13 @@ function rulesProblem(abs, rules) {
 // unless a line with eol=lf already covers the tool. dir: the tool folder from the project root. Returns what it did.
 function gitattributes(projectRoot, dir) {
   const abs = path.join(projectRoot, '.gitattributes');
-  const want = `${dir ? `${dir}/` : '/'}*.mjs text eol=lf`;
+  const want = `${dir ? `${dir}/` : '/'}**/*.mjs text eol=lf`;
   const old = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
   const covered = (old || '').split(/\r?\n/).some((l) => {
     const [pat, ...attrs] = l.trim().split(/\s+/);
     if (!pat || pat.startsWith('#') || !attrs.includes('eol=lf')) return false;
     const p = pat.replace(/^\//, '');
-    return globRe(p).test(p.includes('/') ? `${dir ? `${dir}/` : ''}specdoc.mjs` : 'specdoc.mjs');
+    return ['specdoc.mjs', 'lib/project.mjs'].every((f) => globRe(p).test(p.includes('/') ? `${dir ? `${dir}/` : ''}${f}` : path.posix.basename(f)));
   });
   if (covered) return 'left alone .gitattributes (already keeps the tool LF)';
   const eol = old && old.includes('\r\n') ? '\r\n' : '\n';
@@ -1522,6 +1569,9 @@ export function changesSince(root, ref, pages) {
   return { ref, short, date: new Date(Number(time) * 1000).toISOString().slice(0, 10), changes };
 }
 
+// Internals the v6 modules (lib/) use.
+export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules };
+
 // ---------- CLI ----------
 
 const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]
@@ -1630,7 +1680,7 @@ export function main(argv, io = process) {
     }
 
     if (command === 'index') {
-      if (opts.json) { say(JSON.stringify(pageRecords(pages, byId, projectRoot, config), null, 2)); return 0; }
+      if (opts.json) { say(JSON.stringify(pageRecords(pages, byId, projectRoot, config, projectModel(root, projectRoot, config, pages)), null, 2)); return 0; }
       const text = renderIndex(pages);
       if (opts.stdout) io.stdout.write(text);
       else {
@@ -1643,7 +1693,7 @@ export function main(argv, io = process) {
     if (command === 'list') {
       const want = opts.status ? splitList(opts.status) : STATUSES;
       for (const s of want) if (!STATUSES.includes(s)) throw new UsageError(`unknown status "${s}"`);
-      const rows = pageRecords(pages, byId, projectRoot, config).filter((p) => want.includes(p.status) && (!types.length || types.includes(p.type)));
+      const rows = pageRecords(pages, byId, projectRoot, config, projectModel(root, projectRoot, config, pages)).filter((p) => want.includes(p.status) && (!types.length || types.includes(p.type)));
       if (opts.json) { say(JSON.stringify(rows, null, 2)); return 0; }
       const w = (k) => Math.max(0, ...rows.map((p) => p[k].length));
       for (const p of rows) say(`${p.id.padEnd(w('id'))}  ${p.status.padEnd(w('status'))}  ${p.title}`);
