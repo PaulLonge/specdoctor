@@ -83,12 +83,18 @@ today. `--write` adds them.
 
 `map` writes `.specdoctor/map.html` (`-o` elsewhere): one self-contained file, no network, that opens anywhere (a phone included).
 
-- **Explore** (default): what changed this week, then **the map**: one zoomable picture of the project. Pinch or scroll to zoom, drag to
-  move, double-tap to zoom in (or back out). Zoomed out: the areas as boxes, an area before the areas it uses, arrows for "uses" (dashed
-  red where a boundary breaks), each page a tile coloured by status. Closer: page titles. Closer still: each page's summary, files and
-  facts (✓ ✗). **Find on the map** flies to an area, page or file; ⛶ goes full screen; keys `+` `-` `0` and arrows work too.
+- **Explore** (default): what changed this week, **this change** (files and pages touched since the default branch, or in the last 10
+  commits on it, uncommitted work included), then **the map**: one zoomable picture of the project. Pinch or scroll to zoom, drag to
+  move, double-tap to zoom in (or back out). Zoomed out: the areas as boxes in a layered graph layout (an area above the areas it uses;
+  redundant links hidden, since a uses c is implied by a uses b uses c, and shown dotted when you select either end; crossings
+  minimised; long links routed through the gaps), each page a tile coloured by status. Arrows: grey "uses" (thicker = more imports),
+  red where a link closes a cycle, dashed red where a boundary breaks. Closer: page titles. Closer still: each page's summary, files
+  and facts (✓ ✗). **Find on the map** flies to an area, page or file; ⛶ goes full screen; keys `+` `-` `0` and arrows work too.
+  **3D** turns each dependency layer into a floor: drag turns and tilts it (shift-drag moves).
   Tap a page, an area or a file for its panel: **What breaks?** lights up everything whose code imports it, directly (solid) or through
-  others (dashed), and fades the rest. Below the map: the areas with purposes and pages by status.
+  others (dashed), and fades the rest. Under the map: **This change** lights up what it touched, and the **time slider** (▶ plays it)
+  shows each page's status at up to 24 points in the git history, pages that did not exist yet faded out. Below: the areas with
+  purposes and pages by status.
 - **If this changes**: every page, area and file view says what a change can reach (files, pages, other areas) and lists the pages,
   with **Show on the map**.
 - **Investigate**: every feature by area, filterable by status. A page shows its body, the decisions behind it (quoted), its facts with
