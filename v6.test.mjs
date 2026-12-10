@@ -274,3 +274,41 @@ test('config: new keys are validated', () => {
   }
   p.done();
 });
+
+// ---------- fixes found by the gymlog and VRD upgrades ----------
+
+test('facts: a ; inside a type literal does not end the annotation (CLASSES: ReadonlyArray<{ a: T; b: U }> = [])', () => {
+  const p = proj({ 'src/rank.ts': 'export const CLASSES: ReadonlyArray<{ min: number; name: string }> = [];\n' });
+  p.page('rank', { code: '[src/rank.ts]' }, '```facts\nsrc/rank.ts: CLASSES = []\n```');
+  p.run(['index']);
+  const r = p.run(['check']);
+  assert.equal(r.code, 0, r.out);
+  p.done();
+});
+
+test('init --rules with an absolute path stores the path from the project root, once', () => {
+  const p = proj(APP);
+  p.put('CLAUDE.md', '# rules\n');
+  p.run(['init', '--rules', 'CLAUDE.md']);
+  p.run(['init', '--rules', path.join(p.dir, 'CLAUDE.md')]);
+  assert.deepEqual(JSON.parse(p.read('docs/pages/specdoc.json')).rules, ['CLAUDE.md']);
+  p.done();
+});
+
+test('overview: coverage.ignore files are not owed, pages in no area are counted, the name comes from the git remote', () => {
+  const p = proj({ ...APP, 'src/ui/__tests__/view.test.ts': "import { view } from '../view';\n" });
+  fs.rmSync(path.join(p.dir, '.git'), { recursive: true });
+  spawnSync('git', ['init', '-q'], { cwd: p.dir });
+  spawnSync('git', ['remote', 'add', 'origin', 'https://example.com/someone/my-repo.git'], { cwd: p.dir });
+  p.put('docs/pages/specdoc.json', JSON.stringify({ coverage: { src: ['src'], ignore: ['**/__tests__/**'] } }));
+  p.page('view', { code: '[src/ui/view.ts]' });
+  p.page('idea', { status: 'planned' });
+  p.run(['index']);
+  const out = p.run(['overview']).out;
+  assert.match(out, /^# my-repo: overview/);
+  assert.doesNotMatch(out, /__tests__/);
+  assert.match(out, /\(1 page in no area: they claim no code \(decisions, ideas, rules\); 1 planned\)/);
+  const r = p.run(['hook', 'post-tool'], JSON.stringify({ session_id: `ig-${path.basename(p.dir)}`, cwd: p.dir, tool_name: 'Write', tool_input: { file_path: 'src/ui/__tests__/new.test.ts' }, tool_response: { type: 'create' } }));
+  assert.doesNotMatch(r.out, /no page claims/, 'an ignored new file is not flagged');
+  p.done();
+});

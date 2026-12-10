@@ -570,7 +570,7 @@ function typedEquals(s) {
     else if ('\'"`'.includes(c)) q = c;
     else if ('<([{'.includes(c)) depth++;
     else if ('>)]}'.includes(c) && !(c === '>' && s[i - 1] === '=')) depth--;
-    else if (c === '/' || c === ';') return -1;
+    else if ((c === '/' || c === ';') && !depth) return -1;
     else if (c === '=' && !depth && !'=>'.includes(s[i + 1] || '') && !'<>!='.includes(s[i - 1] || '')) return i;
   }
   return -1;
@@ -1320,6 +1320,7 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
     const near = walkFiles(projectRoot).filter((f) => path.basename(f) === path.basename(rulesFile)).map((f) => slash(path.relative(projectRoot, f)));
     if (near.length) throw new UsageError(`${rulesFile} does not exist at the project root; did you mean ${near.join(' or ')}? (--force creates it)`);
   }
+  if (rulesFile) rulesFile = slash(path.relative(projectRoot, path.resolve(projectRoot, rulesFile)));
   const out = [];
   const say = (what, abs) => out.push(`${what} ${slash(path.relative(projectRoot, abs)) || '.'}`);
   if (fs.existsSync(root)) say('left alone', root);
