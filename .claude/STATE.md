@@ -5,7 +5,7 @@ victory-road-daily on 10 Dec 2026 (v5.1 from origin/road-slice 95dbbecb; history
 and `packages/road/docs/specdoc/`). Name chosen by Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 
 ## Now
-- v6 agreed 10 Dec: build all seven parts, see docs/PLAN-v6.md (build order there). Not started.
+- v6 agreed 10 Dec: build all seven parts; the map's look and jobs agreed too. All in docs/PLAN-v6.md. Not started.
 
 ## Next (agreed order, 10 Dec)
 1. Decide the moonshot / map design with Paul.

@@ -65,3 +65,11 @@ The tool's checks stay deterministic either way: the model proposes, the checks 
   specdoctor like you shouldn't see it failing, think what would someone use the map for? I think to navigate the docs and future plans or to
   investigate and interrogate their build? Or to conceptualise and consider what to build next? Or what to delete or what to improve?"
   The map is designed around those jobs; see "The map's jobs" once agreed.
+
+## The map's jobs (agreed 10 Dec)
+Four lenses on one map, switched at the top: **Explore · Investigate · Plan · Prune**. Default: **Explore** (Paul: "I think default should be explore").
+- **Explore**: what the project is and how it is organised; areas, pages, links; tap to read a page in full; planned parts shown fainter in place.
+- **Investigate**: one feature's page, its facts (the numbers), its files, what it uses and what uses it, the decisions behind it (quoted).
+- **Plan**: planned work, what each needs first and what it would touch; plans untouched for weeks; one button packs an area or plan as a brief.
+- **Prune**: code nothing uses, dropped features whose code remains, big areas with few pages, files that change constantly (git), what everything depends on.
+- Trust is not a lens. One quiet "being re-checked" mark on a page that is unconfirmed at the moment of viewing; nothing more.
