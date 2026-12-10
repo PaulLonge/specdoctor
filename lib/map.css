@@ -223,3 +223,9 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); text-shadow: none; }
 footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui); color: var(--soft); }
 .zlabel.beside { background: color-mix(in srgb, var(--bg2) 85%, transparent); padding: 1px 6px; border-radius: 6px; }
+/* 3D floors: perspective on the viewport, the world keeps its children's depth; cycles are red in 2D and 3D */
+.zoom.d3 { perspective: 2200px; perspective-origin: 50% 50%; }
+.zoom.d3 .zworld { transform-style: preserve-3d; }
+.zoom.d3 .zbox { box-shadow: 0 18px 30px rgba(0, 0, 0, .18); }
+.zedges path.cycle { stroke: var(--warn); opacity: .9; }
+.iconbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
