@@ -10,10 +10,16 @@ and `packages/road/docs/specdoc/`). Name chosen by Paul 10 Dec: **specdoctor** (
 - First trial runs (scratch copies, repos untouched): hoophex survey 34 pages, 0 errors, map 111 KB; axisless survey 42 pages,
   overview ~330 tokens, hook on read ~0.1s, map ~1s.
 
+- Map redesigned 10 Dec (837e2a1): Explore opens on a contour map of the areas; paper skin is a survey sheet (design ref:
+  The Gallery rooms isohel, kessler, betonbrut). Fonts embedded from lib/fonts (OFL).
+
 ## Next
-1. Token trial: headless sessions on axisless/Hoop Hex with and without pages; report.
-2. Ask Paul: point VRD and gymlog copies here (replace tools/specdoc with specdoc.mjs + lib/); publish (repo is private).
-3. Map polish from Paul's look at it on his phone.
+1. Point VRD (main + road-slice) and gymlog copies at v6. Paul said yes 10 Dec; not started because sessions in other
+   folders can't be launched over Remote Control. Start them from the desktop app (or a session in each repo).
+2. Publish: Paul said yes, but held: every commit's author line carries his personal Gmail address. Options: make it
+   public as is, or rewrite author emails to a GitHub noreply address first (rewrites pushed history: needs his OK).
+   Also no LICENSE file yet.
+3. Token trial: headless sessions on axisless/Hoop Hex with and without pages; report.
 
 ## Copies in other repos (not yet pointed here)
 - victory-road-daily: `tools/specdoc/` v4 on main (the show), v5.1 on road-slice (the Road).
