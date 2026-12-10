@@ -74,7 +74,7 @@ area with its folders, files, pages and uses, then **Owed** and **Planned**. `--
 
 ### Hooks (Claude Code)
 
-`init --hooks` merges three hooks into `.claude/settings.json` (other settings and hooks kept; re-running replaces only ours):
+`init --hooks` merges four hooks into `.claude/settings.json` (other settings and hooks kept; re-running replaces only ours):
 
 - **SessionStart**: the overview, as context.
 - **PostToolUse** (Read, Edit, Write, MultiEdit, NotebookEdit): the pages claiming the file arrive, once a session each. An edit says which
@@ -191,7 +191,7 @@ code: [src/game/command.ts@a1b2c3d4]
 - A file's stamp hashes its bytes with CRLF turned into LF (so a checkout on Windows matches one on Linux). A `path#anchor` stamp hashes only the anchor's extent (see Anchors).
 - A link's stamp (an entry naming a page) hashes only that page's essentials: `title`, `status`, `summary` and `superseded_by` (whitespace-normalised). Editing its body or links, or re-stamping it, never makes the pages that link to it look changed; changing what it is, or retiring it, does.
 - A live, built or on-preview page with `code:` entries and no stamps at all gets a `no stamps` warning.
-- A `code:` entry may be a folder (`src/kits/`): its stamp hashes the sorted `relpath\0filestamp` lines of every file under it (dot-folders and `node_modules` skipped), so adding, removing or editing any file changes it.
+- A `code:` entry may be a folder (`src/kits/`): its stamp hashes the sorted `relpath\0filestamp` lines of every file under it (dot-folders, `node_modules` and `__pycache__` skipped), so adding, removing or editing any file changes it.
 
 Stamps need no git, survive rebases and squashes, and work on uncommitted files. Wherever an id or path is used (link checks, pack, index) the stamp is stripped.
 
@@ -272,6 +272,8 @@ switch: [VRD_FLOOR9, !VRD_TWO_A_DAY]
 `code:`, file entries in `links:` (any entry with a `/`) and fact paths may point outside the project root (`../other-repo/docs/DESIGN.md`). They are stamped and checked like any file; a missing one is a WARN `sibling not found` (never an error), and `stamp` leaves that entry as it is.
 
 ## A page
+
+Syntax inside inline code or a code fence (`[[id]]`, history markers, TODO) is literal, so a page can document the page format.
 
 One markdown file per page, named `<id>.md`, anywhere under the pages root (subfolders are fine). It starts with a header between `---` lines:
 
@@ -366,7 +368,7 @@ One line per page, `id  status  title`, optionally filtered by status and type. 
 
 ### coverage [--json]
 
-Needs `"coverage": { "src": ["src", "scripts"], "ignore": ["**/*.test.ts"] }` in `specdoc.json` (exit 2 without it). Lists every file under the `src` folders (dot-folders and `node_modules` skipped) that no non-retired page's `code:` claims (a folder entry claims everything under it), then the files claimed only by dropped/superseded pages (code left behind), then (when there are any; informational) the files claimed only through anchors, with the anchors (`anchorsOnly` in JSON). Grouped by folder, then `N files, M claimed, K unclaimed, R claimed only by retired pages[, A only through anchors]`. Globs match the project-relative path: `*` (no slash), `**` (anything), `?`. A report, not a gate: always exit 0.
+Needs `"coverage": { "src": ["src", "scripts"], "ignore": ["**/*.test.ts"] }` in `specdoc.json` (exit 2 without it). Lists every file under the `src` entries (folders or single files; dot-folders, `node_modules` and `__pycache__` skipped) that no non-retired page's `code:` claims (a folder entry claims everything under it), then the files claimed only by dropped/superseded pages (code left behind), then (when there are any; informational) the files claimed only through anchors, with the anchors (`anchorsOnly` in JSON). Grouped by folder, then `N files, M claimed, K unclaimed, R claimed only by retired pages[, A only through anchors]`. Globs match the project-relative path: `*` (no slash), `**` (anything), `?`. A report, not a gate: always exit 0.
 
 ### pack
 
@@ -415,7 +417,7 @@ Who you are writing for and what you want from them. [[id]] links work here.
 Rules you need without knowing you need them belong in the file every AI session reads (`CLAUDE.md`, `AGENTS.md`), not behind a page. Set them up first, before any code:
 
 1. Copy `specdoc.mjs` and `lib/` into the project (e.g. `tools/specdoc/`). Copy the tests too if you want them (the README test is skipped when `README.md` is not copied).
-2. `node tools/specdoc/specdoc.mjs init --rules CLAUDE.md` creates `docs/pages/`, `specdoc.json` (coverage `src` guessed from `src/`, `lib/`, `app/`) and `INDEX.md`, never overwriting a file, and writes the rules block below into `CLAUDE.md` between `<!-- specdoc:rules -->` and `<!-- /specdoc:rules -->`: appended after one blank line, or replaced between the markers on a re-run, keeping the file's line endings. The file is added to `"rules"` in `specdoc.json`, and `check` then warns when its block differs from the current rules. `specdoc rules` prints the block.
+2. `node tools/specdoc/specdoc.mjs init --rules CLAUDE.md` creates `docs/pages/`, `specdoc.json` (coverage `src` guessed from `src/`, `lib/`, `app/`) and `INDEX.md`, never overwriting a file, and writes the rules block below into `CLAUDE.md` between `<!-- specdoc:rules -->` and `<!-- /specdoc:rules -->`: appended after one blank line, or replaced between the markers on a re-run, keeping the file's line endings. The file is added to `"rules"` in `specdoc.json`, and `check` then warns when its block differs from the current rules. `specdoc rules` prints the block. In a git project `init` also adds `.specdoctor/` (the trail, serve state) to `.gitignore`.
    - The path is from the project root. If that file does not exist there but one of the same name does in a subfolder (an app nested in a repo), `init` refuses: `did you mean gymlog/CLAUDE.md?`. Likewise `init` without `--root`, when `docs/pages` has no `specdoc.json` but one exists elsewhere in the project: `did you mean --root gymlog/docs/pages?`. `--force` creates it anyway.
    - When the pages root is not `docs/pages`, the rules' Tool line carries `--root <root>`, so every command in them works as written from the project root.
    - When the tool lives inside the project, `init` also adds `<tool dir>/*.mjs text eol=lf` to `.gitattributes` (unless a line with `eol=lf` already covers it): a CRLF checkout breaks the `#!` line when a test runner imports the tool.
