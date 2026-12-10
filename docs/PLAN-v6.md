@@ -1,0 +1,54 @@
+# specdoctor v6: the plan (agreed 10 Dec 2026)
+
+Written by Claude from the 10 Dec chat. Paul's words are quoted verbatim; everything else is Claude's reading.
+
+## The idea in one line
+The project explains itself: a map of the whole codebase by intent and status, kept true by checks, that both Claude and the human can
+navigate. Paul: "I actually really love 7. And that's kinda the advert for the whole thing. It almost redefines how vibe coders can
+navigate and look at their code?"
+
+## Paul's decisions (10 Dec)
+- Name: **specdoctor** ("I kinda like it sounds like spec doctor"; option 1 of specdoctor / specdoc / driftstop).
+- Build all seven: "Id build all 5 and 6 and 7".
+- Installs and the model are allowed, as options: "why not allow an install for python? Area names from folders and one time config
+  shouldn't this be the whole point of using llm? Could these 2 be optional switches for the GitHub repo?"
+- Before the trials: "we can talk more about the mapping and other ways to improve it. I need your moonshot approach".
+
+## The seven parts
+1. **Overview** (`overview`): one screen, ~500 tokens, regenerated on every check: what the project is, its areas (one line each, their
+   folders, their pages, counts by status), what Claude owes. Loaded every session (SessionStart hook or a line in CLAUDE.md).
+2. **Architecture**: which area uses which, from the code's imports; the intended shape written as boundary facts
+   (`area road uses show only via "@show"`); check reports a break. Shown on the map.
+3. **Pages arrive on their own**: a PreToolUse/PostToolUse hook on Read/Edit/Write: the pages that claim the file come into context
+   (title, status, summary, facts; ~100 tokens).
+4. **Born with the code**: a new file must be claimed by a page when it is created; an edit marks the claiming pages "owed"; a Stop hook
+   sends the agent back once while pages are owed (restamp after re-reading, or say why not).
+5. **Survey** (`survey`): drafts areas, page skeletons and suggested facts for an existing project in seconds (mex's cheap heuristic:
+   file + symbol + current value). Claude writes only purpose and why.
+6. **Decisions from chat** (optional, off by default): at session end, propose decision pages from what the human said, quoted verbatim;
+   the human or the agent accepts.
+7. **The map** (`map`): one self-contained HTML file, phone-first: project → areas → pages → files, coloured by status (live, built,
+   planned, owed, stale, dropped), "what changed this week", search. Opens anywhere; can be published as a private page. The advert.
+
+## Switches (Paul: optional, for the public repo)
+| Switch | Off (default) | On |
+|---|---|---|
+| `parsers` | regex imports and symbols, zero install | real parsers: use the project's own TypeScript (`node_modules/typescript`) and Python's built-in `ast` when present (still zero install); optional tree-sitter install for other languages |
+| `llm` | areas from folders, named once in `specdoctor.json` | the model names areas, writes area purposes, proposes decision pages (6). Default route: **the agent already running** (Claude Code) does it from a brief the tool prints, so no API key; an API key route for headless runs (CI) |
+
+The tool's checks stay deterministic either way: the model proposes, the checks prove.
+
+## Build order
+1. The data model: areas (config + derived), the file → pages index, the import graph (regex first).
+2. Overview (1) and architecture facts (2).
+3. Hooks: pages arrive (3), born with the code and the Stop check (4); `init --hooks` writes them into `.claude/settings.json`.
+4. Map (7): the HTML file, built from the same data.
+5. Survey (5).
+6. Switches: `parsers` (TS compiler, Python `ast`), `llm` (agent brief first, API second); decisions from chat (6).
+7. Trials: axisless (Python) and Hoop Hex, tokens measured with and without; then the VRD and gymlog copies point here; then publish.
+
+## Honest limits to keep in the README
+- Hooks are Claude Code only (Codex later); other agents get the CLI.
+- Regex imports miss dynamic imports and aliases unless configured; real parsers fix most of it.
+- Code-map tools exist (dependency graphs, Sourcegraph, CodeSee). What is new here, as far as the research found: a map of intent and
+  status, checked against the code. Say that, not "first code map".
