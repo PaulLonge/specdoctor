@@ -1,10 +1,100 @@
-# specdoc
+# specdoctor
 
-A small tool that keeps a folder of short design pages honest, and can hand any slice of them to another AI or a reviewer as one clean file.
+**Your AI agent reads your README. Who checks whether it's still true?**
 
-One file (`specdoc.mjs`), Node 22+ built-ins only. No install, no build step. Git is used if present, never required (only `pack --since` and `stale --diff` need it).
+AI coding agents work from the documentation they can find. In a big codebase they can't read everything, so they lean on READMEs,
+design notes and instructions. But documentation drifts, and an agent will confidently build on a decision the code abandoned
+months ago.
 
-Two headline checks: **stamps** say "this changed since someone last read it", **facts** say "this is still true".
+specdoctor keeps design documentation connected to the code it describes, and makes the claims that matter checkable.
+
+(The project is **specdoctor**; its command is **specdoc**, the file `specdoc.mjs`.)
+
+## See it in one minute
+
+```
+git clone https://github.com/PaulLonge/specdoctor
+cd specdoctor/examples/demo
+node ../../specdoc.mjs check --project .
+```
+
+```
+ERROR limiter.md: fact fails: src/limiter.js: MAX_REQUESTS = 100 (file says 60)
+ERROR ui-and-store.md: fact fails: area ui never uses store (1 import breaks it: src/ui/banner.js:2 imports "../store.js")
+WARN store.md: src/store.js changed since stamped
+1 pages changed since stamped (specdoc stale)
+4 pages, 2 errors, 1 warnings
+```
+
+A tiny project broken on purpose, in the three ways design pages rot: a number the code no longer has, an import the design
+forbids, and code that changed since anyone read its page. [The demo's README](examples/demo/README.md) explains each one and the
+one-line fix for each.
+
+## How it works
+
+- **Small design pages** in `docs/pages/`: one page per feature, decision or area, each with a status (`planned`, `built`, `live`,
+  `dropped`, `superseded`).
+- **Claims**: each page names the files or symbols it describes (`src/limiter.js#allow`).
+- **Stamps**: a hash of the claimed code, taken when someone last read the page against it. When the code changes, `check` says
+  "changed since stamped": go and look. It does not say the page is wrong.
+- **Facts**: a fenced block of assertions checked against the code on every run: `src/limiter.js: MAX_REQUESTS = 60`,
+  `area ui never uses store`, a text or regex that must (or must not) be there. A failing fact means page and code disagree.
+- **Boundaries**: imports are read (JS/TS, Python, Rust, Java/Scala/Kotlin, Go, C/C++), so the intended architecture can be
+  written as facts and broken dependencies fail.
+- **Agent integration**: a one-screen `overview` at the start of each session; with Claude Code hooks, the pages for a file arrive
+  when it is read and edits leave them owed until re-read; other agents get the same rules in AGENTS.md or Cursor rules.
+- **Overview and map**: what exists, what is planned and what needs attention, for the agent and for you.
+
+A model can propose pages. Deterministic checks decide what passes.
+
+## Quick start
+
+Node 22+. No npm dependencies, no build step, no model API needed. Git is used if present, never required.
+
+```
+# copy specdoc.mjs and lib/ into your project, e.g. tools/specdoc/
+node tools/specdoc/specdoc.mjs init --rules CLAUDE.md     # pages folder, config, and the rules block for your agent
+node tools/specdoc/specdoc.mjs survey --write             # draft areas and first pages for an existing project
+node tools/specdoc/specdoc.mjs check                      # run it with your tests: errors exit 1
+```
+
+You don't have to document everything. Start with the one area that hurts and a handful of facts; `coverage` lists what no page
+describes yet.
+
+### In pull requests (GitHub Action)
+
+Failing facts, broken boundaries and other check errors fail the job; "changed since stamped" is only a warning asking for a
+re-read. Findings show as annotations on the page files and as a table in the job summary.
+
+```yaml
+# .github/workflows/specdoctor.yml
+name: specdoctor
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PaulLonge/specdoctor@main
+        with:
+          fail-on: error      # error (default) | warning | none
+          # path: .           # project root
+          # pages: docs/pages # pages folder, relative to path
+```
+
+### Other agents (Codex, Jules, Amp, Cursor)
+
+specdoctor is not tied to Claude Code:
+
+```
+node specdoc.mjs init --agents agents-md   # AGENTS.md: Codex, Jules, Amp and others
+node specdoc.mjs init --agents cursor      # .cursor/rules/specdoctor.mdc (alwaysApply)
+node specdoc.mjs init --agents all         # CLAUDE.md + AGENTS.md + Cursor
+```
+
+Re-running replaces only specdoctor's block between the `<!-- specdoc:rules -->` markers. Only Claude Code has hooks
+(`init --hooks`); other agents get a rule to do by hand what the hooks do: `overview` at session start, `which <file>` before
+editing a file (the pages that claim it), `check` before finishing.
 
 ## Does it help an agent?
 
@@ -19,15 +109,32 @@ was not told which was which. Full method, raw runs, grades and caveats: [docs/t
 | With pages | **23 of 30** | **0** | **0** | 32k | 29 s |
 | Code only | 12 of 30 | 3 | 11 | 33k | 34 s |
 
+One question leaked: its page writer had been told the README was stale. Without it: 20 of 27 against 10 of 27, false claims
+0 against 10.
+
 **[fastify](https://github.com/fastify/fastify)** (51 tidy, well-documented files): no real difference: 25 vs 23 of 30 fully
 correct, 1 vs 4 false claims, pages about 2.7k tokens dearer per question.
 
 \* Beyond the ~99k tokens any agent spends starting up.
 
 So: pages earn their keep where the code is big and its docs have drifted, which is where agents otherwise answer confidently
-from a stale README. On a small, tidy codebase they cost a little and change little. Small numbers (30 runs a side), one
-model; the caveats are listed in the trial write-up. (An earlier one-run trial on a 1,500-file app found the same direction:
-same correctness, 11% fewer tokens, about half the time.)
+from a stale README. On a small, tidy codebase they cost a little and change little. Small numbers (30 runs a side, 3 of them per
+question), one answering model, and the cost of writing the pages is not counted; the caveats are listed in the trial write-up.
+
+## What specdoctor does not claim
+
+- A fresh stamp does not prove the prose is right: only that someone re-read it after the code last changed.
+- A passing fact proves only the condition it checks. `MAX_REQUESTS = 60` holding does not prove the limiter works; tests do that.
+- Imports are read with regexes (optionally the project's own TypeScript or Python `ast`), not a compiler: imports built at
+  runtime, macros and re-exports can be missed, so a clean boundary is "no import we could read breaks it".
+- Design judgement stays human. specdoctor makes drift visible and important claims checkable. It does not replace tests, code
+  review or engineering judgement.
+
+MIT licensed. Local-first: nothing leaves your machine unless you turn on the optional model call.
+
+---
+
+**The rest of this file is the full reference.**
 
 ## v6: the project explains itself
 

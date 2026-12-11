@@ -60,9 +60,17 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    EPIPE; "no stamps" with a stamped link; init guesses coverage from where the code is and warns on a gitignored rules file.
    Item 9 (colon in title) was a misunderstanding: headers already take it unquoted (regression test added).
    Still open: computed-key anchors; map: route player, layout lint (docs/research/RESEARCH-seecode.md).
-   Flaky: history.test.mjs "at most 24 samples" (2.5 s budget) failed once on a slow machine, passed on rerun; loosen it.
    The new anchor check finds a real ambiguity in the fastify fork's pages (serialization.md claims lib/reply.js#serialize,
    2 matches); fix that page to `#serialize@1100` when the fork next gets the updated tool.
+
+8. Adoption round (11 Dec, after an outside ChatGPT review; page decision-adoption-first) DONE: README opens with the problem,
+   demo, quick start, Action, other agents, trial (+ leak-adjusted numbers), "does not claim"; `examples/demo` (2 errors, 1 warning
+   on purpose, demo.test); GitHub Action (`action.yml`, `lib/ci.mjs`, self-check workflow); `init --agents agents-md|cursor|all`,
+   `which <file>`. History flake fixed (test passes no time budget). 188 tests.
+   Open, Paul's call: drop 3D map + terminal/amber/blueprint skins, and stop advertising decisions/inbox/time slider (recommended);
+   GitHub description + topics; tag a release (`v1`) so the Action isn't pinned to @main; any posting.
+   Follow-ups: CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI.
+   First CI run on GitHub not yet seen: check the Actions tab after push.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
