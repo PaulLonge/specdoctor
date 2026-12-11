@@ -22,3 +22,7 @@ Trade-offs, open. Claude's recommendations:
 3. Near-invisible by default: unlikely changes handled automatically, the agent stopped only for likely ones, the human never asked.
 4. Pages stay in the repo; specdoctor keeps its own commits tidy (stamps grouped, index rewritten only on real change).
 5. Claude Code gets hooks, other agents get rules and MCP: say so plainly.
+
+11 Dec, asked "shall I start that round [cold start and a layered overview] while the publish finishes?", Paul: "Yeah". So the
+next round is [[cold-start]] and [[layered-overview]], built on recommendations 1-3 and 5 above; he has not ruled on them one
+by one, so they stand as defaults until he does.

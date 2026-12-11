@@ -83,6 +83,13 @@
 | [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage and prune. |
 
+## planned (2)
+
+| id | type | title | summary |
+|---|---|---|---|
+| [cold-start](cold-start.md) |  | Cold start: one command, then pages written as the work reaches them | specdoc setup turns an existing project into one with an overview and an area page per area in one command; detail pages and area purposes are written by the user's own agent when its work first reaches that code. |
+| [layered-overview](layered-overview.md) |  | The layered overview: project, then area, then page | The session-start overview stays one screen at any size; overview <area> opens one area (its folders, pages, owed work, wiring), so the agent can always say what is going on without reading everything. |
+
 ## dropped (1)
 
 | id | type | title | summary |
