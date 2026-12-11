@@ -75,8 +75,11 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    CHANGELOG; `package.json` + `server.json` (npm `specdoctor` 1.0.0, mcpName io.github.PaulLonge/specdoctor; bin-symlink bug
    fixed); unresolved imports (`areas --unresolved`, overview line, `check --verbose`); release v1.0.0 + moving tag `v1`,
    README uses `@v1`. 228 tests.
-   WAITING ON PAUL: `npm login`, `npm publish --access public`, then `mcp-publisher login github` + `publish`
-   (docs/PUBLISHING.md); Glama, mcp.market. After that: README quick start to `npx specdoctor`, npm + registry badges.
+   PUBLISHED 11 Dec: npm specdoctor 1.0.0 (account paulolonge2, 2FA on; new packages go through npm's staged review first),
+   MCP registry io.github.PaulLonge/specdoctor 1.0.0. README: npm quick start + badges. 1.0.1 prepared (init wrote the npx
+   cache path into rules/hooks; now `npx specdoc` / `npx -y specdoctor`): needs Paul's web 2FA for `npm publish`, then
+   `mcp-publisher publish` (tool in the session scratchpad; re-download from modelcontextprotocol/registry releases if gone).
+   Still Paul's: Glama, mcp.market submissions; regenerate npm recovery codes (pasted in chat).
    Open, Paul's call: any posting; outside testers.
    Follow-ups: move tag `v1` on each 1.x release. CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
    word-limit baseline key doesn't tell "near" from "over"; MCP has no write tools (by design).

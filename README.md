@@ -6,7 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node >=22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
 [![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quick-start)
-<!-- npm and MCP registry badges go here once published -->
+[![npm](https://img.shields.io/npm/v/specdoctor.svg)](https://www.npmjs.com/package/specdoctor)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-0a7ea4.svg)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.PaulLonge/specdoctor)
 
 [![A terminal: specdoc check finds three problems in the demo, three small fixes, and check passes](docs/media/demo.gif)](examples/demo/README.md)
 
@@ -60,11 +61,14 @@ A model can propose pages. Deterministic checks decide what passes.
 Node 22+. No npm dependencies, no build step, no model API needed. Git is used if present, never required.
 
 ```
-# copy specdoc.mjs and lib/ into your project, e.g. tools/specdoc/
-node tools/specdoc/specdoc.mjs init --rules CLAUDE.md     # pages folder, config, and the rules block for your agent
-node tools/specdoc/specdoc.mjs survey --write             # draft areas and first pages for an existing project
-node tools/specdoc/specdoc.mjs check                      # run it with your tests: errors exit 1
+npm install --save-dev specdoctor
+npx specdoc init --rules CLAUDE.md     # pages folder, config, and the rules block for your agent (AGENTS.md: --agents agents-md)
+npx specdoc survey --write             # draft areas and first pages for an existing project
+npx specdoc check                      # run it with your tests: errors exit 1
 ```
+
+Just looking? `npx specdoctor overview` runs it without installing. Prefer no npm at all? Copy `specdoc.mjs` and `lib/` into
+the project (e.g. `tools/specdoc/`) and run `node tools/specdoc/specdoc.mjs`; the rules and hooks then name that path.
 
 You don't have to document everything. Start with the one area that hurts and a handful of facts; `coverage` lists what no page
 describes yet.

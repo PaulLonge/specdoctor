@@ -9,6 +9,19 @@ import { fileURLToPath } from 'node:url';
 import { SERVER_VERSION, readVersion, mcpEntry } from './lib/mcp.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+test('toolCommand: vendored runs by path; installed in the project, npx specdoc; from the npx cache, npx -y specdoctor', async () => {
+  const { toolCommand } = await import('./specdoc.mjs');
+  const proj = path.resolve(os.tmpdir(), 'tc-proj');
+  const pages = path.join(proj, 'docs', 'pages');
+  assert.equal(toolCommand(pages, proj, path.join(proj, 'tools', 'specdoc', 'specdoc.mjs')), 'node tools/specdoc/specdoc.mjs');
+  assert.equal(toolCommand(pages, proj, path.join(proj, 'node_modules', 'specdoctor', 'specdoc.mjs')), 'npx specdoc');
+  const cache = path.resolve(os.tmpdir(), 'npm-cache', '_npx', 'abc', 'node_modules', 'specdoctor', 'specdoc.mjs');
+  assert.equal(toolCommand(pages, proj, cache), 'npx -y specdoctor');
+  assert.equal(toolCommand(path.join(proj, 'design'), proj, cache), 'npx -y specdoctor --root design');
+  // a checkout of specdoctor used on another project keeps running that checkout
+  assert.equal(toolCommand(pages, proj, path.resolve(os.tmpdir(), 'elsewhere', 'specdoctor', 'specdoc.mjs')), 'node ../elsewhere/specdoctor/specdoc.mjs');
+});
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), 'utf8'));
 const pkg = readJson('package.json');
 const server = readJson('server.json');

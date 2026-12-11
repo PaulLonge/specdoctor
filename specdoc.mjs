@@ -1372,10 +1372,16 @@ function projectRules(root, projectRoot, file = '') {
   return needsHandRules(file) ? text + '\n' + NO_HOOK_RULES.replaceAll('<tool>', toolCommand(root, projectRoot)) : text;
 }
 // The command that runs this tool from the project root: `node <tool>` (+ `--root <root>` when not the default).
-function toolCommand(root, projectRoot) {
+// How the rules, hooks and MCP config should run this tool: installed from npm into the project, `npx specdoc` (the local bin);
+// from an npm folder outside the project (the npx cache, a global install), `npx -y specdoctor`; anything else (vendored, or a
+// checkout used from elsewhere), `node <path>/specdoc.mjs`.
+function toolCommand(root, projectRoot, file = fileURLToPath(import.meta.url)) {
   const rel = (p) => slash(path.relative(projectRoot, p)) || '.';
   const r = rel(root);
-  return `node ${rel(fileURLToPath(import.meta.url))}${r === DEFAULT_ROOT ? '' : ` --root ${r}`}`;
+  const relFile = rel(file);
+  const fromNpm = slash(file).split('/').some((part) => part === 'node_modules' || part === '_npx');
+  const cmd = !fromNpm ? `node ${relFile}` : isOutside(projectRoot, file) ? 'npx -y specdoctor' : 'npx specdoc';
+  return `${cmd}${r === DEFAULT_ROOT ? '' : ` --root ${r}`}`;
 }
 
 // Writes the rules block into a file: replaced between the markers, else appended after one blank line, else a new file.

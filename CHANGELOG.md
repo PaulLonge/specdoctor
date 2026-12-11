@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-11
+
+- `init` writes `npx specdoc` (installed from npm) or `npx -y specdoctor` (run from the npx cache) into the rules, hooks and
+  MCP config, not the path of npm's cache folder. Vendored copies still write `node <path>/specdoc.mjs`.
+- README quick start uses npm.
+
 ## 1.0.0 — 2026-12-11
 
 First public release. Node 22+, built-ins only, no dependencies.
