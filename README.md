@@ -8,19 +8,26 @@ Two headline checks: **stamps** say "this changed since someone last read it", *
 
 ## Does it help an agent?
 
-A first trial on a real project (a 1,500-file TypeScript app with 53 pages): three questions about how the code behaves, each
-answered by two fresh Claude agents, one allowed the pages and one only the code.
+A blind trial on two public repos: 10 questions each, written from the code before any page existed, every question answered
+3 times with specdoctor pages and 3 times with only the code (120 Sonnet agents), graded against the key by an Opus agent that
+was not told which was which. Full method, raw runs, grades and caveats: [docs/trial/](docs/trial/README.md).
 
-| | With pages | Code only |
-|---|---|---|
-| Tokens | 341k | 380k (**+11%**) |
-| Tool calls | 17 | 23 |
-| Time | 62 s | 114 s (**+84%**) |
-| Correct | 3 of 3 | 3 of 3 |
+**[x-algorithm](https://github.com/xai-org/x-algorithm)** (X's "For You" feed: Rust, Scala, Python, ~2,450 files, README out of date):
 
-The pages roughly halved the time and cut tokens by about 10%, with the gap widest on the harder questions (twice the steps
-code-only). Only the agents with pages also reported *why* the code is the way it is and which decisions were still open.
-Caveat: one run per question on one project; a larger trial on a well-known open-source project is planned.
+| | Fully correct | Wrong answers | False claims | Tokens* | Time |
+|---|---|---|---|---|---|
+| With pages | **23 of 30** | **0** | **0** | 32k | 29 s |
+| Code only | 12 of 30 | 3 | 11 | 33k | 34 s |
+
+**[fastify](https://github.com/fastify/fastify)** (51 tidy, well-documented files): no real difference: 25 vs 23 of 30 fully
+correct, 1 vs 4 false claims, pages about 2.7k tokens dearer per question.
+
+\* Beyond the ~99k tokens any agent spends starting up.
+
+So: pages earn their keep where the code is big and its docs have drifted, which is where agents otherwise answer confidently
+from a stale README. On a small, tidy codebase they cost a little and change little. Small numbers (30 runs a side), one
+model; the caveats are listed in the trial write-up. (An earlier one-run trial on a 1,500-file app found the same direction:
+same correctness, 11% fewer tokens, about half the time.)
 
 ## v6: the project explains itself
 

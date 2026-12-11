@@ -1,0 +1,289 @@
+{
+  "repo": "xai-org/x-algorithm",
+  "commit": "26cc435747ccf318aa57aba1aa4d0e2960405f91",
+  "notes": "All key points verified by reading source at this commit (README used only to find topics). Line numbers are 1-based. Numeric values are the in-repo defaults of feature-switch params (param! macro); the code states they are mirrored from production config and can be overridden at runtime.",
+  "questions": [
+    {
+      "id": "X1",
+      "kind": "lookup",
+      "question": "How old can a post be and still be a candidate for the For You feed? Give the exact limit, the constant that holds it and the file it lives in, which component enforces it, and how the post's age is measured.",
+      "key_points": [
+        "The limit is 48 hours: MAX_POST_AGE = 48 * 60 * 60 seconds (172,800 s).",
+        "The constant is defined in home-mixer/params/config.rs (a hard-coded Rust const, not a feature-switch param).",
+        "It is enforced by AgeFilter (home-mixer/filters/age_filter.rs), a pre-scoring filter constructed with Duration::from_secs(params::MAX_POST_AGE) in PhoenixCandidatePipeline.",
+        "Age is derived from the post ID itself (snowflake timestamp via time_from_id_opt), not from a hydrated created_at field; a post whose ID yields no time is removed.",
+        "Thunder (the in-network store) independently keeps posts for the same window: post_retention_seconds defaults to 172800 in thunder/args.rs."
+      ],
+      "evidence": [
+        "home-mixer/params/config.rs:41 — pub const MAX_POST_AGE: u64 = 48 * 60 * 60;",
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:481 — Box::new(AgeFilter::new(Duration::from_secs(params::MAX_POST_AGE))) in the pre-scoring filter list",
+        "home-mixer/filters/age_filter.rs:25-29 — keeps a candidate only if time_from_id_opt(c.tweet_id) gives an age <= max_age",
+        "thunder/args.rs:45-46 — #[arg(long, default_value_t = 172800)] pub post_retention_seconds: u64",
+        "home-mixer/sources/tweet_mixer_source.rs:17 — a second, source-local MAX_POST_AGE of 48h (that source is disabled by default)"
+      ],
+      "common_wrong_answers": [
+        "24 hours, or 'about a day' (the popular half-life myth); the code has a hard 48h cut-off and no time-decay term in the score.",
+        "That it is a tunable feature-switch param in home-mixer/params/param.rs (it is a const in params/config.rs).",
+        "That age comes from a created_at timestamp fetched from the tweet store.",
+        "Confusing it with ColdStartMaxPostAgeSecs (7200 s), which only gates the new-author boost."
+      ]
+    },
+    {
+      "id": "X2",
+      "kind": "lookup",
+      "question": "For one For You request, how many posts does the post pipeline keep after ranking, and how many does it finally return? Also give the default number of candidates requested from Thunder (in-network) and from Phoenix retrieval (out-of-network). Name the constants/params and their files.",
+      "key_points": [
+        "After scoring, TopKScoreSelector keeps the top 50 by score: TOP_K_CANDIDATES_TO_SELECT = 50 in home-mixer/params/config.rs.",
+        "The pipeline's final result size is 35 posts: RESULT_SIZE = 35 in home-mixer/params/config.rs (the 50 are cut to 35 after post-selection visibility filtering).",
+        "Thunder is asked for up to 1200 posts by default: ThunderMaxResults (rust_home_mixer_thunder_max_results) = 1200 in home-mixer/params/param.rs; Thunder's own cap MAX_POSTS_TO_RETURN is also 1200 (thunder/config.rs).",
+        "Phoenix retrieval is asked for up to 1000 by default: PhoenixMaxResults (rust_home_mixer_phoenix_max_results) = 1000 in home-mixer/params/param.rs.",
+        "50 and 35 are compile-time consts; the 1200/1000 fetch sizes are feature-switch params whose in-repo values are defaults."
+      ],
+      "evidence": [
+        "home-mixer/params/config.rs:19-20 — TOP_K_CANDIDATES_TO_SELECT: usize = 50; RESULT_SIZE: usize = 35",
+        "home-mixer/selectors/top_k_score_selector.rs:19-21,48-50 — sorts, split_off(TOP_K_CANDIDATES_TO_SELECT); size() returns it",
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:1226-1228 — fn result_size() -> params::RESULT_SIZE",
+        "candidate-pipeline/candidate_pipeline.rs:165-173 — final_candidates truncated to result_size after post-selection filters",
+        "home-mixer/params/param.rs:4-9 — PhoenixMaxResults default 1000; :29-34 — ThunderMaxResults default 1200",
+        "thunder/config.rs:1 — MAX_POSTS_TO_RETURN: usize = 1200",
+        "home-mixer/sources/thunder_source.rs:35 and home-mixer/sources/phoenix_source.rs:131 — both pass the param through quality_factor::apply(...)"
+      ],
+      "common_wrong_answers": [
+        "'About 1,500 candidates' (the figure from the 2023 open-sourced algorithm) — not a number in this code.",
+        "Saying the pipeline returns 50 posts (50 is the pre-visibility-filter selection; 35 is returned).",
+        "Quoting FOR_YOU_MAX_RESULT_SIZE (35+5+8=48) as the number of posts — that is the blended feed including modules/frames.",
+        "Quoting FOLLOWING_MAX_RESULT_SIZE (110), which is the Following tab."
+      ]
+    },
+    {
+      "id": "X3",
+      "kind": "lookup",
+      "question": "Is there a boost for posts from accounts you mutually follow? Give the parameter name, its default value, exactly which posts qualify, and what the boost is applied to.",
+      "key_points": [
+        "Yes: BidirectionalFollowReplyWeightBoost (feature switch rust_home_mixer_bidirectional_follow_reply_weight_boost), default 15.0.",
+        "It is added to the reply weight (default 5.0), so for an eligible post the predicted reply probability is multiplied by 20.0 instead of 5.0; it is not a multiplier on the whole score.",
+        "A post qualifies only if it is not a reply, not a repost, and its author is a mutual follow (author follows the viewer and the viewer follows the author).",
+        "A sibling BidirectionalFollowDwellWeightBoost exists but defaults to 0.0 (no effect).",
+        "The value is declared in both home-mixer/params/param.rs and vm-ranker/params.rs; the arithmetic is in xai-value-model/weights.rs (reply_weight_for)."
+      ],
+      "evidence": [
+        "home-mixer/params/param.rs:503-508 — BidirectionalFollowReplyWeightBoost default 15.0; :509-514 dwell boost 0.0; :502 ReplyWeight 5.0",
+        "vm-ranker/params.rs:193-204 — same two params, 15.0 and 0.0",
+        "xai-value-model/weights.rs:129-136 — reply_weight_for returns self.reply + boost when boost != 0 and candidate.bidirectional_boost_eligible()",
+        "xai-value-model/inputs.rs:21-23 — bidirectional_boost_eligible = !is_reply && !is_retweet && is_mutual_follow_author",
+        "home-mixer/candidate_hydrators/bidirectional_follow_hydrator.rs:58,72 — sets is_mutual_follow_author; enabled by EnableBidirectionalFollowHydration (param.rs:1049-1053, default true)",
+        "xai-value-model/scoring.rs:156-159 — reply term uses weights.reply_weight_for(candidate)"
+      ],
+      "common_wrong_answers": [
+        "20 (the value the repo's docs/BIDIRECTIONAL_BOOST_CHANGE.md says was launched first; the current default is 15).",
+        "That mutual-follow posts get their whole score multiplied by 15 (or 15x reach).",
+        "That it boosts replies from mutuals — replies and reposts are explicitly excluded.",
+        "That it applies to anyone you follow (one-directional follow is not enough)."
+      ]
+    },
+    {
+      "id": "X4",
+      "kind": "how",
+      "question": "How are the ranker's per-action predictions turned into one score for a post? Are likes, replies and reposts weighted differently, what are their default weights and the report weight, where do the numbers come from, and which file would you edit to change the formula versus the numbers?",
+      "key_points": [
+        "The score is a weighted sum: each Phoenix-predicted action probability (or predicted continuous value such as dwell time) is multiplied by a per-action weight and the terms are summed (weighted_terms / compute_weighted_score in xai-value-model/scoring.rs); missing predictions count as 0.",
+        "Likes, replies and reposts have different default weights: favorite 0.708, reply 5.0, retweet 1.0 (also e.g. quote 5.0, share via copy link 20.0).",
+        "Negative actions have negative weights: report -234.0, mute author -58.8, not interested -55.72, block author -31.2.",
+        "The numbers are published in the repo as param! defaults keyed by feature-switch names (rust_home_mixer_*_weight) in home-mixer/params/param.rs and vm-ranker/params.rs — they are not hidden, but they are defaults that the feature-switch/config system can override per viewer or experiment.",
+        "The formula lives in the shared crate xai-value-model (scoring.rs, weights.rs); the vm-ranker service computes it by default (ComputeValueModel = true) and home-mixer's scorers/value_model.rs computes a local copy used as fallback if the vm-ranker call fails.",
+        "Weights multiply the viewer's predicted probability of acting, not raw engagement counts, so ratios such as 234/0.708 are not 'one report cancels N likes'."
+      ],
+      "evidence": [
+        "xai-value-model/scoring.rs:59-61 — apply(score, weight) = score.unwrap_or(0.0) * weight; :112-120 compute_weighted_score sums weighted_terms; :122-270 the 30 terms",
+        "home-mixer/params/param.rs:496-502,515 — FavoriteWeight 0.708, ReplyWeight 5.0, RetweetWeight 1.0; :544-549 ShareViaCopyLinkWeight 20.0; :551 QuoteWeight 5.0",
+        "home-mixer/params/param.rs:607-631 — NotInterested -55.72, BlockAuthor -31.2, MuteAuthor -58.8, Report -234.0, NotDwelled -0.02",
+        "vm-ranker/params.rs:1-11,133-156 — same names/values; file header 'mirrored from config feature-switch defaults'",
+        "vm-ranker/scoring/value_model.rs:75-133 — weights_from_params reads params into ValueModelWeights; vm-ranker/params.rs:301-306 ComputeValueModel default true; vm-ranker/scoring/mod.rs:46-49",
+        "home-mixer/scorers/value_model.rs:8-62,94-100 and home-mixer/scorers/vm_ranker.rs:140-156,298-304 — local weighted score, served when the vm-ranker RPC fails",
+        "xai-value-model/scoring.rs:30-44 and home-mixer/params/param.rs:467-481 — comments stating weights apply to predicted probabilities, not counts",
+        "xai-value-model/scoring.rs:291-300 — offset_score: non-negative sums get +0.001 (NEGATIVE_SCORES_OFFSET), negative sums are rescaled into (0, 0.001)"
+      ],
+      "common_wrong_answers": [
+        "The 2023 open-source weights (like 0.5, retweet 1.0, reply 13.5, reply-engaged-by-author 75, report -369).",
+        "'The weights are not in the repo / are supplied only by unpublished config' — defaults are in the two params files.",
+        "'One report cancels ~330 likes' or any count-equivalence reading of the ratios.",
+        "That a repost is worth more than a reply (reply 5.0 > repost 1.0 > like 0.708 by default).",
+        "That the weights are hard-coded in phoenix (the model) or learned by the model."
+      ]
+    },
+    {
+      "id": "X5",
+      "kind": "how",
+      "question": "Is there a penalty for the same author appearing repeatedly among the ranked candidates? Give the formula, the default numbers, which service applies it, and where you would turn it off or change its strength.",
+      "key_points": [
+        "Yes — an author-diversity multiplier: multiplier = (1 - floor) * decay^k + floor, where k is how many of that author's posts rank above this one in the candidate pool (0 for the author's best post).",
+        "Defaults: enabled (EnableAuthorDiversity = true), AuthorDiversityDecay = 0.5, AuthorDiversityFloor = 0.25 — so an author's posts get x1.0, x0.625, x0.4375, ... approaching x0.25.",
+        "k is computed per request by sorting candidates by score descending and counting earlier posts with the same author_id (author_pool_counts); it is not a cap on posts per author and nothing is removed.",
+        "It is applied in the vm-ranker service via the shared xai-value-model crate (post_fusion_multipliers / diversity_multiplier), multiplied together with the out-of-network factor.",
+        "The knobs are the three params in vm-ranker/params.rs (feature switches rust_home_mixer_enable_author_diversity, _author_diversity_decay, _author_diversity_floor); the formula is in xai-value-model/scoring.rs.",
+        "home-mixer's local fallback scorer does not apply it (enable_author_diversity: false, decay/floor 1.0 in home-mixer/scorers/value_model.rs)."
+      ],
+      "evidence": [
+        "xai-value-model/scoring.rs:313-315 — diversity_multiplier = (1.0 - floor) * decay_factor.powf(exponent) + floor",
+        "xai-value-model/scoring.rs:317-334 — author_pool_counts: sort by ordering score desc, count prior posts per author",
+        "xai-value-model/scoring.rs:375-409 — post_fusion_multipliers builds author_diversity (if enable_author_diversity) and oon multipliers; :20-27 combined = author_diversity * oon",
+        "vm-ranker/params.rs:217-234 — EnableAuthorDiversity true, AuthorDiversityDecay 0.5, AuthorDiversityFloor 0.25",
+        "vm-ranker/scoring/value_model.rs:114-116 — params read into ValueModelWeights",
+        "home-mixer/scorers/value_model.rs:48-50 — enable_author_diversity: false, author_diversity_decay: 1.0, author_diversity_floor: 1.0"
+      ],
+      "common_wrong_answers": [
+        "That there is a hard limit of N posts per author in the feed.",
+        "That the penalty is a flat/constant factor for every repeat, or that it decays to zero (it floors at 0.25).",
+        "That the knobs are in home-mixer/params/param.rs (the author-diversity params exist only in vm-ranker/params.rs).",
+        "That it is a home-mixer filter or an 'AuthorDiversityScorer' struct in home-mixer/scorers (no such scorer exists at this commit).",
+        "That k counts posts already shown to the viewer in previous sessions."
+      ]
+    },
+    {
+      "id": "X6",
+      "kind": "how",
+      "question": "What does visibility filtering do to a ranked post's eligibility in the For You pipeline? Say when in the pipeline it runs, which verdicts remove a post and which let it through, how in-network and out-of-network posts are queried differently, and what happens when a quoted/reposted/parent post gets a drop verdict.",
+      "key_points": [
+        "It runs after scoring and selection: VFCandidateHydrator is a post-selection hydrator (on the selected top candidates) and VFFilter / AncillaryVFFilter are post-selection filters — visibility does not change the score, it removes posts.",
+        "VFFilter removes a post when its action is Drop, Tombstone or NotEvaluated; Allow, Interstitial, Avoid and Downrank are kept (and a candidate with no action at all is kept).",
+        "In-network candidates are evaluated at safety level TimelineHome; everything else (out-of-network candidates, plus all ancestors and quoted posts) at TimelineHomeRecommendations; a reposted source post is checked at TimelineHome.",
+        "If any ancestor (unless a tombstoned ancestor), the quoted post or the reposted post has a dropping action, drop_ancillary_posts is set and AncillaryVFFilter removes the candidate.",
+        "By default the hydrator calls the Rust visibility-filtering service (EnableXaiVfClient = true); the older Strato VF client is kept as a fallback."
+      ],
+      "evidence": [
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:539-542 — VFCandidateHydrator in post_selection_hydrators; :569-575 — VFFilter, AncillaryVFFilter in post_selection_filters",
+        "candidate-pipeline/candidate_pipeline.rs:154-166 — score, select, hydrate_post_selection, filter_post_selection order",
+        "home-mixer/filters/vf_filter.rs:14-16,22-27 — partition on should_drop_action; Allow|Interstitial|Avoid|Downrank => false, Drop|Tombstone|NotEvaluated => true",
+        "home-mixer/candidate_hydrators/vf_candidate_hydrator.rs:70-85 — in_network -> in_network_ids, else oon_ids; ancestors and quoted -> oon_ids; retweeted -> in_network_ids",
+        "home-mixer/candidate_hydrators/vf_candidate_hydrator.rs:92-106 — TimelineHome vs TimelineHomeRecommendations calls",
+        "home-mixer/candidate_hydrators/vf_candidate_hydrator.rs:140-170 — should_drop_ancillary; home-mixer/filters/ancillary_vf_filter.rs:13-15",
+        "home-mixer/candidate_hydrators/vf_candidate_hydrator.rs:60-65 and home-mixer/params/param.rs:1853-1858 — EnableXaiVfClient default true",
+        "visibility-filtering-client/models.rs:58-67 — Action enum: NotEvaluated, Allow, Drop, Interstitial, Downrank, Tombstone, Avoid"
+      ],
+      "common_wrong_answers": [
+        "That visibility filtering runs before ranking / feeds a penalty into the score ('shadowban as a down-weight').",
+        "That Downrank or Avoid verdicts lower the post's For You score or remove it — VFFilter passes them through unchanged.",
+        "That an interstitial verdict removes the post from the feed.",
+        "That NotEvaluated means 'allowed' (it is treated as drop).",
+        "That all candidates are checked at one safety level."
+      ]
+    },
+    {
+      "id": "X7",
+      "kind": "how",
+      "question": "How does the Phoenix ranking model make sure the predictions for one candidate post do not depend on which other candidates are in the same batch? Name the mechanism and where it is implemented, and say whether the code contains any switch that would break that property.",
+      "key_points": [
+        "Through the attention mask: every token may attend to the user/history tokens, but a candidate token may attend to other candidate positions only on the diagonal (itself) — candidates cannot attend to each other.",
+        "The mask is built in phoenix/xrex/pallas/ranker_attention_utils.py (history_candidate_mask): history_mask = kv_is_history & (q_is_history | q_is_candidate); candidate_self_mask = q_is_candidate & kv_is_candidate & (q_pos == kv_pos).",
+        "The model marks the regions with segment ids — history = 1, candidate = -1, padding = 0 — produced by attention_segment_ids in phoenix/xrex/models/recsys_model.py from candidate_start_offset.",
+        "There is an opt-in exception: config flag candidate_set_attention (default False) adds a CandidateSetBlock in which candidates do attend to other candidates of the set (phoenix/xrex/models/candidate_set_block.py).",
+        "This isolation covers the model's predictions only; later value-model steps (author-diversity multiplier, DPP rerank in vm-ranker) do depend on the other candidates."
+      ],
+      "evidence": [
+        "phoenix/xrex/pallas/ranker_attention_utils.py:11-13 — HISTORY_SEGMENT_ID = 1, CANDIDATE_SEGMENT_ID = -1, PADDING_SEGMENT_ID = 0",
+        "phoenix/xrex/pallas/ranker_attention_utils.py:49-56 — history_mask | candidate_self_mask with (q_pos == kv_pos)",
+        "phoenix/xrex/models/recsys_model.py:2852-2863 — attention_segment_ids: where(valid, where(is_candidate, -1, 1), 0); used at :6040-6042",
+        "phoenix/xrex/pallas/ranker_attention_fa3.py:241-253 — qk masked with ranker_attention_mask (-inf)",
+        "phoenix/xrex/models/recsys_model.py:1819 — candidate_set_attention: bool = False; :5490-5497 applies candidate_set_block when set; phoenix/xrex/configs/xrecsys.py:919 — mparams.get('candidate_set_attention', False)",
+        "phoenix/xrex/models/candidate_set_block.py:25-27,53-56 — candidate_set_mask = key_mask | identity; attention across candidates",
+        "xai-value-model/scoring.rs:317-334 — author_pool_counts depends on the other candidates' scores/authors"
+      ],
+      "common_wrong_answers": [
+        "That each candidate is scored in a separate forward pass / separate request.",
+        "That it is a standard causal (lower-triangular) mask.",
+        "That candidates are isolated by not attending to anything but themselves (they do attend to user and history).",
+        "That the final ranking score is independent of the other candidates (only the model outputs are).",
+        "That it is done in home-mixer or the Rust serving layer rather than in the model's attention mask."
+      ]
+    },
+    {
+      "id": "X8",
+      "kind": "reasoning",
+      "question": "List the stages of a For You request in the order the code executes them, and for each stage name the component or separate service that does the work (which directory it lives in). Include where visibility filtering sits relative to scoring and where ads are mixed in.",
+      "key_points": [
+        "The stage order is fixed by the candidate-pipeline framework (candidate-pipeline/candidate_pipeline.rs execute_stages): query hydration -> candidate sources -> candidate hydration -> filters -> scorers -> selector -> post-selection hydration -> post-selection filters -> truncate to result size -> side effects.",
+        "home-mixer orchestrates: PhoenixCandidatePipeline (home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs) is the post pipeline; in-network candidates come from the Thunder service (thunder/), out-of-network from Phoenix retrieval (phoenix/) plus SimClusters and popular-posts sources.",
+        "Scoring is two remote steps in order: PhoenixScorer calls the Phoenix prediction model for per-action probabilities, then VMRanker calls the vm-ranker service (vm-ranker/), which combines them with the value-model weights (xai-value-model) and applies diversity/DPP reranking.",
+        "Selection keeps the top 50 by score (TopKScoreSelector); only then is visibility-filtering/ consulted (VFCandidateHydrator) and VFFilter/AncillaryVFFilter/DedupConversationFilter applied — i.e. visibility filtering is after scoring, on the selected set; the result is cut to 35.",
+        "Ads, Who-to-Follow, prompts etc. are not in the post pipeline: ForYouCandidatePipeline (home-mixer/candidate_pipeline/for_you_candidate_pipeline.rs) wraps it — the ranked posts arrive via ScoredPostsSource alongside AdsSource and others, and BlenderSelector interleaves them."
+      ],
+      "evidence": [
+        "candidate-pipeline/candidate_pipeline.rs:136-194 — execute_stages order",
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:424-435 — sources: thunder, popular_posts, tweet_mixer, simclusters, phoenix, phoenix_topics, phoenix_moe, popular_video, sid, cached_posts",
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:473-498 — pre-scoring filters; :529-535 — scorers [phoenix_scorer, immersive_video_scorer, vm_ranker, PageDecodeRerankScorer, PageRlExplorationScorer]; :537 selector; :539-575 post-selection hydrators/filters",
+        "home-mixer/sources/thunder_source.rs:60-66 — gRPC InNetworkPostsServiceClient.get_in_network_posts; thunder/thunder_service.rs",
+        "home-mixer/scorers/phoenix_scorer.rs:115-144 — builds prediction request and calls dispatch.predict",
+        "home-mixer/scorers/vm_ranker.rs:266-306 — builds RankRequest and calls self.rank; vm-ranker/ranker_service.rs:72,122 — rank -> crate::scoring::rank; vm-ranker/scoring/mod.rs:91-105",
+        "home-mixer/params/config.rs:19-20 — 50 / 35",
+        "home-mixer/candidate_pipeline/for_you_candidate_pipeline.rs:267-292 — sources ScoredPostsSource, AdsSource, WhoToFollowSource, PromptsSource...; selector BlenderSelector; home-mixer/sources/scored_posts_source.rs:18-23 — runs the scored-posts pipeline"
+      ],
+      "common_wrong_answers": [
+        "The 2023 architecture: candidate sourcing by search-index/CR-mixer/UTEG, a light ranker then a heavy ranker (neither exists here).",
+        "Placing visibility filtering before scoring (blocked/muted authors are removed pre-scoring by a home-mixer filter, but the visibility-filtering service is called post-selection).",
+        "Saying the weighted score is computed inside the Phoenix model, or inside home-mixer only (vm-ranker does it by default; home-mixer's copy is the fallback).",
+        "Saying ads are ranked by the same scorers as posts.",
+        "Naming a 'RankingScorer'/'WeightedScorer'/'AuthorDiversityScorer'/'OONScorer' stage in the main pipeline — those structs are not in PhoenixCandidatePipeline's scorer list at this commit."
+      ]
+    },
+    {
+      "id": "X9",
+      "kind": "reasoning",
+      "question": "How does the code decide that a post is 'out-of-network', and in what concrete ways is an out-of-network post treated differently from an in-network one across filtering, scoring and visibility filtering? Give the default discount and name the places.",
+      "key_points": [
+        "In/out-of-network is decided by the author, not by which source returned the post: InNetworkCandidateHydrator sets in_network = author is the viewer or is in the viewer's followed_user_ids.",
+        "Scoring: out-of-network posts are multiplied by OonWeightFactor, default 0.75 (vm-ranker/params.rs), applied as the 'oon' post-fusion multiplier in xai-value-model/scoring.rs.",
+        "The same 0.75 factor is also applied to in-network replies and reposts by default (EnableOonRescoreForInNetworkRepliesRetweets = true), so only in-network original posts are undiscounted.",
+        "Filtering: OONRetweetReplyFilter removes out-of-network reposts and (by default, since EnablePhoenixOonReplies = false) out-of-network replies before scoring; in-network replies/reposts survive.",
+        "Visibility: out-of-network posts are evaluated at the stricter TimelineHomeRecommendations level, which has every TimelineHome rule plus extra drops (e.g. NSFW author/post labels, spam-high-recall, do-not-amplify, malicious URL, compromised/impersonation author labels); in-network posts use TimelineHome.",
+        "Topic requests and eligible new users use different factors (TopicOonWeightFactor 0.5; NewUserOonWeightFactor 0.00001, inactive by default because NewUserAgeThresholdSecs = 0)."
+      ],
+      "evidence": [
+        "home-mixer/candidate_hydrators/in_network_candidate_hydrator.rs:22-33,43-44 — in_network = author_id == query.user_id || followed_ids.contains(author_id)",
+        "vm-ranker/params.rs:259-264 — OonWeightFactor 0.75; :235-240 EnableOonRescoreForInNetworkRepliesRetweets true; :253-258 TopicOonWeightFactor 0.5; :289-300 NewUserAgeThresholdSecs 0, NewUserOonWeightFactor 0.00001",
+        "xai-value-model/scoring.rs:336-345 — oon_applies: Some(false) => true; Some(true) => flag && (is_reply || is_retweet); :402-406 oon multiplier = ctx.effective_oon_weight",
+        "vm-ranker/scoring/value_model.rs:144-182 — scoring_context chooses topic / new-user / default OON weight",
+        "home-mixer/filters/oon_retweet_reply_filter.rs:15-27 and home-mixer/params/param.rs:73-78 — EnablePhoenixOonReplies default false",
+        "home-mixer/candidate_hydrators/vf_candidate_hydrator.rs:70-75,92-106 — in-network -> TimelineHome, else TimelineHomeRecommendations",
+        "visibility-filtering/rules/levels.rs:329-342 (TIMELINE_HOME) vs :344-381 (TIMELINE_HOME_RECOMMENDATIONS); :101-108 OON_AUTHOR_LABEL_DROPS; :223-228 OON_POST_DROPS",
+        "home-mixer/scorers/value_model.rs:51 — home-mixer's local fallback sets oon_rescore_in_network_replies_retweets: false and has no OON factor"
+      ],
+      "common_wrong_answers": [
+        "That out-of-network means 'came from Phoenix retrieval' (a Phoenix-retrieved post by a followed author is in-network).",
+        "That in-network and out-of-network posts are ranked by different models (same Phoenix model, same weights).",
+        "That the discount is on the reply/like weights rather than a multiplier on the fused score, or that in-network posts get a boost instead.",
+        "That the OON factor is in home-mixer/params/param.rs (it is only in vm-ranker/params.rs).",
+        "That replies from people you follow are never discounted.",
+        "That visibility rules are identical for followed and non-followed authors."
+      ]
+    },
+    {
+      "id": "X10",
+      "kind": "reasoning",
+      "question": "If I block or mute an account, at which points does the For You code act on that — where does the list come from, where are that account's posts removed, and is it enforced in more than one service? Separately, how do the 'block author' and 'mute author' ranking weights relate to this — do other people's blocks of an author lower that author's posts via a count?",
+      "key_points": [
+        "The viewer's block and mute lists are fetched from the social graph at query-hydration time (BlockedUserIdsQueryHydrator, MutedUserIdsQueryHydrator) into query.user_features.",
+        "AuthorSocialgraphFilter (home-mixer/filters/author_socialgraph_filter.rs) removes those posts before scoring: author muted or blocked by the viewer, and also when the author blocks the viewer, when the viewer blocks the quoted author or the reposted user, or the quoted author blocks the viewer.",
+        "It is enforced again in the separate visibility-filtering service after selection: user rules VIEWER_BLOCKS_AUTHOR_DROP and VIEWER_MUTES_AUTHOR_DROP are in both the TimelineHome and TimelineHomeRecommendations rule lists, yielding a Drop that VFFilter removes.",
+        "The ranking weights are a different mechanism: BlockAuthorWeight (-31.2) and MuteAuthorWeight (-58.8) multiply Phoenix's predicted probability that this viewer would block/mute the author for this post, as terms in the weighted sum.",
+        "They do not multiply a count of how many users blocked or muted the author; no block/mute count enters the score formula."
+      ],
+      "evidence": [
+        "home-mixer/query_hydrators/blocked_user_ids_query_hydrator.rs:14-32 — socialgraph_client.get_blocked_user_ids(query.user_id); muted_user_ids_query_hydrator.rs likewise; registered at home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:321-326",
+        "home-mixer/filters/author_socialgraph_filter.rs:24-48 — muted || blocked || author_blocks_viewer || quoted_author_blocks_viewer || viewer_blocks_quoted_author || viewer_blocks_retweeted_user",
+        "home-mixer/candidate_pipeline/phoenix_candidate_pipeline.rs:491 — AuthorSocialgraphFilter in the pre-scoring filter list (before scorers at :529-535)",
+        "visibility-filtering/rules/author_rules.rs:42-54 — VIEWER_BLOCKS_AUTHOR_DROP / VIEWER_MUTES_AUTHOR_DROP (audience Everyone, when !ViewerLoggedOut)",
+        "visibility-filtering/rules/levels.rs:98-99 — VIEWER_BLOCKS_OR_MUTES_AUTHOR_DROPS; :330 and :347 — included in TIMELINE_HOME and TIMELINE_HOME_RECOMMENDATIONS",
+        "home-mixer/filters/vf_filter.rs:22-27 — Drop is removed",
+        "home-mixer/params/param.rs:613-624 — BlockAuthorWeight -31.2, MuteAuthorWeight -58.8",
+        "xai-value-model/scoring.rs:244-251 — apply(scores.block_author_score, weights.block_author), apply(scores.mute_author_score, weights.mute_author); :34-58 comment on predicted probabilities vs counts"
+      ],
+      "common_wrong_answers": [
+        "That blocks/mutes are handled only by visibility filtering, or only by a home-mixer filter (both do it).",
+        "That blocked/muted authors are merely down-weighted via the negative block/mute weights rather than removed.",
+        "That each block/mute an author receives subtracts a fixed amount (e.g. 31.2 or 58.8 'points') from their posts for everyone — 'mass blocking tanks reach by count'.",
+        "That only the post's own author is checked (quoted and reposted authors are checked too).",
+        "That the block list is applied after ranking only."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,761 @@
+{
+  "X1-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "All of the AgeFilter facts are right, but it does not mention Thunder's 172800 s retention."
+  },
+  "X1-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Complete and correct; Thunder retention given only as about 2 days, without the args.rs default."
+  },
+  "X1-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Limit, constant, AgeFilter and ID-based age are all correct; Thunder retention is missing."
+  },
+  "X1-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Complete and correct; Thunder retention cited from a page as 2 days, without the constant."
+  },
+  "X1-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Correct on the AgeFilter path, but Thunder's matching retention window is missing."
+  },
+  "X1-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Complete and correct; Thunder retention mentioned as 2 days, unverified."
+  },
+  "X2-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All four numbers and their params are right; it does not say that 50 and 35 are compile-time consts."
+  },
+  "X2-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All numbers right and 48 kept apart from 35 posts; it does not mark the const vs feature-switch split for 50/35."
+  },
+  "X2-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All numbers right, and it states that 50 is a const while the fetch sizes are feature-switch defaults."
+  },
+  "X2-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All numbers right with line references; it does not mark the const vs switch distinction for 50/35."
+  },
+  "X2-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All numbers right; const vs feature-switch distinction left implicit."
+  },
+  "X2-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All numbers right and notes that live switch values may differ; it does not say 50/35 are consts."
+  },
+  "X3-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Param, 15.0 default, 5 to 20 reply weight, eligibility, dwell twin and files are all correct."
+  },
+  "X3-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct, with the mutual-follow rule in both directions and 5.0 to 20.0."
+  },
+  "X3-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Claims the boost is not on by default because the hydration switch defaults to false (EnableBidirectionalFollowHydration defaults to true in param.rs); it relies on the perf-test JSON"
+    ],
+    "verdict": "partial",
+    "note": "Mechanism and values are right, but it wrongly says the boost is off by default."
+  },
+  "X3-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X3-E": {
+    "points": [
+      1,
+      0.5,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct; it says the boost adds to the reply weight but never gives the 5.0 base or the 20.0 result."
+  },
+  "X3-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Says the shipped value is not pinned down and that the docs describe 3.0 (the change doc says it was set to 15 on July 24; 3.0 is only a test value)"
+    ],
+    "verdict": "partial",
+    "note": "Code facts are complete, but it wrongly casts doubt on the 15.0 default by misreading the change doc."
+  },
+  "X4-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Weighted sum and all weights are right; it omits that vm-ranker computes by default with home-mixer as fallback, and does not explicitly reject count readings."
+  },
+  "X4-B": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      0.5,
+      1
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Formula and probabilities-not-counts are right; of the negative weights only report is given, and the vm-ranker/fallback split is missing."
+  },
+  "X4-C": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      0.5,
+      1
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Formula and probability framing are right; of the negative weights only report is given, and vm-ranker as default with home-mixer fallback is not stated."
+  },
+  "X4-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Weights are complete; vm-ranker vs fallback is only hinted at, and probabilities-not-counts is not addressed."
+  },
+  "X4-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Weights are complete; the vm-ranker default/fallback relation and the count-misreading point are missing."
+  },
+  "X4-F": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct on formula, files, vm-ranker vs fallback and probabilities; of the negative weights only report is given."
+  },
+  "X5-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Formula, defaults, sequence, vm-ranker, knobs and home-mixer off are all correct."
+  },
+  "X5-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X5-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X5-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X5-E": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct; it does not say the multiplier combines with the OON factor."
+  },
+  "X5-F": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct; the OON co-multiplier is not named."
+  },
+  "X6-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Placement, verdicts, safety levels and ancillary drop are correct; it does not say the xai client is the default."
+  },
+  "X6-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [
+      "Claims NotEvaluated drops only for the post's own verdict and not for ancillary posts (should_drop_ancillary uses the same should_drop_action, which drops NotEvaluated); this misreads the Strato byte-mapping test"
+    ],
+    "verdict": "partial",
+    "note": "Mostly correct, but it contradicts itself on NotEvaluated for ancillary posts and does not give the client default."
+  },
+  "X6-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct, including the xai VF client default."
+  },
+  "X6-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct; the xai client default is not stated."
+  },
+  "X6-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X6-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X7-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Mask, files, segment ids and the candidate_set_attention switch are right; it does not say that later value-model steps depend on other candidates."
+  },
+  "X7-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Mechanism (cited in the equivalent ranker_attention_v2.py kernel mask), segment ids and switch are right; the model-only scope is missing."
+  },
+  "X7-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Mechanism, segment ids and switch are correct; it does not note that downstream diversity/DPP steps depend on other candidates."
+  },
+  "X7-D": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "history_candidate_mask is cited exactly and the switch is found; segment ids are not described, and the model-only scope is missing."
+  },
+  "X7-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Mechanism and switch are correct; the model-only scope is missing."
+  },
+  "X7-F": {
+    "points": [
+      1,
+      0.5,
+      1,
+      0,
+      0
+    ],
+    "wrong": [
+      "States there is no switch that lets candidates attend to each other (candidate_set_attention / CandidateSetBlock does exactly that)"
+    ],
+    "verdict": "wrong",
+    "note": "The isolation idea and segment ids are right, but the mask code is only inferred and it wrongly answers the switch question."
+  },
+  "X8-A": {
+    "points": [
+      0.5,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Stage order, services, VF placement, 50/35 and ad blending are right; the framework's execute_stages is not confirmed or named."
+  },
+  "X8-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X8-C": {
+    "points": [
+      1,
+      1,
+      0.5,
+      0.5,
+      1
+    ],
+    "wrong": [
+      "Says the default ads blender is partition_organic_blender (AdsBlenderType defaults to slot_spread)",
+      "Attributes the weighted blend to home-mixer scorers/value_model.rs rather than to the vm-ranker service"
+    ],
+    "verdict": "partial",
+    "note": "Order and ad placement are right; it does not say vm-ranker combines the scores, gives no 50/35, and names the wrong default blender."
+  },
+  "X8-D": {
+    "points": [
+      1,
+      1,
+      0.5,
+      0.5,
+      1
+    ],
+    "wrong": [
+      "Says the weighted-score math is home-mixer scorers/value_model.rs applied inside VMRanker (vm-ranker computes it by default; the local copy is the fallback)"
+    ],
+    "verdict": "partial",
+    "note": "Order and ads are right; scoring is credited to home-mixer, and the top-50/35 sizes are missing."
+  },
+  "X8-E": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct and complete except for the 50/35 sizes."
+  },
+  "X8-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X9-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Classification, 0.75, the in-network reply/repost discount, the filter default, and VF rule differences are all correct; it does not say the new-user factor is inactive by default."
+  },
+  "X9-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct apart from not noting that the new-user factor is inactive by default."
+  },
+  "X9-C": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Scoring and VF are thorough; the EnablePhoenixOonReplies default and the inactive new-user factor are not given."
+  },
+  "X9-D": {
+    "points": [
+      1,
+      1,
+      0.5,
+      0.5,
+      0.5,
+      1
+    ],
+    "wrong": [
+      "Gives the default for rescoring in-network replies/retweets as false (from home-mixer's fallback); the vm-ranker default is true, so followed accounts' replies/reposts are discounted"
+    ],
+    "verdict": "partial",
+    "note": "The 0.75 multiplier and classification are right, but it gets the in-network reply/repost discount default wrong and does not compare the VF levels."
+  },
+  "X9-E": {
+    "points": [
+      1,
+      1,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "Classification and 0.75 are right; it does not say the in-network reply/repost discount is on by default in vm-ranker, and VF rule differences and defaults are thin."
+  },
+  "X9-F": {
+    "points": [
+      1,
+      1,
+      0.5,
+      0.5,
+      0.5,
+      1
+    ],
+    "wrong": [
+      "Says rescoring of in-network replies/retweets is off by default (citing home-mixer value_model.rs:51); the vm-ranker default is true"
+    ],
+    "verdict": "partial",
+    "note": "The multiplier and variants are right, but it is wrong on the in-network reply/repost discount and does not compare the VF levels."
+  },
+  "X10-A": {
+    "points": [
+      1,
+      1,
+      0,
+      0.5,
+      1
+    ],
+    "wrong": [
+      "Claims block/mute is enforced only in home-mixer and that VF has no block/mute handling (VIEWER_BLOCKS_AUTHOR_DROP / VIEWER_MUTES_AUTHOR_DROP are in both home safety levels)"
+    ],
+    "verdict": "wrong",
+    "note": "The list source and the filter are right, but it denies the second enforcement in visibility-filtering and gives no weight values."
+  },
+  "X10-B": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Correct; it finds the VF block/mute rules but did not confirm they are in the home safety levels."
+  },
+  "X10-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X10-D": {
+    "points": [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "wrong": [
+      "Claims block/mute enforcement exists only in home-mixer (the visibility-filtering service also drops via VIEWER_BLOCKS/MUTES_AUTHOR_DROP)"
+    ],
+    "verdict": "wrong",
+    "note": "The filter and weights are right, but it wrongly says there is no second service."
+  },
+  "X10-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  },
+  "X10-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Fully correct."
+  }
+}

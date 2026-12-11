@@ -1,0 +1,720 @@
+{
+  "F1-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F1-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F1-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F1-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F1-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F1-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "1 MiB default, build/build-validation.js as the source (config-validator is generated), the fastify.js fallback, and 413 FST_ERR_CTP_BODY_TOO_LARGE are all stated correctly."
+  },
+  "F2-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F2-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F2-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F2-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F2-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F2-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "req- plus a base-36 counter, the 2^31-1 mask wrap, buildDefaultGenReqId in lib/req-id-gen-factory.js, and requestIdHeader off by default are all correct."
+  },
+  "F3-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. Default 100, onMaxParamLength, 414 FST_ERR_MAX_PARAM_LENGTH, frameworkErrors branch."
+  },
+  "F3-B": {
+    "points": [
+      1,
+      0.5,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All correct, but it does not say that the maxParamLength value itself is handed to find-my-way through the router options in lib/route.js."
+  },
+  "F3-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. Also correctly separates the onBadUrl 400 path."
+  },
+  "F3-D": {
+    "points": [
+      1,
+      0.5,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All correct, but it omits how the maxParamLength value reaches find-my-way (the router options in lib/route.js)."
+  },
+  "F3-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F3-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F4-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The A, B, C order, buildHooks copy, addHook push-down and preReady merge are correct; the request-time runner is cited only from a page, not located in code."
+  },
+  "F4-B": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Order and mechanism are correct; addHook is described only as a push onto the child copy, without the fastify.js fan-out to existing children."
+  },
+  "F4-C": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [
+      "Claims (hedged) that a hook the root adds after a child plugin has loaded would not reach that child; addHook/_addHook pushes to existing kChildren."
+    ],
+    "verdict": "partial",
+    "note": "Order and merge are correct, but the caveat about later root hooks contradicts addHook's push-down to existing children."
+  },
+  "F4-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. Includes the _addHook recursion over kChildren."
+  },
+  "F4-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F4-F": {
+    "points": [
+      1,
+      1,
+      0.5,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Order, copy and merge are correct; addHook is described only as a push onto the child copy, without the fastify.js fan-out to existing children."
+  },
+  "F5-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Says the fallback response bypasses onSend hooks or is written straight to reply.raw. On the first fallback it goes through the cb (onSendHook) passed from send; only a later error uses the raw writeHead/end path."
+    ],
+    "verdict": "correct",
+    "note": "The parent-handler chain, kReplyNextErrorHandler, onError running once and fallbackErrorHandler are all correct; minor error about how the fallback response is written."
+  },
+  "F5-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Says the fallback response bypasses onSend hooks or is written straight to reply.raw. On the first fallback it goes through the cb (onSendHook) passed from send; only a later error uses the raw writeHead/end path."
+    ],
+    "verdict": "correct",
+    "note": "Full and correct on the chain, the three failure modes, onError running once and the fallback; minor error claiming the fallback bypasses onSend."
+  },
+  "F5-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Says the fallback response bypasses onSend hooks or is written straight to reply.raw. On the first fallback it goes through the cb (onSendHook) passed from send; only a later error uses the raw writeHead/end path."
+    ],
+    "verdict": "correct",
+    "note": "Correct on all key points; minor error stating that the fallback never goes through onSend."
+  },
+  "F5-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [
+      "Disputes that the first fallback goes through onSend (says the fallback callback writes directly to raw); the first fallback uses the onSendHook cb."
+    ],
+    "verdict": "correct",
+    "note": "Correct on all key points; its hedged \"difference from the page\" about onSend is itself mistaken."
+  },
+  "F5-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. It correctly leaves the onSend-on-first-fallback detail as unverified rather than denying it."
+  },
+  "F5-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. It also gets right that the first fallback goes through onSendHook and only the second writes to raw."
+  },
+  "F6-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F6-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F6-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F6-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F6-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F6-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "The separate 404 find-my-way router, defaultRoute forwarding, prefix and prefix/* registration with basic404 at the root, the normal routeHandler with preReady hooks, and arrange404 only for prefixed plugins are all correct."
+  },
+  "F7-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F7-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F7-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F7-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F7-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F7-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The lookup order (exact, media type, newest-first RegExp, catch-all under the empty key), 415 on no match and the no-Content-Type cases are correct; it does not mention that parsers are per encapsulation context."
+  },
+  "F8-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F8-B": {
+    "points": [
+      0.5,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All behaviour is correct; how closing gets set is given only as close() setting the flags, without the preReady onClose handler or its order relative to preClose and server.close."
+  },
+  "F8-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F8-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F8-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F8-F": {
+    "points": [
+      0.5,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All behaviour is correct; the closing flag is attributed only to closeRoutes, which close() triggers, without the onClose handler or kState.closing."
+  },
+  "F9-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "Duplicate runs from the tree-walking runners, no tree walk for lifecycle hooks, and the addHook asymmetry are correct; it explains onRoute but not onRegister."
+  },
+  "F9-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F9-C": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0.5
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All the core reasoning is correct; it covers onRoute but not onRegister."
+  },
+  "F9-D": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F9-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations. The onRoute/onRegister call sites are stated as inferred."
+  },
+  "F9-F": {
+    "points": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "The duplicate-run reasoning and why lifecycle hooks are copied are correct, but it omits that addHook stores these hooks only on the calling instance, with no push-down."
+  },
+  "F10-A": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "(a) empty 200, (b) hangs, (c) {\"a\":1} with an already-sent warning: all correct, via the right code; the hijack case is not mentioned."
+  },
+  "F10-B": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "All three cases and the deciding code are correct; the hijack early return in wrapThenable is not mentioned."
+  },
+  "F10-C": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "All three outcomes are correct (some details hedged); the branch sending a non-thenable value to reply.send is only implied, and the hijack early return is missing."
+  },
+  "F10-D": {
+    "points": [
+      1,
+      1,
+      1,
+      0.5,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All three cases and the hijack exception are correct; the branch sending a non-thenable value to reply.send is only implied."
+  },
+  "F10-E": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "wrong": [],
+    "verdict": "correct",
+    "note": "All key points stated correctly with code locations."
+  },
+  "F10-F": {
+    "points": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "wrong": [],
+    "verdict": "partial",
+    "note": "All three outcomes are correct (the 200 for case a is hedged); the hijack early return in wrapThenable is not mentioned."
+  }
+}
