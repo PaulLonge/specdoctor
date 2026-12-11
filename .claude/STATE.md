@@ -48,20 +48,15 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    guest-star main 56df9bb (43 pages, risk areas only ~6%, deployed OK), axisless master d4f22e43 (55 pages, 98.9%).
    Their vendored copies predate the upstream fixes below (README test skip, no baked model id, __pycache__ skip).
 
-6. Public trial IN PROGRESS (started 10 Dec): forks PaulLonge/fastify and PaulLonge/x-algorithm, pages on branch `specdoctor` of each.
-   10 questions per repo written from code before pages exist (answer keys held outside the repos until the runs finish);
-   each question x3 with pages and x3 code-only (Sonnet agents, 120 runs), graded against the key. Publish questions, keys, raw
-   numbers under docs/trial/ and lead the README with the result.
+6. Public trial DONE 11 Dec (main 0fbe644, docs/trial/, README leads with it): 120 blind-graded runs. x-algorithm: 23/30 fully
+   correct with pages vs 12/30, 0 false claims vs 11, same tokens, 15% faster. fastify: no real difference (25 vs 23, pages ~2.7k
+   tokens dearer). Pages on branch `specdoctor` of PaulLonge/fastify (f234c28) and PaulLonge/x-algorithm (bba45ef).
+   Open, Paul's call: hand-check the doc-vs-code findings and draft fastify doc PRs / an x-algorithm write-up (nothing posted).
 
-7. OVERNIGHT 10-11 Dec (Paul authorized): (a) DONE: pages on branch `specdoctor` of both forks (fastify f234c28: 56 pages,
-   311 facts, 100%; x-algorithm bba45ef: 140 pages, 876 facts, 92%; check clean on both, forks' main untouched).
-   (b) fastify 60 runs + 3 null baselines DONE, blind Opus grading running; x-algorithm runs in progress (30/60 at 04:30).
-   Then publish docs/trial/ + README. Method notes to carry: X6 hint given to the x-algorithm page writer; fastify pages carry a
-   Fable trailer; answers citing pages can't be fully blinded. (c) DONE (docs/research/). Tool bugs found by both page writers
-   (~20: anchors on prototype/module.exports forms, single-line facts, word count incl. facts, init guesses, EPIPE...) = next round.
-   (d) DONE 11 Dec, map v8: gutter labels, directional trace
-   (1/2 hops), 3D floor key, uses/used-by chips, Esc unwind, arrow keys, status line, #focus= links (pages map-labels,
-   map-trace, map-keys; 156 tests). Later round, not started: route player, layout lint (RESEARCH-seecode.md). Morning report.
+7. Next round (from the page writers, ~20 items): anchors for `X.prototype.y =` / `module.exports = function` / computed keys,
+   ambiguous-anchor message, .d.ts import resolution, multi-line or regex facts, `NAME: T = v` facts, word limit counting facts,
+   areas of unrecognised file types vanishing, false import edge, init src guesses, `overview | head` EPIPE, quoted-colon titles.
+   Map: route player, layout lint (docs/research/RESEARCH-seecode.md).
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
