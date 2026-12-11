@@ -81,7 +81,10 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    `mcp-publisher publish` (tool in the session scratchpad; re-download from modelcontextprotocol/registry releases if gone).
    Still Paul's: Glama, mcp.market submissions; regenerate npm recovery codes (pasted in chat).
    DECIDED 11 Dec (page decision-use-before-posting): no posting yet; Paul uses the hooks in his own repos first.
-   NEXT: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.0.1, `init --hooks`). Can't be done
+   IN FLIGHT (page decision-owed-that-means-something): two agent branches, worktree-agent-*: (a) code-aware stamps, likely/
+   unlikely owed verdicts, targeted re-read notes, auto-stamp unlikely at stop, fact suggestions, status sketch; (b) usage.json
+   counters, `usage`, `prune`, coverage ranked by fan-in + settledness. Then: merge, hooks ON for specdoctor itself, publish 1.1.0.
+   THEN: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.0.1, `init --hooks`). Can't be done
    from this session (worktree-isolated; Remote Control can't start sessions in other folders): Paul starts one per repo in the
    desktop app. VRD's old copy took 2.5 s on the session-start hook: watch that after the update.
    Follow-ups: move tag `v1` on each 1.x release. CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
