@@ -4,7 +4,7 @@ title: The import graph
 status: built
 summary: Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto".
 area: model
-code: [lib/project.mjs#importGraph@cd7fea0d, lib/project.mjs#jsImports@7bac18bb, lib/project.mjs#pyImports@2e95b312, lib/project.mjs#resolveJs@ee603e98, lib/project.mjs#resolvePy@e252f9fb, lib/project.mjs#importedBy@5373e9a2, lib/langs.mjs@928b68ad]
+code: [lib/project.mjs#importGraph@05c88d68, lib/project.mjs#jsImports@1817e2aa, lib/project.mjs#pyImports@c9fe8003, lib/project.mjs#resolveJs@bdcf39d5, lib/project.mjs#resolvePy@25806fe0, lib/project.mjs#importedBy@6a65c761, lib/langs.mjs@67ecf4c2]
 ---
 Read from JS/TS (`import`, `export ... from`, `require`, `import()`), Python, HTML (`<script src>`, `<link href>`) and CSS
 (`@import`). Specifiers resolve relative paths, `.js` written for `.ts`, `index` files, tsconfig `paths`, configured `aliases` and
@@ -26,6 +26,10 @@ From a `.ts`, `.tsx` or `.d.ts` file `../fastify` finds `fastify.d.ts` before `f
 (`import types` is not `grox/core/schedules/types.py`) and must be in the importer's own top folder unless that file mentions
 `sys.path`.
 
+**Parse cache**: what each JS/TS, HTML, CSS and (regex) Python file says, its imports before resolution and its symbols, is kept in
+`.specdoctor/parse-cache.json` keyed by size and mtime, so a run reads only files that changed (VRD, 1,500 code files: session
+start 3 s to 0.9 s). Resolution is always fresh. Written only where `.specdoctor/` exists; the `langs.mjs` languages are always read.
+
 Imports that resolve nowhere keep `to: null` and a `kind`: external (std, packages) or unresolved (a miss that looks like it should be
 in the project, generated code): see [[unresolved-imports]]. A folder target counts as importing each file in it.
 
@@ -35,6 +39,8 @@ only judged for JS/TS, Python and Rust. Inline Rust modules and macros are not f
 
 ```facts
 lib/project.mjs#importGraph: has "parser: used.length ? `auto: ${used.join(', ')}` : 'regex'"
+lib/project.mjs#parseCacheFile: has "'parse-cache.json'"
+lib/project.mjs#parseCache: has "if (!fs.existsSync(path.dirname(file))) return;"
 docs/pages/specdoc.json: entries.0 = "lib/map.js"
 lib/langs.mjs#rustImports: has "use\s+"
 lib/project.mjs: has "const TS_TRY = ['', '.ts', '.tsx', '.d.ts'"

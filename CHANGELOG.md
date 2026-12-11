@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 — 2026-12-11
+
+Session start in big projects. Turning the hooks on in five real repos showed the session-start overview taking 5 to 27 s (the
+hook's timeout is 30 s); it now takes 0.8 to 2.5 s there.
+
+- Folder facts never open images, audio, video, fonts, archives or files over 1 MB, and remove comments only from files whose
+  text holds the words (a `site/: code-lacks` fact over 2,937 files: 26 s to under 1 s).
+- One run reads each file once for all its facts (a project with 239 pages: 5 s to 1.6 s).
+- The import graph keeps what each file says in `.specdoctor/parse-cache.json` (size and mtime keyed; resolution always fresh;
+  written only where `.specdoctor/` exists), so a run re-reads only changed files (1,500 code files: 3 s to 0.9 s).
+- The file list asks git once for deleted files instead of checking all of them on disk.
+
 ## 1.1.0 — 2026-12-11
 
 - **Usage counters**: `.specdoctor/usage.json` (local, gitignored) counts per page how often it reached the agent, was owed and was

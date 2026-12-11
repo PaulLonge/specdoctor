@@ -5,7 +5,7 @@ status: built
 summary: specdoctor ships on npm as `specdoctor` (bins `specdoc` and `specdoctor`) and `server.json` lists the MCP server in the official registry.
 area: core
 links: [decision-publish-and-polish@ba21196b, mcp@a5407fa0, decision-node-builtins-only@7176eaf9]
-code: [package.json@7fb427f0, server.json@bff0dbdd]
+code: [package.json@544a0336, server.json@4e135e3e]
 ---
 From [[decision-publish-and-polish]]. The package is `specdoctor`, no dependencies, no install scripts, Node 22+. Both bins
 run `specdoc.mjs`; `npx -y specdoctor mcp` starts the [[mcp]] server. `files` is an allow-list: `specdoc.mjs`, `lib/`,
@@ -27,7 +27,7 @@ local path when the tool is vendored (and npx form when it runs from `node_modul
 
 ```facts
 package.json: has "\"name\": \"specdoctor\","
-package.json: has "\"version\": \"1.1.0\","
+package.json: has "\"version\": \"1.1.1\","
 package.json: has "\"mcpName\": \"io.github.PaulLonge/specdoctor\""
 package.json: has "\"specdoc\": \"specdoc.mjs\""
 package.json: has "\"specdoctor\": \"specdoc.mjs\""

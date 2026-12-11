@@ -150,7 +150,18 @@ function leftoverMarkers(body) {
 // ---------- stamps ----------
 
 const hash8 = (s, enc) => crypto.createHash('sha256').update(s, enc).digest('hex').slice(0, 8);
-const readText = (abs) => fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+// A file's text (BOM dropped, CRLF as LF). One run reads a file once: many facts name the same file. Keyed by size and mtime,
+// so a long-running serve or MCP process still sees edits. Throws, like fs.readFileSync, when the file cannot be read.
+const readMemo = new Map();
+const readText = (abs) => {
+  const st = fs.statSync(abs);
+  const key = `${st.size}:${st.mtimeMs}`;
+  const hit = readMemo.get(abs);
+  if (hit?.key === key) return hit.text;
+  const text = fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  readMemo.set(abs, { key, text });
+  return text;
+};
 
 // A file's stamps: [the one `stamp` writes, ...older forms still accepted]; [] when it is not a readable file. A code file
 // (lib/codetext.mjs knows its language) is stamped on its code: comments removed, whitespace normalised, so a comment or
@@ -682,15 +693,33 @@ function assignment(text, name) {
 }
 export const assignedValue = (text, name) => assignment(text, name)?.value ?? null;
 
-// Readable text files under a folder (sorted; binary files, with a NUL byte, and files over 1 MB skipped): [[rel, text]].
+// Readable text files under a folder (sorted; files over 1 MB, media and archives by extension, and binary files, with a NUL
+// byte, skipped): [[rel, text]]. Skipped files are never opened. One run reads a file once (textMemo, keyed by size and mtime).
+const BINARY_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|ico|icns|psd|tiff?|heic|mp[34]|m4a|wav|ogg|oga|flac|aac|webm|mov|avi|mkv|woff2?|ttf|otf|eot|zip|gz|tgz|bz2|xz|7z|rar|jar|pdf|exe|dll|so|dylib|wasm|bin|class|pyc|o|a|lib|sqlite3?|db)$/i;
+const textMemo = new Map(); // abs -> { key: size:mtime, text (null: unreadable or binary), code: { [file]: codeOnly text } }
+function memoText(f) {
+  let st;
+  try { st = fs.statSync(f); } catch { return null; }
+  if (st.size > 1 << 20 || BINARY_EXT.test(f)) return null;
+  const key = `${st.size}:${st.mtimeMs}`;
+  const hit = textMemo.get(f);
+  if (hit?.key === key) return hit;
+  const buf = fs.readFileSync(f);
+  const text = buf.subarray(0, 8000).includes(0) ? null : buf.toString('utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const entry = { key, text, code: null };
+  textMemo.set(f, entry);
+  return entry;
+}
 function folderTexts(abs, projectRoot) {
   const out = [];
   for (const f of walkFiles(abs).sort()) {
-    const buf = fs.readFileSync(f);
-    if (buf.length <= 1 << 20 && !buf.subarray(0, 8000).includes(0)) out.push([slash(path.relative(projectRoot, f)), buf.toString('utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n')]);
+    const e = memoText(f);
+    if (e?.text != null) out.push([slash(path.relative(projectRoot, f)), e.text, e]);
   }
   return out;
 }
+// A folder file's code (comments removed), worked out once per run.
+const memoCode = (e, text, rel) => (e.code ??= codeOnly(text, rel));
 
 // Checks one parsed fact against its file, folder or file#anchor. Returns { ok, actual, note, missing? }.
 export function evalFact(f, projectRoot, model = null) {
@@ -735,8 +764,10 @@ export function evalFact(f, projectRoot, model = null) {
     }
     if (!search) return { ok: false, actual: null, note: 'a folder fact takes has, lacks, code-has, code-lacks, matches, no-match, present or absent' };
     const texts = folderTexts(abs, projectRoot);
-    for (const [rel, t] of texts) {
-      const s = f.kind.startsWith('code-') ? codeOnly(t, rel) : t;
+    for (const [rel, t, e] of texts) {
+      // removing comments only takes text away, so a file whose text lacks the words cannot have them in its code
+      if (f.kind.startsWith('code-') && !t.includes(f.text)) continue;
+      const s = f.kind.startsWith('code-') ? memoCode(e, t, rel) : t;
       const at = s.indexOf(f.text);
       if (at >= 0) { const actual = `found in ${rel} line ${lineAt(s, at)}`; return { ok: has, actual, note: actual }; }
     }
