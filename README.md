@@ -62,8 +62,7 @@ Node 22+. No npm dependencies, no build step, no model API needed. Git is used i
 
 ```
 npm install --save-dev specdoctor
-npx specdoc init --rules CLAUDE.md     # pages folder, config, and the rules block for your agent (AGENTS.md: --agents agents-md)
-npx specdoc survey --write             # draft areas and first pages for an existing project
+npx specdoc setup                      # pages, rules for your agent, hooks, one page per area; your agent fills them in as it works
 npx specdoc check                      # run it with your tests: errors exit 1
 ```
 
