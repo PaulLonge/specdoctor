@@ -19,7 +19,7 @@
 | [decision-publish-and-polish](decision-publish-and-polish.md) | decision | Decision: publish on npm and the MCP registry; polish the GitHub page | Publish specdoctor to npm and list the MCP server in the registries; set the repo description and topics, tag v1; add a demo GIF, badges, CONTRIBUTING, a roadmap and unresolved-import reporting. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (44)
+## built (45)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -53,6 +53,7 @@
 | [ontology](ontology.md) |  | Types and typed relations | Optional header keys: type, replaces, about, teaches/uses terms, an order key and switch flags, each with its own check. |
 | [overview](overview.md) |  | The overview: one screen every session starts with | overview prints ~500 tokens: what the project is, progress and trust, each area, what is owed and what is planned. |
 | [pack](pack.md) |  | pack: hand a slice of the pages to someone | pack joins named pages, and what they link to, into one standalone markdown file for another AI or a reviewer. |
+| [package](package.md) |  | The npm package and the MCP registry entry | specdoctor ships on npm as `specdoctor` (bins `specdoc` and `specdoctor`) and `server.json` lists the MCP server in the official registry. |
 | [page-format](page-format.md) |  | A page: header, statuses, body | One markdown file per page under the pages root, a tiny key: value header, six statuses, [[id]] links in the body. |
 | [plan-by-long-press](plan-by-long-press.md) |  | Plan by long-press | Long-press an area to add a planned page there; long-press a page, then tap another, to say it needs that one first. |
 | [project-model](project-model.md) |  | The project model | One lazily built object every v6/v7 feature reads: the project's files, its areas, the claims, the import graph, area uses, history. |
