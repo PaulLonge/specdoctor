@@ -4,7 +4,7 @@ title: check: validate every page
 status: built
 summary: check reads every page and brief, prints every finding, never writes, and exits 0 (clean or warnings), 1 (errors) or 2 (usage).
 area: core
-code: [specdoc.mjs#check@975dee7a]
+code: [specdoc.mjs#check@a2fd3b49]
 ---
 `check` is the gate the tests run. It reports every finding, not the first: a page with three broken links shows three and its
 facts are still checked. It covers the header, links, [[stamps]], [[anchors]], [[facts]], [[ontology]] rules, duplicates

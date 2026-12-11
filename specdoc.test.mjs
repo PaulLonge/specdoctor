@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseHeader, bodyRefs, findProjectRoot, fileStamp, pageStamp, splitStamp, stripHistory,
-  parseFact, evalFact, factLines, globRe, pathStamp, assignedValue, rulesText, linkStamp, anchorExtent, codeOnly, jsonAt } from './specdoc.mjs';
+  parseFact, evalFact, factLines, globRe, pathStamp, assignedValue, rulesText, NO_HOOK_RULES, linkStamp, anchorExtent, codeOnly, jsonAt } from './specdoc.mjs';
 
 const TOOL = path.join(path.dirname(fileURLToPath(import.meta.url)), 'specdoc.mjs');
 const HAS_GIT = !spawnSync('git', ['--version']).error;
@@ -1085,11 +1085,11 @@ test('init --rules: appends to a CRLF file keeping CRLF, re-run is a no-op, repl
   assert.equal(claude(), once + 'After the block.\r\n');
   assert.match(p.run('check').out, /0 errors, 0 warnings/);
   // a missing file is created (LF); specdoc.json gains it; markers removed later is a warning
-  assert.match(p.run('init', '--rules', 'docs/AGENTS.md').out, /^updated \(rules\) docs\/pages\/specdoc\.json\n[\s\S]*^created \(rules block\) docs\/AGENTS\.md$/m);
-  assert.equal(fs.readFileSync(path.join(p.dir, 'docs', 'AGENTS.md'), 'utf8'), BLOCK_FOR(p) + '\n');
-  assert.deepEqual(JSON.parse(p.read('specdoc.json')).rules, ['CLAUDE.md', 'docs/AGENTS.md']);
-  put(p, 'docs/AGENTS.md', 'no block\n');
-  assert.deepEqual(lines(p.run('check').out), ['WARN specdoc.json: no rules block in docs/AGENTS.md (run: specdoc init --rules docs/AGENTS.md)']);
+  assert.match(p.run('init', '--rules', 'docs/RULES.md').out, /^updated \(rules\) docs\/pages\/specdoc\.json\n[\s\S]*^created \(rules block\) docs\/RULES\.md$/m);
+  assert.equal(fs.readFileSync(path.join(p.dir, 'docs', 'RULES.md'), 'utf8'), BLOCK_FOR(p) + '\n');
+  assert.deepEqual(JSON.parse(p.read('specdoc.json')).rules, ['CLAUDE.md', 'docs/RULES.md']);
+  put(p, 'docs/RULES.md', 'no block\n');
+  assert.deepEqual(lines(p.run('check').out), ['WARN specdoc.json: no rules block in docs/RULES.md (run: specdoc init --rules docs/RULES.md)']);
   p.cleanup();
 });
 
@@ -1577,4 +1577,95 @@ test('anchors v5.1: regex literals do not open strings or brackets; the doc comm
   assert.deepEqual(ext('joints'), [2, 5], 'a quote or bracket inside a regex literal is not a string or a bracket; a division is not a regex');
   assert.deepEqual(ext('NEXT'), [7, 8], 'a rule line ends the comment above');
   assert.deepEqual(ext('real'), [10, 13], 'only the /** */ block directly above, not the stray note');
+});
+
+// ---------- init --agents and which ----------
+
+const HAND_FOR = (p) => RULES_FOR(p) + '\n' + NO_HOOK_RULES.replaceAll('<tool>', `node ${path.relative(p.dir, TOOL).split(path.sep).join('/')}`);
+const AGENT_BLOCK = (p) => ['<!-- specdoc:rules -->', HAND_FOR(p), '<!-- /specdoc:rules -->'].join('\n');
+const CURSOR_FILE = '.cursor/rules/specdoctor.mdc';
+const readAt = (p, rel) => fs.readFileSync(path.join(p.dir, rel), 'utf8');
+
+test('init --agents agents-md: fresh write, merge into existing AGENTS.md, re-run idempotent, check clean', () => {
+  const p = project();
+  const fresh = p.run('init', '--agents', 'agents-md');
+  assert.equal(fresh.code, 0, fresh.err);
+  assert.match(fresh.out, /^created \(rules block\) AGENTS\.md$/m);
+  assert.equal(readAt(p, 'AGENTS.md'), AGENT_BLOCK(p) + '\n');
+  assert.match(readAt(p, 'AGENTS.md'), /`node \S*specdoc\.mjs which <file>`/);
+  assert.deepEqual(JSON.parse(p.read('specdoc.json')).rules, ['AGENTS.md']);
+  assert.match(p.run('check').out, /0 errors, 0 warnings/);
+  const once = readAt(p, 'AGENTS.md');
+  assert.match(p.run('init', '--agents', 'codex').out, /^rules block up to date in AGENTS\.md$/m); // alias
+  assert.equal(readAt(p, 'AGENTS.md'), once);
+  // other content is kept; our block is replaced in place
+  put(p, 'AGENTS.md', '# Agents\nBuild with make.\n');
+  assert.match(p.run('init', '--agents', 'agents-md').out, /^appended rules block to AGENTS\.md$/m);
+  assert.equal(readAt(p, 'AGENTS.md'), `# Agents\nBuild with make.\n\n${AGENT_BLOCK(p)}\n`);
+  put(p, 'AGENTS.md', readAt(p, 'AGENTS.md').replace('Keep pages small', 'Keep pages tiny') + 'Tail.\n');
+  assert.deepEqual(lines(p.run('check').out), ['WARN specdoc.json: rules block in AGENTS.md is out of date (run: specdoc init --rules AGENTS.md)']);
+  assert.match(p.run('init', '--agents', 'agents-md').out, /^updated rules block in AGENTS\.md$/m);
+  assert.equal(readAt(p, 'AGENTS.md'), `# Agents\nBuild with make.\n\n${AGENT_BLOCK(p)}\nTail.\n`);
+  p.cleanup();
+});
+
+test('init --agents cursor: .mdc with frontmatter, merge keeps existing content and frontmatter, re-run idempotent', () => {
+  const p = project();
+  assert.equal(p.run('init', '--agents', 'cursor').code, 0);
+  const text = readAt(p, CURSOR_FILE);
+  assert.match(text, /^---\ndescription: .+\nalwaysApply: true\n---\n\n<!-- specdoc:rules -->\n/);
+  assert.ok(text.endsWith(AGENT_BLOCK(p) + '\n'));
+  assert.match(p.run('check').out, /0 errors, 0 warnings/);
+  assert.match(p.run('init', '--agents', 'cursor').out, /^rules block up to date in \.cursor\/rules\/specdoctor\.mdc$/m);
+  assert.equal(readAt(p, CURSOR_FILE), text);
+  put(p, CURSOR_FILE, '---\ndescription: mine\nalwaysApply: false\n---\nUse tabs.\n');
+  assert.match(p.run('init', '--agents', 'cursor').out, /^appended rules block to /m);
+  assert.equal(readAt(p, CURSOR_FILE), `---\ndescription: mine\nalwaysApply: false\n---\nUse tabs.\n\n${AGENT_BLOCK(p)}\n`);
+  p.cleanup();
+});
+
+test('init --agents all writes CLAUDE.md (plain rules), AGENTS.md and the Cursor file; an unknown agent is a usage error', () => {
+  const p = project();
+  const r = p.run('init', '--agents', 'all');
+  assert.equal(r.code, 0, r.err);
+  assert.equal(readAt(p, 'CLAUDE.md'), BLOCK_FOR(p) + '\n');
+  assert.equal(readAt(p, 'AGENTS.md'), AGENT_BLOCK(p) + '\n');
+  assert.ok(fs.existsSync(path.join(p.dir, CURSOR_FILE)));
+  assert.deepEqual(JSON.parse(p.read('specdoc.json')).rules, ['CLAUDE.md', 'AGENTS.md', CURSOR_FILE]);
+  assert.match(p.run('check').out, /0 errors, 0 warnings/);
+  const bad = p.run('init', '--agents', 'emacs');
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /unknown agent "emacs"/);
+  p.cleanup();
+});
+
+test('init without --agents hints at an existing AGENTS.md or .cursor/ and writes nothing for them', () => {
+  const p = project();
+  put(p, 'AGENTS.md', 'mine\n');
+  put(p, '.cursor/rules/other.mdc', 'x\n');
+  const r = p.run('init');
+  assert.match(r.out, /^hint: AGENTS\.md exists; .* init --agents agents-md$/m);
+  assert.match(r.out, /^hint: \.cursor exists; .* init --agents cursor$/m);
+  assert.equal(readAt(p, 'AGENTS.md'), 'mine\n');
+  assert.ok(!fs.existsSync(path.join(p.dir, CURSOR_FILE)));
+  assert.doesNotMatch(p.run('init', '--agents', 'all').out, /^hint:/m);
+  p.cleanup();
+});
+
+test('which <file>: the pages claiming it, none says so, --json, a folder claim covers files under it', () => {
+  const p = project();
+  put(p, 'src/a.js', 'export const A = 1;\n');
+  put(p, 'src/b/c.js', 'export const C = 1;\n');
+  put(p, 'src/other.js', 'export const O = 1;\n');
+  p.page('alpha', { code: '[src/a.js]' });
+  p.page('beta', { code: '[src/b]' });
+  const one = p.run('which', 'src/a.js');
+  assert.equal(one.code, 0, one.err);
+  assert.match(one.out, /^src\/a\.js is described by:\n- alpha \(built\): Title alpha\. Summary of alpha\./);
+  assert.match(p.run('which', 'src/b/c.js').out, /- beta \(built\)/);
+  assert.match(p.run('which', 'src/other.js').out, /^src\/other\.js: no page claims it/);
+  const j = JSON.parse(p.run('which', 'src/a.js', 'src/other.js', '--json').out);
+  assert.deepEqual(j.map((r) => [r.file, r.pages.map((x) => x.id)]), [['src/a.js', ['alpha']], ['src/other.js', []]]);
+  assert.equal(p.run('which').code, 2);
+  p.cleanup();
 });
