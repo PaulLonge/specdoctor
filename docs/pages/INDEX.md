@@ -2,7 +2,7 @@
 
 # Index
 
-## live (11)
+## live (12)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | [decision-name-specdoctor](decision-name-specdoctor.md) | decision | Decision: the name is specdoctor | Paul chose specdoctor (of specdoctor / specdoc / driftstop) on 10 Dec 2026; the file is still specdoc.mjs. |
 | [decision-node-builtins-only](decision-node-builtins-only.md) | decision | Decision: Node built-ins only | specdoctor has no npm dependencies and no build step: copy specdoc.mjs and lib/ into a project and run it with Node 22+. |
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
+| [decision-publish-and-polish](decision-publish-and-polish.md) | decision | Decision: publish on npm and the MCP registry; polish the GitHub page | Publish specdoctor to npm and list the MCP server in the registries; set the repo description and topics, tag v1; add a demo GIF, badges, CONTRIBUTING, a roadmap and unresolved-import reporting. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
 ## built (44)
