@@ -2,7 +2,7 @@
 
 # Index
 
-## live (13)
+## live (14)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -16,6 +16,7 @@
 | [decision-name-specdoctor](decision-name-specdoctor.md) | decision | Decision: the name is specdoctor | Paul chose specdoctor (of specdoctor / specdoc / driftstop) on 10 Dec 2026; the file is still specdoc.mjs. |
 | [decision-node-builtins-only](decision-node-builtins-only.md) | decision | Decision: Node built-ins only | specdoctor has no npm dependencies and no build step: copy specdoc.mjs and lib/ into a project and run it with Node 22+. |
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
+| [decision-pages-earn-keep](decision-pages-earn-keep.md) | decision | Decision: measure which pages earn their keep | Built 11 Dec 2026 at Paul's go-ahead. Count which pages reach the agent, suggest pruning and merging, rank which code deserves a page, and measure whether re-stamping is a ritual. |
 | [decision-publish-and-polish](decision-publish-and-polish.md) | decision | Decision: publish on npm and the MCP registry; polish the GitHub page | Publish specdoctor to npm and list the MCP server in the registries; set the repo description and topics, tag v1; add a demo GIF, badges, CONTRIBUTING, a roadmap and unresolved-import reporting. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 | [decision-use-before-posting](decision-use-before-posting.md) | decision | Decision: use it on my own projects before posting; the thesis is keeping docs accurate as you go | Paul holds off the Reddit post and runs specdoctor's hooks in his own repos first. The thesis is upkeep, not "docs help"; the public trials measured stale vs accurate docs, not upkeep. |
@@ -70,6 +71,15 @@
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
 | [unresolved-imports](unresolved-imports.md) |  | What the graph could not read | Every import is resolved, external or unresolved, and code files in unparsed languages are counted, so a clean boundary is not read as a complete one. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which and mcp ([[mcp]]). |
+
+## planned (4)
+
+| id | type | title | summary |
+|---|---|---|---|
+| [coverage-ranking](coverage-ranking.md) |  | Which code deserves a page first | coverage and survey rank unclaimed files by how settled and depended-on they are: fan-in from the import graph, and with git, days since last change and commits in the last 30 days. |
+| [prune](prune.md) |  | specdoc prune: pages to drop or merge | Read-only suggestions from the usage counters: pages never delivered or owed for N days (default 42), and small pages in one area that arrive together or claim the same folder. |
+| [usage](usage.md) |  | specdoc usage: which pages reach the agent | A plain table of the usage counters per page and one honest line on stamps, e.g. "re-stamps that changed nothing 31 of 40". |
+| [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
 
 ## dropped (1)
 
