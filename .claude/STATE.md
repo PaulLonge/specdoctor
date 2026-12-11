@@ -60,6 +60,9 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    EPIPE; "no stamps" with a stamped link; init guesses coverage from where the code is and warns on a gitignored rules file.
    Item 9 (colon in title) was a misunderstanding: headers already take it unquoted (regression test added).
    Still open: computed-key anchors; map: route player, layout lint (docs/research/RESEARCH-seecode.md).
+   Flaky: history.test.mjs "at most 24 samples" (2.5 s budget) failed once on a slow machine, passed on rerun; loosen it.
+   The new anchor check finds a real ambiguity in the fastify fork's pages (serialization.md claims lib/reply.js#serialize,
+   2 matches); fix that page to `#serialize@1100` when the fork next gets the updated tool.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
