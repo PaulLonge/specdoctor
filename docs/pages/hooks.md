@@ -22,6 +22,8 @@ code: [lib/hooks.mjs@92e6987c]
 - `warn`: SessionStart and PostToolUse as above; Stop never sends the agent back, it shows the owed list as a message to the person.
 - `block` (the default, today's behaviour): as described above, Stop sends the agent back once.
 
+Under `warn` the owed list is a message to the person only; the agent does not see it.
+
 Hooks never fail a session: any error prints nothing. Per-session state is in the system temp folder. Each hook appends to the
 [[trail]]. In this repo the hooks are not installed (as in Paul's other repos).
 

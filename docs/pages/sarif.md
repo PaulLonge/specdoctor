@@ -18,6 +18,8 @@ break (`src/ui/banner.js:2`), or the claimed file of a stale entry. Each result 
 [[baseline]] key, so GitHub tracks it across runs. Baselined findings are `note` results with a `suppressions` entry and
 `baselineState: unchanged`; new ones get `baselineState: new` once a baseline exists.
 
+Code uris are relative to the git root: the CLI takes the prefix from `git rev-parse --show-prefix`, so a project in a subfolder gets it.
+
 Upload (the action never uploads itself):
 
 ```yaml

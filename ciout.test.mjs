@@ -120,6 +120,32 @@ test('ci report: baselined findings are not annotations; one summary line says h
   assert.equal(report({ status: 0, stdout: JSON.stringify(data), stderr: '' }, { failOn: 'warning' }).failed, false);
 });
 
+test('baseline: a broken boundary is keyed per import; a new breaking import is new, a moved line is not', () => {
+  const p = proj({ 'src/ui/a.js': "import { q } from '../db/q.js';\n", 'src/db/q.js': 'export const q = 1;\n', 'src/db/r.js': 'export const r = 1;\n' });
+  p.put('docs/pages/specdoc.json', JSON.stringify({ areas: { ui: 'src/ui', db: 'src/db' } }));
+  p.page('arch', {}, '```facts\narea ui never uses db\n```');
+  p.run(['index']);
+  assert.equal(p.run(['check']).code, 1);
+  p.run(['check', '--baseline-write']);
+  const keys = JSON.parse(p.read('docs/pages/specdoc-baseline.json')).findings.map((x) => x.key);
+  assert.deepEqual(keys, ['arch|boundary|area ui never uses db|src/ui/a.js->../db/q.js']);
+  assert.equal(p.run(['check']).code, 0);
+  p.put('src/ui/a.js', "// moved down\n\nimport { q } from '../db/q.js';\n");
+  assert.equal(p.run(['check']).code, 0, 'a moved line is the same import');
+  p.put('src/ui/b.js', "import { r } from '../db/r.js';\n");
+  const r = p.run(['check']);
+  assert.equal(r.code, 1, 'a new breaking import is new');
+  assert.match(r.out, /new: src\/ui\/b\.js->\.\.\/db\/r\.js/);
+  const j = JSON.parse(p.run(['check', '--json']).out);
+  assert.equal(j.errors.length, 1);
+  assert.equal(j.known.length, 0);
+  assert.deepEqual(j.fixed, [], 'the known import still breaks, so it is not fixed');
+  p.run(['check', '--baseline-write']);
+  assert.equal(JSON.parse(p.read('docs/pages/specdoc-baseline.json')).findings.length, 2);
+  assert.equal(p.run(['check']).code, 0);
+  p.done();
+});
+
 // ---------- SARIF ----------
 
 const FACT_F = { level: 'error', file: 'a.md', id: 'a', message: 'fact fails: area ui never uses db (1 import breaks it: src/ui/banner.js:2 imports "../db/q")' };

@@ -1069,7 +1069,11 @@ export function check(root, projectRoot, opts = {}) {
       if (p.status === 'planned') { if (!f.ok) add('info', p, `planned fact fails: ${f.line} (${f.malformed ? 'malformed' : f.note})`); }
       else if (f.malformed) add('error', p, `malformed fact line: ${f.line}`);
       else if (f.missing && isOutside(projectRoot, f.file)) { if (ACTIVE.includes(p.status)) add('warning', p, `sibling not found: ${f.file}`); }
-      else if (ACTIVE.includes(p.status) && !f.ok) add('error', p, `fact fails: ${f.line} (${f.note})`);
+      else if (ACTIVE.includes(p.status) && !f.ok) {
+        add('error', p, `fact fails: ${f.line} (${f.note})`);
+        // a broken boundary lists each breaking import (file->specifier, no line), so the baseline can tell a new break from a known one
+        if (f.breaks?.length) findings.at(-1).imports = [...new Set(f.breaks.map((e) => `${e.file}->${e.spec}`))].sort();
+      }
       else if (GONE.includes(p.status) && f.ok) add('warning', p, `retired page's fact still holds: ${f.line}`);
     }
     if (p.switch.length) {
