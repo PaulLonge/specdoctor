@@ -53,9 +53,13 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    each question x3 with pages and x3 code-only (Sonnet agents, 120 runs), graded against the key. Publish questions, keys, raw
    numbers under docs/trial/ and lead the README with the result.
 
-7. OVERNIGHT 10-11 Dec (Paul authorized): (a) finish fastify + x-algorithm pages (resumed after usage limits);
-   (b) run + grade + publish the 120-run trial (keys held in the session scratchpad until runs finish); (c) map design research
-   from the 'seven skills' reel (anima, SeeCode, teardown...), readable-not-ornate; (d) DONE 11 Dec, map v8: gutter labels, directional trace
+7. OVERNIGHT 10-11 Dec (Paul authorized): (a) DONE: pages on branch `specdoctor` of both forks (fastify f234c28: 56 pages,
+   311 facts, 100%; x-algorithm bba45ef: 140 pages, 876 facts, 92%; check clean on both, forks' main untouched).
+   (b) fastify 60 runs + 3 null baselines DONE, blind Opus grading running; x-algorithm runs in progress (30/60 at 04:30).
+   Then publish docs/trial/ + README. Method notes to carry: X6 hint given to the x-algorithm page writer; fastify pages carry a
+   Fable trailer; answers citing pages can't be fully blinded. (c) DONE (docs/research/). Tool bugs found by both page writers
+   (~20: anchors on prototype/module.exports forms, single-line facts, word count incl. facts, init guesses, EPIPE...) = next round.
+   (d) DONE 11 Dec, map v8: gutter labels, directional trace
    (1/2 hops), 3D floor key, uses/used-by chips, Esc unwind, arrow keys, status line, #focus= links (pages map-labels,
    map-trace, map-keys; 156 tests). Later round, not started: route player, layout lint (RESEARCH-seecode.md). Morning report.
 
