@@ -11,6 +11,15 @@
 - `coverage` starts with which unclaimed code deserves a page first (settled, most imported) and what is still changing (a page
   can wait); `--json` adds `ranked`. `survey` drafts settled files first and marks changing ones.
 - `overview` adds one `Usage:` line only when prune has idle pages or most re-stamps changed nothing.
+- **Code-aware stamps**: a code file (or anchor) is stamped on its code with comments removed and whitespace normalised, so a comment or
+  formatting edit no longer makes its pages "changed since stamped". Old raw-bytes stamps still count as fresh; `stamp` writes the new form.
+- **Is the change relevant?** In git, each changed entry gets a verdict from the diff since the stamp and what the page states:
+  `likely` (with the names or numbers that overlap), `unlikely`, or `unknown`. Shown in `check`, `stale` (and `--json`) and the MCP check.
+- **Hooks**: an edit that leaves a page owed sends the changed lines and only the page lines that name them (not the whole page), with a
+  suggested fact when a stated name or number changed. Stop blocks only for `likely`/`unknown` pages; `unlikely` pages whose facts pass
+  are stamped automatically and listed in one line.
+- **Stamp events**: the trail's `stamp` event is one per page, with `pageChanged` and `auto`.
+- **`status: sketch`**: for code still churning; may claim code, never owed a stamp, shown like planned; facts checked as warnings.
 
 ## 1.0.1 — 2026-12-11
 

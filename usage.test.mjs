@@ -97,6 +97,7 @@ test('usage counters: hooks and stamp fill .specdoctor/usage.json; a corrupt fil
   p.hook('session-start');
   p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/a.ts' } });
   p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/a.ts' } });
+  fs.writeFileSync(path.join(p.dir, 'src/b.ts'), 'export const B = 3;\n'); // a real change: an edit that changes no stamp owes nothing
   p.hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/b.ts' } });
   p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/a.ts' } }, 's2');
   const u = readUsage(p.dir);
@@ -107,7 +108,7 @@ test('usage counters: hooks and stamp fill .specdoctor/usage.json; a corrupt fil
   assert.equal(out.code, 0);
   assert.match(out.out, /^page\s+delivered\s+last\s+owed\s+stamps\s+unchanged\s+auto/);
   assert.match(out.out, /\na\s+2\s+0d ago\s+0\s+1\s+0\s+0\n/);
-  assert.match(out.out, /2 stamps counted, none recorded whether the page changed\./);
+  assert.match(out.out, /re-stamps that changed nothing: 0 of 2\./, "stamp events now record pageChanged");
   const json = JSON.parse(p.run(['usage', '--json']).out);
   assert.equal(json.summary.stamps, 2);
   assert.equal(json.pages[0].id, 'a');

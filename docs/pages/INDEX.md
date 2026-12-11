@@ -22,7 +22,7 @@
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 | [decision-use-before-posting](decision-use-before-posting.md) | decision | Decision: use it on my own projects before posting; the thesis is keeping docs accurate as you go | Paul holds off the Reddit post and runs specdoctor's hooks in his own repos first. The thesis is upkeep, not "docs help"; the public trials measured stale vs accurate docs, not upkeep. |
 
-## built (50)
+## built (56)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -34,6 +34,7 @@
 | [boundaries](boundaries.md) |  | Boundary facts | The intended shape as facts (area a never uses b, uses only, uses nothing, only via), proved by check from the import graph. |
 | [check](check.md) |  | check: validate every page | check reads every page and brief, prints every finding, never writes, and exits 0 (clean or warnings), 1 (errors) or 2 (usage). |
 | [cli-entry](cli-entry.md) |  | The command line | node specdoc.mjs <command>: v1-v5 commands in specdoc.mjs, v6/v7 commands handed to lib/cli.mjs; usage errors exit 2. |
+| [code-stamps](code-stamps.md) |  | Code-aware stamps: comments and formatting do not count | A code file's stamp hashes its code with comments removed and whitespace normalised; the old raw-bytes stamp still counts as fresh. |
 | [comments-inbox](comments-inbox.md) |  | Comments: talk to the running session | A comment on a page, area, file or the project is a file in .specdoctor/inbox/; hooks deliver it once; the agent answers in the thread. |
 | [coverage](coverage.md) |  | coverage: code no page describes | Lists the files under coverage.src that no non-retired page claims, and code left behind by retired pages; a report, never a gate. |
 | [coverage-ranking](coverage-ranking.md) |  | Which code deserves a page first | coverage and survey rank unclaimed files by how settled and depended-on they are: fan-in from the import graph, and with git, days since last change and commits in the last 30 days. |
@@ -56,17 +57,22 @@
 | [mcp](mcp.md) |  | MCP server: any agent can ask for the pages | `specdoc mcp` is a read-only MCP server over stdio (JSON-RPC by hand): overview, pages for a file, a page, lists, search, check and areas. |
 | [ontology](ontology.md) |  | Types and typed relations | Optional header keys: type, replaces, about, teaches/uses terms, an order key and switch flags, each with its own check. |
 | [overview](overview.md) |  | The overview: one screen every session starts with | overview prints ~500 tokens: what the project is, progress and trust, each area, what is owed and what is planned. |
+| [owed-notes](owed-notes.md) |  | Owed notes: the change and the lines it touches; unlikely pages stamped at stop | An edit that leaves a page owed sends the changed lines and only the page lines that mention them; Stop blocks only for likely or unknown pages and stamps unlikely ones. |
+| [owed-relevance](owed-relevance.md) |  | Is the change relevant? likely, unlikely, unknown | For an entry changed since stamped, the change since the stamp is diffed and its names and numbers matched against what the page states. |
 | [pack](pack.md) |  | pack: hand a slice of the pages to someone | pack joins named pages, and what they link to, into one standalone markdown file for another AI or a reviewer. |
 | [package](package.md) |  | The npm package and the MCP registry entry | specdoctor ships on npm as `specdoctor` (bins `specdoc` and `specdoctor`) and `server.json` lists the MCP server in the official registry. |
-| [page-format](page-format.md) |  | A page: header, statuses, body | One markdown file per page under the pages root, a tiny key: value header, six statuses, [[id]] links in the body. |
+| [page-format](page-format.md) |  | A page: header, statuses, body | One markdown file per page under the pages root, a tiny key: value header, seven statuses, [[id]] links in the body. |
 | [plan-by-long-press](plan-by-long-press.md) |  | Plan by long-press | Long-press an area to add a planned page there; long-press a page, then tap another, to say it needs that one first. |
 | [project-model](project-model.md) |  | The project model | One lazily built object every v6/v7 feature reads: the project's files, its areas, the claims, the import graph, area uses, history. |
+| [prose-to-facts](prose-to-facts.md) |  | Turn reading into facts | When a number or name stated in a page's prose (not a fact) changed, the note suggests a fact line so check catches it next time. |
 | [prune](prune.md) |  | specdoc prune: pages to drop or merge | Read-only suggestions from the usage counters: pages never delivered or owed for N days (default 42), and small pages in one area that arrive together or sit side by side. |
 | [sarif](sarif.md) |  | SARIF output for code scanning | check --sarif writes SARIF 2.1.0 so findings show in GitHub's code scanning tab; the action writes it with sarif: true. |
 | [serve](serve.md) |  | specdoc serve: the map, live, on this computer | A Node http server on 127.0.0.1:4317 (next free port up to +10) serving the map, rebuilding on change, pushing server-sent events. |
 | [sibling-repos](sibling-repos.md) |  | Sibling repos | code:, link and fact paths may point outside the project root; a missing one is a warning, never an error. |
+| [sketch-status](sketch-status.md) |  | status: sketch for code still churning | A sketch page may claim code but never owes a stamp; shown like planned; its facts are still checked. |
 | [skins](skins.md) |  | Skins | Two CSS-only skins, paper (default) and night; motion follows reduce motion and has an off switch; a removed skin name falls back to paper with a warning. |
 | [stale-and-claim](stale-and-claim.md) |  | stale, claim and unclaim | stale is the re-reading list (with git diffs clipped to anchors); claim and unclaim edit a page's code: line for you. |
+| [stamp-events](stamp-events.md) |  | Stamp events say whether the page changed | Each stamp writes one trail event per page with pageChanged (body changed since its previous stamp) and auto when the hooks stamped it. |
 | [stamps](stamps.md) |  | Stamps: this changed since someone read it | Each links:/code: entry carries the first 8 hex of a SHA-256 of its target; check warns when the target has changed. |
 | [survey-and-suggest](survey-and-suggest.md) |  | survey and suggest | survey drafts areas, page skeletons and proved facts for a project with few pages; suggest proposes facts for one page. |
 | [this-change](this-change.md) |  | This change | What this branch touched: files changed against the default branch (or the last 10 commits on it), uncommitted work, their pages. |

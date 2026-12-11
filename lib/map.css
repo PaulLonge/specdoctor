@@ -77,6 +77,7 @@ a.chip:hover { border-color: var(--accent); }
 .st.on-preview { color: var(--preview); } .st.on-preview::before { content: "◐"; }
 .st.built { color: var(--built); } .st.built::before { content: "■"; }
 .st.planned { color: var(--planned); } .st.planned::before { content: "○"; }
+.st.sketch { color: var(--planned); } .st.sketch::before { content: "◌"; }
 .st.dropped { color: var(--dropped); } .st.dropped::before { content: "✕"; }
 .st.superseded { color: var(--superseded); } .st.superseded::before { content: "↷"; }
 .dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; font-size: .8rem; letter-spacing: 1px; }
@@ -123,7 +124,7 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 .zbox.compact { border-radius: 36px; }
 .zbox.compact .zhead { padding: 12px 22px 0; height: auto; }
 .zc { position: absolute; width: 240px; height: 230px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; font-family: var(--ui); }
-.zc.planned { border-style: dashed; opacity: .85; }
+.zc.planned, .zc.sketch { border-style: dashed; opacity: .85; }
 .zc.dropped, .zc.superseded { opacity: .55; }
 .zc.owed { box-shadow: inset 4px 0 0 var(--warn); }
 .zt { font: 600 21px/1.25 var(--ui); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

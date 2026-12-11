@@ -114,7 +114,7 @@ test('overview: areas with files, pages and uses; owed lists changed pages, fail
   p.page('query', { code: '[src/db/query.ts]', summary: '(survey draft: what query is for)' });
   p.page('later', { status: 'planned' });
   p.run(['stamp', '--all']);
-  p.put('src/db/query.ts', APP['src/db/query.ts'] + '// edited\n');
+  p.put('src/db/query.ts', APP['src/db/query.ts'] + 'export const edited = 1;\n'); // code: a comment alone keeps the stamp
   const r = p.run(['overview']);
   assert.equal(r.code, 0);
   assert.match(r.out, /^# .+: overview \(specdoctor, \d{4}-\d\d-\d\d\)/);
@@ -141,10 +141,11 @@ test('hooks: a read brings the claiming pages once; an edit marks them owed; a n
   const read = hook('post-tool', { tool_name: 'Read', tool_input: { file_path: path.join(p.dir, 'src/ui/view.ts') } });
   assert.match(read.hookSpecificOutput.additionalContext, /src\/ui\/view\.ts is described by:\n- view \(built\): Title view\. Summary of view\. \[claims #view\]\n {2}facts: src\/ui\/view\.ts: MAX_ROWS = 50\n {2}page: docs\/pages\/view\.md/);
   assert.equal(hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/ui/view.ts' } }), null, 'second read: nothing new');
-  const edit = hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/ui/view.ts' } });
-  assert.match(edit.hookSpecificOutput.additionalContext, /editing src\/ui\/view\.ts leaves view owed/);
+  assert.equal(hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/ui/view.ts' } }), null, 'an edit that changes no claimed code owes nothing');
   assert.equal(hook('stop', {}), null, 'nothing changed in the anchor yet: nothing owed');
   p.put('src/ui/view.ts', APP['src/ui/view.ts'].replace('return query(MAX_ROWS)', 'return query(MAX_ROWS + 1)'));
+  const edit = hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/ui/view.ts' } });
+  assert.match(edit.hookSpecificOutput.additionalContext, /editing src\/ui\/view\.ts leaves view owed/, 'no git: verdict unknown, re-read the page');
   p.put('src/ui/new.ts', 'export const x = 1;\n');
   const made = hook('post-tool', { tool_name: 'Write', tool_input: { file_path: 'src/ui/new.ts' }, tool_response: { type: 'create' } });
   assert.match(made.hookSpecificOutput.additionalContext, /no page claims the new file src\/ui\/new\.ts/);

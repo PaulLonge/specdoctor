@@ -4,7 +4,7 @@ title: "Decision: make owed pages rare, specific and cheap, and show which pages
 status: live
 summary: Fix the two weak points named in decision-use-before-posting together - stamps becoming a ritual and costing re-reads, and page sprawl - before the hooks go on in Paul's repos.
 type: decision
-links: [decision-use-before-posting]
+links: [decision-use-before-posting@b26bd60f]
 ---
 > "Can't we solve 4 and 6 if you think about it?" ... "And re read could be a waste of tokens?" ... "But yeah I think moonshot on
 > these points instead of phase building it?" (Paul, 11 Dec 2026, in chat)
@@ -20,7 +20,8 @@ The shared root causes, and the fix chosen:
 - **Nothing shows which pages earn their keep.** Usage counts, prune and merge suggestions, and coverage ranked by how settled and
   depended-on code is; `status: sketch` for code still changing.
 
-Built so far: [[usage-counters]], [[usage]], [[prune]], [[coverage-ranking]] (nothing is deleted or merged by the tool; prune and
+Built: [[code-stamps]], [[owed-relevance]], [[owed-notes]], [[prose-to-facts]], [[stamp-events]], [[sketch-status]],
+[[usage-counters]], [[usage]], [[prune]], [[coverage-ranking]] (nothing is deleted or merged by the tool; prune and
 merge are suggestions).
 
 Also from the same exchange: specdoctor had never run its own hooks. They go on here first, on the new version.

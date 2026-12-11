@@ -4,7 +4,7 @@ title: init and the rules block
 status: built
 summary: init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF.
 area: core
-code: [specdoc.mjs#init@627dd415, specdoc.mjs#guessCoverage@6f7d68f1, specdoc.mjs#toolCommand@83e22e88, specdoc.mjs#writeRules@b1371984, specdoc.mjs#RULES@a0200856, specdoc.mjs#gitignoreState@9d2919ed]
+code: [specdoc.mjs#init@8927a909, specdoc.mjs#guessCoverage@dc86b65c, specdoc.mjs#toolCommand@d27095d7, specdoc.mjs#writeRules@132d5c92, specdoc.mjs#RULES@753b4ec8, specdoc.mjs#gitignoreState@9e5583cd]
 ---
 `init --rules CLAUDE.md` (other agents: [[agents-setup]]) never overwrites: it creates `docs/pages/`, `specdoc.json` (coverage src guessed from where the code is:
 the top-level folders and root files holding code, minus docs, examples, tests, root config and a vendored specdoc; `src`, `lib`,

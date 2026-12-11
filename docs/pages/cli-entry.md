@@ -4,7 +4,7 @@ title: The command line
 status: built
 summary: node specdoc.mjs <command>: v1-v5 commands in specdoc.mjs, v6/v7 commands handed to lib/cli.mjs; usage errors exit 2.
 area: core
-code: [specdoc.mjs#main@f8b92cca, specdoc.mjs#parseArgs@9459949c, specdoc.mjs#findProjectRoot@ae1ababd]
+code: [specdoc.mjs#main@6ded6f43, specdoc.mjs#parseArgs@f39e52ce, specdoc.mjs#findProjectRoot@eb86578b]
 ---
 `main` parses the arguments, finds the pages root (`--root`, default `docs/pages`) and the project root (the nearest folder
 above it with `.git`, else `package.json`; `--project` overrides), then runs the command. The v6 and v7 commands are listed in
