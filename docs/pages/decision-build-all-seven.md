@@ -4,7 +4,7 @@ title: Decision: build all seven parts of v6
 status: live
 summary: On 10 Dec 2026 Paul asked for all seven v6 parts, the map included: overview, architecture, hooks, born with the code, survey, decisions, map.
 type: decision
-about: [overview@3d4d12b3, boundaries@2585efd6, hooks@6308a1fb, survey-and-suggest@06e97ba5, decisions-from-chat@74308a02, map-file@8a5c3275]
+about: [overview@53dc8e35, boundaries@2585efd6, hooks@6308a1fb, survey-and-suggest@06e97ba5, decisions-from-chat@74308a02, map-file@8a5c3275]
 ---
 > "Id build all 5 and 6 and 7" (Paul, 10 Dec 2026, `docs/PLAN-v6.md`)
 

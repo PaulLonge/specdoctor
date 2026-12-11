@@ -1,21 +1,43 @@
 ---
 id: layered-overview
 title: The layered overview: project, then area, then page
-status: planned
-summary: The session-start overview stays one screen at any size; overview <area> opens one area (its folders, pages, owed work, wiring), so the agent can always say what is going on without reading everything.
+status: built
+summary: The session-start overview holds to 600 tokens at any size (the areas that matter now in detail, the rest on one line); overview <area> opens one area in about 500.
 area: model
-links: [decision-end-user-vision, overview, areas]
+links: [decision-end-user-vision@df1d7ec8, overview@53dc8e35, areas@94cc4715]
+code: [lib/overview.mjs#overview@e9393c21, lib/overview.mjs#areasNow@010fae34, lib/overview.mjs#rankAreas@af12d716, lib/overview.mjs#areaLines@b591b2f7, lib/overview.mjs#findArea@c64b4fe7, lib/overview.mjs#folderCounts@f97e59ca, lib/overview.mjs#areaData@68aeb487, lib/overview.mjs#areaCard@35cd8761]
 ---
-**Why**: the [[overview]] lists every area with its files and pages. At 10,000 files and 40 areas it stops being one screen, and
-"what's going on in the project" is answered by scrolling, not by structure ([[decision-end-user-vision]]).
+**Why**: the [[overview]] listed every area with its files and pages. At 10,000 files and 40 areas it stopped being one screen,
+and "what's going on" was answered by scrolling, not by structure ([[decision-end-user-vision]]).
 
-**Layer 1, the project** (session start, about 600 tokens at most whatever the size): what the project is, progress and trust,
-the areas that matter now (owed work, recent change, most code) one line each, the rest named in one line, what is owed and
-planned, and how to open an area.
+**Layer 1, the project** (`overview`, session start): rendered at the widest limits that fit 600 tokens (the overview's own
+estimate, words x 1.35); limits shrink step by step (fewer uses, shorter purposes and summaries, fewer areas in detail, fewer
+owed and planned lines). Up to 12 areas print one line each, biggest first, as before. Past that, the areas that matter now get a
+line: owed work first (pages wrong, changed or never proved, survey drafts), then files committed in the last 14 days
+(`model.recent`, one short git log), then size; the rest are named on one line with file counts. Each line says what is owed and
+changed there. With one to three areas a big one names the folders it splits into. It ends with how to open an area.
 
-**Layer 2, one area**: `overview <area>` (and the MCP `overview` tool with `area`): its purpose, its folders with file counts
-(sub-areas for a big area), its pages with status and summary, what is owed and planned there, what it uses and what uses it,
-recent changes. About 500 tokens. A page is layer 3: the agent opens it.
+**Layer 2, one area** (`overview <area>` and `--json`, the MCP `overview` tool with `area`): purpose (specdoc.json, else the
+`type: area` page's summary and first paragraph), folders with counts (a big area's sub-folders; under a wrapper folder, where
+the files finally split), pages owed first then by how recently their code changed, owed and planned there, uses / used by with
+import counts, recent files. About 500 tokens, shrinking the same way. The name may be an area, one of its folders or a path
+inside it; an unknown one names the close ones (exit 2, no usage text). `areaCard(model, name, { short: true })` is a 150-token
+form for a hook to hand an agent entering an area; `areaData` is the same as data.
 
-The same budgets hold for a 50-file project and a 50,000-file one; the speed of 1.1.1 must hold too (session start under 2 s
-on VRD).
+A page is layer 3: the agent opens it.
+
+```facts
+lib/overview.mjs: OVERVIEW_BUDGET = 600
+lib/overview.mjs: AREA_BUDGET = 500
+lib/overview.mjs: AREA_SHORT_BUDGET = 150
+lib/project.mjs: RECENT_DAYS = 14
+lib/overview.mjs: BIG_AREA = 30
+lib/overview.mjs: has "export const OVERVIEW_MAX = { areas: 12, detail: 8,"
+lib/overview.mjs: has "split(/\s+/).filter(Boolean).length * 1.35)"
+lib/overview.mjs#rankAreas: has "y.owed - x.owed || y.recent - x.recent || b.files.length - a.files.length"
+lib/overview.mjs#folderCounts: has "0.8 * list.length"
+lib/overview.mjs#findArea: has "e.quiet = true"
+lib/mcp.mjs: has "area: str('Optional: one area to open"
+lib/cli.mjs#runV6: has "if (command === 'overview' && rest.length)"
+layered.test.mjs: has "stays under the budget, owed areas first"
+```

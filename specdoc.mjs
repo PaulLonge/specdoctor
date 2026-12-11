@@ -1899,7 +1899,8 @@ const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project
        [--full <ids>] [--full-links] [--history] [--budget <tokens>] [--data <path[#a.b]>] [--mermaid]
                                        join pages (+ linked pages as a summary table) into one markdown file
 v6:
-  overview [--json]                    one screen (~500 tokens): what the project is, its areas, what is owed, what is planned
+  overview [--json]                    one screen (600 tokens at most): what the project is, the areas that matter now, what is owed, what is planned
+  overview <area> [--json]             one area (~500 tokens): purpose, folders, pages, owed and planned there, uses / used by, recent changes
   areas [--json] [--unresolved]        the areas, their files and pages, which area uses which (from imports), and the imports and files not read
   map [-o <file>] [--skin <name>] [--json]   the map: one self-contained HTML file (default .specdoctor/map.html)
   survey [--write] [--json] [--per-area N] [--max N]   draft areas, page skeletons and proved facts for an existing project
@@ -2101,7 +2102,7 @@ export function main(argv, io = process) {
     return 0;
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    note(`specdoc: ${e.message}\n${USAGE}`);
+    note(`specdoc: ${e.message}${e.quiet ? '' : `\n${USAGE}`}`); // quiet: the message already says what to type
     return 2;
   }
 }

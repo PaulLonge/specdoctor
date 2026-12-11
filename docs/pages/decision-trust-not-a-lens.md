@@ -4,7 +4,7 @@ title: Decision: trust is specdoctor's business, not the reader's
 status: live
 summary: The map does not show trust states; one quiet "being re-checked" mark is all a reader sees.
 type: decision
-about: [map-file@8a5c3275, overview@3d4d12b3]
+about: [map-file@8a5c3275, overview@53dc8e35]
 ---
 > "Isn't that just for specdoctor like you shouldn't see it failing" (Paul, 10 Dec 2026, `docs/PLAN-v6.md`)
 

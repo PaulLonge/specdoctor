@@ -22,7 +22,7 @@
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 | [decision-use-before-posting](decision-use-before-posting.md) | decision | Decision: use it on my own projects before posting; the thesis is keeping docs accurate as you go | Paul holds off the Reddit post and runs specdoctor's hooks in his own repos first. The thesis is upkeep, not "docs help"; the public trials measured stale vs accurate docs, not upkeep. |
 
-## built (56)
+## built (57)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -46,6 +46,7 @@
 | [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto". |
 | [index-and-list](index-and-list.md) |  | INDEX.md, list and index --json | index writes a deterministic INDEX.md (one table per status); list and index --json give the same records to tools. |
 | [init-and-rules](init-and-rules.md) |  | init and the rules block | init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF. |
+| [layered-overview](layered-overview.md) |  | The layered overview: project, then area, then page | The session-start overview holds to 600 tokens at any size (the areas that matter now in detail, the rest on one line); overview <area> opens one area in about 500. |
 | [llm-switch](llm-switch.md) |  | The llm switch | llm is off by default; "agent" prints briefs for the running agent; "api" calls the Messages API with plain fetch, no SDK. |
 | [map-file](map-file.md) |  | The map: one self-contained HTML file | map writes .specdoctor/map.html: the data and the client inlined, no network, opens anywhere, a phone included. |
 | [map-keys](map-keys.md) |  | Keyboard, status line and deep links | Esc unwinds one mode at a time; arrow keys step to a neighbouring area; a status line says what is selected; #focus= links open on it. |
@@ -56,7 +57,7 @@
 | [map-zoom](map-zoom.md) |  | Continuous zoom, find and blast radius | One canvas: pinch or scroll to zoom from areas to pages to files and facts; find flies to a result; What breaks? lights importers. |
 | [mcp](mcp.md) |  | MCP server: any agent can ask for the pages | `specdoc mcp` is a read-only MCP server over stdio (JSON-RPC by hand): overview, pages for a file, a page, lists, search, check and areas. |
 | [ontology](ontology.md) |  | Types and typed relations | Optional header keys: type, replaces, about, teaches/uses terms, an order key and switch flags, each with its own check. |
-| [overview](overview.md) |  | The overview: one screen every session starts with | overview prints ~500 tokens: what the project is, progress and trust, each area, what is owed and what is planned. |
+| [overview](overview.md) |  | The overview: one screen every session starts with | overview prints 600 tokens at most: what the project is, progress and trust, its areas, what is owed and what is planned. |
 | [owed-notes](owed-notes.md) |  | Owed notes: the change and the lines it touches; unlikely pages stamped at stop | An edit that leaves a page owed sends the changed lines and only the page lines that mention them; Stop blocks only for likely or unknown pages and stamps unlikely ones. |
 | [owed-relevance](owed-relevance.md) |  | Is the change relevant? likely, unlikely, unknown | For an entry changed since stamped, the change since the stamp is diffed and its names and numbers matched against what the page states. |
 | [pack](pack.md) |  | pack: hand a slice of the pages to someone | pack joins named pages, and what they link to, into one standalone markdown file for another AI or a reviewer. |
@@ -83,12 +84,11 @@
 | [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage and prune. |
 
-## planned (2)
+## planned (1)
 
 | id | type | title | summary |
 |---|---|---|---|
 | [cold-start](cold-start.md) |  | Cold start: one command, then pages written as the work reaches them | specdoc setup turns an existing project into one with an overview and an area page per area in one command; detail pages and area purposes are written by the user's own agent when its work first reaches that code. |
-| [layered-overview](layered-overview.md) |  | The layered overview: project, then area, then page | The session-start overview stays one screen at any size; overview <area> opens one area (its folders, pages, owed work, wiring), so the agent can always say what is going on without reading everything. |
 
 ## dropped (1)
 

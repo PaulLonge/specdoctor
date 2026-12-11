@@ -4,7 +4,7 @@ title: "Decision: the goal is plug in anywhere, docs stay good with no thinking,
 status: live
 summary: Paul's end-user goal for specdoctor, the gaps against it, and the trade-offs still open (Claude's recommendations noted, Paul to decide).
 type: decision
-links: [decision-use-before-posting, decision-owed-that-means-something]
+links: [decision-use-before-posting@b26bd60f, decision-owed-that-means-something@6ccd55df]
 ---
 > "My moonshot as end user is I plug this into any project. And at minimal extra cost to me or even thinking documentation is
 > done well and things don't go stale, because documentation is good and organised it's easy to ask my ai agent what's going on
