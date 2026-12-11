@@ -4,7 +4,7 @@ title: "Decision: measure which pages earn their keep"
 status: live
 summary: Built 11 Dec 2026 at Paul's go-ahead. Count which pages reach the agent, suggest pruning and merging, rank which code deserves a page, and measure whether re-stamping is a ritual.
 type: decision
-about: [decision-use-before-posting, usage-counters, usage, prune, coverage-ranking]
+about: [decision-use-before-posting@b26bd60f, usage-counters@a888231e, usage@fbf97360, prune@ceff1a24, coverage-ranking@5a7fe14f]
 ---
 The brief handed to this session (11 Dec 2026), which says Paul approved building it that day:
 

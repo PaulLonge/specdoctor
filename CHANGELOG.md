@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Usage counters**: `.specdoctor/usage.json` (local, gitignored) counts per page how often it reached the agent, was owed and was
+  stamped, stamps that changed nothing and automatic stamps (when stamp events carry `pageChanged` / `auto`), and which pages
+  are read in the same session. Updated with every trail event that names pages; about 2 ms per event; never fails a hook.
+- `specdoc usage [--json]`: the table, and "re-stamps that changed nothing: N of M" (is stamping a ritual?).
+- `specdoc prune [--days N] [--json]`: read-only suggestions: pages not delivered, owed or edited in N days (default 42), and
+  small pages in one area to merge. The map's Prune lens shows both lists.
+- `coverage` starts with which unclaimed code deserves a page first (settled, most imported) and what is still changing (a page
+  can wait); `--json` adds `ranked`. `survey` drafts settled files first and marks changing ones.
+- `overview` adds one `Usage:` line only when prune has idle pages or most re-stamps changed nothing.
+
 ## 1.0.1 — 2026-12-11
 
 - `init` writes `npx specdoc` (installed from npm) or `npx -y specdoctor` (run from the npx cache) into the rules, hooks and

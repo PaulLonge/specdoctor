@@ -89,3 +89,4 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
+- `worktree-agent-adda1f228d6b41ab7` (agent worktree): usage counters, `usage`, `prune`, coverage ranking (11 Dec); unmerged, Paul merges.

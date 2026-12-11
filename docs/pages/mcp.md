@@ -39,5 +39,5 @@ lib/mcp.mjs: has "-32601, `Method not found"
 lib/mcp.mjs: has "code: -32700"
 lib/mcp.mjs: lacks "stampPages"
 lib/mcp.mjs: has "args: ['-y', 'specdoctor', 'mcp'"
-lib/cli.mjs: has "'which', 'mcp'];"
+lib/cli.mjs: has "'serve', 'which', 'mcp'"
 ```

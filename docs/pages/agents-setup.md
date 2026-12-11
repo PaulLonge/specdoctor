@@ -4,8 +4,8 @@ title: Setup for other agents: AGENTS.md, Cursor, which
 status: built
 summary: init --agents writes the rules block into CLAUDE.md, AGENTS.md (Codex, Jules, Amp) and .cursor/rules/specdoctor.mdc; `which <file>` stands in for the hooks.
 area: core
-links: [init-and-rules@6479d84a, hooks@6308a1fb, v6-commands@072adf97]
-code: [specdoc.mjs#agentTargets@3afcd4ae, specdoc.mjs#NO_HOOK_RULES@cbf2e039, specdoc.mjs#needsHandRules@9c9f8fd5, specdoc.mjs#AGENT_TARGETS@f786c8f0, lib/cli.mjs#runV6@d387e913]
+links: [init-and-rules@6479d84a, hooks@6308a1fb, v6-commands@70ee973e]
+code: [specdoc.mjs#agentTargets@3afcd4ae, specdoc.mjs#NO_HOOK_RULES@cbf2e039, specdoc.mjs#needsHandRules@9c9f8fd5, specdoc.mjs#AGENT_TARGETS@f786c8f0, lib/cli.mjs#runV6@a7d428a7]
 ---
 `init --agents <list>` (names: `claude`, `agents-md` with aliases `codex`, `jules`, `amp`, `agents`; `cursor`; `all`) writes the
 same marker-delimited rules block as `--rules`, one file per agent, merged and idempotent (see [[init-and-rules]]):
