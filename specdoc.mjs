@@ -1882,6 +1882,8 @@ export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, 
 // ---------- CLI ----------
 
 const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]
+  setup                                one command for an existing project: init, the rules in each agent file (CLAUDE.md when
+                                       none), the Claude Code hooks, one area page per area; never overwrites, safe to re-run
   check [--json] [--planned] [--verbose] [--sarif [file]] [--baseline-write | --no-baseline]
                                        validate pages and briefs; exit 0 ok/warnings, 1 errors, 2 usage; SARIF 2.1.0 to a file
                                        (default specdoctor.sarif, - for stdout); baseline: known findings do not count

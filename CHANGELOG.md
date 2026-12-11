@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Cold start: plug specdoctor into an existing project with one command; the pages get written as the work reaches the code.
+
+- **`specdoc setup`**: init, the rules block in every agent file that exists (CLAUDE.md, also when only `.claude/` exists;
+  AGENTS.md; Cursor; CLAUDE.md when none), the Claude Code hooks when CLAUDE.md is among them, then the areas and one area page
+  per area (a survey draft with its boundary fact, stamped and indexed; no detail pages). Never overwrites; a re-run changes
+  nothing. Prints what it did and one next step. The README's quick start is now `npx specdoc setup`.
+- **Hooks**: a read or edit in an area whose page is still a survey draft gets one short note per area per session asking for
+  2-3 lines of purpose when the task is done; Stop asks once per session, only after an edit in such an area (at `warn` a
+  message to the person, at `observe` nothing). Editing an unclaimed file that 3 or more files import and that is settled gets
+  one note per session suggesting a page (SessionStart keeps the candidates; the edit costs one `git log` of that file).
+- **Overview**: `Area pages: N of M written` while any area page is still a draft.
+
 ## 1.1.1 — 2026-12-11
 
 Session start in big projects. Turning the hooks on in five real repos showed the session-start overview taking 5 to 27 s (the
