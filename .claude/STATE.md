@@ -80,7 +80,10 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    cache path into rules/hooks; now `npx specdoc` / `npx -y specdoctor`): needs Paul's web 2FA for `npm publish`, then
    `mcp-publisher publish` (tool in the session scratchpad; re-download from modelcontextprotocol/registry releases if gone).
    Still Paul's: Glama, mcp.market submissions; regenerate npm recovery codes (pasted in chat).
-   Open, Paul's call: any posting; outside testers.
+   DECIDED 11 Dec (page decision-use-before-posting): no posting yet; Paul uses the hooks in his own repos first.
+   NEXT: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.0.1, `init --hooks`). Can't be done
+   from this session (worktree-isolated; Remote Control can't start sessions in other folders): Paul starts one per repo in the
+   desktop app. VRD's old copy took 2.5 s on the session-start hook: watch that after the update.
    Follow-ups: move tag `v1` on each 1.x release. CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
    word-limit baseline key doesn't tell "near" from "over"; MCP has no write tools (by design).
 
