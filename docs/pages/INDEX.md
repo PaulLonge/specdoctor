@@ -2,7 +2,7 @@
 
 # Index
 
-## live (14)
+## live (15)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -10,6 +10,7 @@
 | [decision-borrow-from-competitors](decision-borrow-from-competitors.md) | decision | Decision: an MCP server, and ideas borrowed from similar tools | Build an MCP server, a baseline so existing repos can adopt without failing, SARIF output, and warn/block levels for the edit hook. |
 | [decision-build-all-seven](decision-build-all-seven.md) | decision | Decision: build all seven parts of v6 | On 10 Dec 2026 Paul asked for all seven v6 parts, the map included: overview, architecture, hooks, born with the code, survey, decisions, map. |
 | [decision-drop-3d-and-skins](decision-drop-3d-and-skins.md) | decision | Decision: drop the 3D view and three skins | The 3D map view and the terminal, amber and blueprint skins are gone (paper and night stay); decisions-from-chat, the inbox and the time slider stay but are no longer pitched. |
+| [decision-end-user-vision](decision-end-user-vision.md) | decision | Decision: the goal is plug in anywhere, docs stay good with no thinking, and the agent can always say what's going on | Paul's end-user goal for specdoctor, the gaps against it, and the trade-offs still open (Claude's recommendations noted, Paul to decide). |
 | [decision-local-only](decision-local-only.md) | decision | Decision: serve binds localhost only | specdoc serve listens on 127.0.0.1 and writes only through the page format; reaching it from a phone is not built (a security call). |
 | [decision-map-lenses](decision-map-lenses.md) | decision | Decision: the map's four jobs, Explore by default | The map serves four jobs as lenses (Explore, Investigate, Plan, Prune); Paul chose Explore as the default on 10 Dec 2026. |
 | [decision-map-look](decision-map-look.md) | decision | Decision: the map's look | Skins for style (10 Dec), then v7: plain and readable, the contour redesign dropped; effort on what the map does; since 11 Dec only paper and night remain. |
