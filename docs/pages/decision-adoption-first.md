@@ -15,4 +15,6 @@ other people". The four things he agreed to:
 3. A GitHub Action: changed stamps warn, failing facts and broken boundaries fail.
 4. `init` setup for agents other than Claude Code (AGENTS.md, Cursor rules).
 
-Still open, and Paul's call: which features to drop, the repo's GitHub description and topics, a first release, and any public posting.
+Which features to drop was decided the same day: see [[decision-drop-3d-and-skins]].
+
+Still open, and Paul's call: the repo's GitHub description and topics, a first release, and any public posting.

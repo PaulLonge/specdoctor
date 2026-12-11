@@ -4,7 +4,7 @@ title: The layered layout
 status: built
 summary: Areas laid out as a layered (Sugiyama) graph: an area above what it uses, implied links hidden, crossings minimised, long links routed.
 area: map
-code: [lib/map.js#layout@6030f0f6]
+code: [lib/map.js#layout@5e04fee4]
 ---
 Built after Paul called the earlier straight lines "a mess" (10 Dec 2026, as recorded in `.claude/STATE.md`). Steps: break
 cycles (a link that closes one is drawn red), hide links implied by others (a uses c is implied by a uses b uses c; shown dotted

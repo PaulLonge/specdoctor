@@ -59,18 +59,15 @@ test('placeLabels: every area on a 412 px screen gets a name, inside its box or 
   assert.deepEqual(left, [...left].sort((a, b) => a - b));
 });
 
-test('placeLabels: a box wide enough keeps its name inside; one off screen gets none; the floor key shares the left gutter', () => {
+test('placeLabels: a box wide enough keeps its name inside; one off screen gets none', () => {
   const pl = placeLabels([
     { id: 'big', x: 120, y: 200, w: 300, h: 60, fw: 140, gh: 18, inside: true },
     { id: 'gone', x: -500, y: 200, w: 40, h: 20, fw: 140, gh: 18, inside: true },
     { id: 'flat', x: 140, y: 400, w: 300, h: 60, fw: 140, gh: 18, inside: false },
-  ], { w: 800, h: 700, top: 52, gl: 120, gr: 120, fixed: [{ side: 'left', id: 'f0', want: 400, h: 18 }] });
+  ], { w: 800, h: 700, top: 52, gl: 120, gr: 120 });
   assert.equal(pl.big.mode, 'in');
   assert.equal(pl.gone.mode, 'off');
   assert.equal(pl.flat.mode, 'gutter');
-  assert.equal(pl.f0.mode, 'gutter');
-  assert.equal(pl.f0.side, 'left');
-  if (pl.flat.side === 'left') assert.ok(Math.abs(pl.flat.y - pl.f0.y) >= 22, 'a name and a floor label do not overlap');
 });
 
 test('placeLabels: an overfull side hands names to the other side', () => {
