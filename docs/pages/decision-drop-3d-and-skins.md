@@ -20,6 +20,6 @@ keep working. See [[skins]]; the old view is the dropped page [[map-3d]].
 
 ```facts
 lib/map.mjs: lacks "terminal:"
-lib/map.js: lacks "d3"
+lib/map.js: code-lacks "setFloors"
 lib/cli.mjs#runV6: has "using paper"
 ```

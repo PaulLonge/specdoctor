@@ -282,7 +282,7 @@ decision-like messages of a transcript; with `llm` "api" it drafts pages into `.
   and `pub use` re-exports are not followed (an import through a re-export links to the module that re-exports it). Generated code
   (protobuf, Thrift) is not in the tree, so imports of it stay external.
 - "Nothing imports these" is a lead, not a verdict: frameworks load files by convention.
-- Code-map tools exist (dependency graphs, Sourcegraph). What is new here: a map of intent and status, checked against the code.
+- Similar tools exist: code maps (dependency graphs, Sourcegraph) and doc-drift checkers (DocGuard, spec-drift, specguard; see [docs/research/RESEARCH-competitors.md](docs/research/RESEARCH-competitors.md)). What specdoctor adds is the combination: small pages with a lifecycle status, stamps on a single symbol, facts inside the page they back up, a map of intent and status, and a published blind trial.
 
 ## v7: serve, the trail and comments
 
