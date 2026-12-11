@@ -15,7 +15,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (39)
+## built (40)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -28,6 +28,7 @@
 | [comments-inbox](comments-inbox.md) |  | Comments: talk to the running session | A comment on a page, area, file or the project is a file in .specdoctor/inbox/; hooks deliver it once; the agent answers in the thread. |
 | [coverage](coverage.md) |  | coverage: code no page describes | Lists the files under coverage.src that no non-retired page claims, and code left behind by retired pages; a report, never a gate. |
 | [decisions-from-chat](decisions-from-chat.md) |  | Decisions from chat | Optional: finds what the human said that reads like a decision, quoted verbatim, and asks the agent to make decision pages. |
+| [demo](demo.md) |  | The demo: three problems in one minute | examples/demo is a tiny rate limiter with design pages, broken on purpose in three ways; its README walks the fixes and a test replays them. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
 | [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once. |
 | [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto". |
