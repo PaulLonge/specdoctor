@@ -82,8 +82,12 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    MERGED 11 Dec (page decision-owed-that-means-something): code-aware stamps, likely/unlikely owed verdicts, targeted notes,
    auto-stamp of unlikely pages at stop, fact suggestions, status sketch; usage counters, `usage`, `prune`, coverage ranking.
    Regex-after-arrow anchor bug fixed; overview 1.9 s -> 0.8 s. Hooks ON for specdoctor itself (.claude/settings.json, level block).
-   1.1.0 tagged but never published; 1.1.1 (8c1ae0a, session-start speed) is the one to publish: npm publish WAITING on Paul's
-   web approval (1.0.1 is on npm), then `mcp-publisher publish`, tag v1.1.1, GitHub release.
+   1.1.1 PUBLISHED 11 Dec (npm, MCP registry, GitHub release; 1.1.0 was tagged but never published).
+   MERGED 11 Dec (pages cold-start, layered-overview; Paul's "Yeah" on decision-end-user-vision): `specdoc setup`, draft-area
+   hook notes, overview held to 600 tokens with `overview <area>`; then fixes from a trial on a scratch clone of dead-draw (drafts
+   not owed, BOM in hook input) and a folder-fact result cache (axisless cold first run 19 s). Main 536c2e4, 271 tests, CI green.
+   Unreleased: next is 1.2.0 (needs Paul's npm approval), then the five repos' vendored copies. Not yet wired: a hook handing the
+   short area card (`areaCard(..., { short: true })`) to an agent entering an area with no page.
    HOOKS ON 11 Dec in VRD, gymlog, hoophex, axisless, guest-star (1.1.1 vendored, rules blocks refreshed, check 0 errors in all;
    via subagents with `git -C` in PowerShell). Session-start hook was 5-27 s on 1.1.0 (axisless 26 s vs 30 s timeout); 1.1.1
    measured 0.6-2.7 s. Watch real sessions. Left in those repos: VRD/gymlog/guest-star keep stale vendored *.test.mjs (nothing
