@@ -1,0 +1,9 @@
+{
+  "coverage": { "src": ["src"], "ignore": [] },
+  "areas": {
+    "limiter": { "folders": ["src/limiter.js"], "purpose": "Decides whether a client may make another request." },
+    "store": { "folders": ["src/store.js"], "purpose": "Holds the per-client counters." },
+    "api": { "folders": ["src/api.js"], "purpose": "The request entry point." },
+    "ui": { "folders": ["src/ui"], "purpose": "What the web page shows." }
+  }
+}

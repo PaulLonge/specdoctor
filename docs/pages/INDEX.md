@@ -29,6 +29,7 @@
 | [comments-inbox](comments-inbox.md) |  | Comments: talk to the running session | A comment on a page, area, file or the project is a file in .specdoctor/inbox/; hooks deliver it once; the agent answers in the thread. |
 | [coverage](coverage.md) |  | coverage: code no page describes | Lists the files under coverage.src that no non-retired page claims, and code left behind by retired pages; a report, never a gate. |
 | [decisions-from-chat](decisions-from-chat.md) |  | Decisions from chat | Optional: finds what the human said that reads like a decision, quoted verbatim, and asks the agent to make decision pages. |
+| [demo](demo.md) |  | The demo: three problems in one minute | examples/demo is a tiny rate limiter with design pages, broken on purpose in three ways; its README walks the fixes and a test replays them. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
 | [github-action](github-action.md) |  | GitHub Action: check in pull requests | action.yml runs specdoctor check on a repo in CI, annotates the page files and writes a job summary; only errors fail. |
 | [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once. |
