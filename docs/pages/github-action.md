@@ -5,13 +5,13 @@ status: built
 summary: action.yml runs specdoctor check on a repo in CI, annotates the page files and writes a job summary; only errors fail.
 area: commands
 links: [check@f3c2629e]
-code: [action.yml@22a66551, lib/ci.mjs@5e23e55d]
+code: [action.yml@6a7ee631, lib/ci.mjs@5e23e55d]
 ---
 For teams without Claude Code. The action is a composite action: it sets up Node, then runs `lib/ci.mjs` from the action's own
 checkout, which runs [[check]] `--json` on the user's repo and reports.
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v5
 - uses: PaulLonge/specdoctor@main
   with:
     fail-on: error   # error (default) | warning | none
