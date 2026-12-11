@@ -1766,7 +1766,7 @@ v6:
   suggest <id> [--write] [--json]      facts the page's text states that the code proves today
   decisions --transcript <file> [--json]   what the human said that reads like a decision, quoted verbatim
   init --hooks                         add the Claude Code hooks to .claude/settings.json (with or without --rules)
-  init --mcp                           add the MCP server to .mcp.json (Claude Code) and print the Cursor and Codex snippets
+  init --mcp [--npx]                   add the MCP server to .mcp.json (Claude Code) and print the Cursor and Codex snippets (--npx: use npx -y specdoctor mcp, no vendored copy)
   mcp                                  MCP server on stdin/stdout (read-only tools: overview, pages_for_file, read_page, list_pages, search_pages, check, areas)
   hook <session-start|post-tool|user-prompt|stop>  (run by Claude Code hooks; reads the hook JSON on stdin)
 v7:
@@ -1782,7 +1782,7 @@ function parseArgs(argv) {
     '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp' };
+    '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp', '--npx': 'npx' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') { opts._.push(...argv.slice(i + 1)); break; } // everything after is text (comment, answer)
@@ -1818,7 +1818,7 @@ export function main(argv, io = process) {
     if (command === 'init') {
       init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root, agents: opts.agents }).forEach(say);
       if (opts.hooks) say(installHooks(root, projectRoot));
-      if (opts.mcp) installMcp(root, projectRoot).forEach(say);
+      if (opts.mcp) installMcp(root, projectRoot, opts.npx ? { npx: true } : {}).forEach(say);
       return 0;
     }
     if (V6_COMMANDS.includes(command)) {
@@ -1964,8 +1964,9 @@ export function main(argv, io = process) {
 }
 
 // Run as a command only when executed directly (case-insensitive on Windows, where drive/folder case can differ).
+const realpath = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } }; // a bin symlink (npx) points at the real file
 const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
-if (process.argv[1] && norm(fileURLToPath(import.meta.url)) === norm(path.resolve(process.argv[1]))) {
+if (process.argv[1] && norm(fileURLToPath(import.meta.url)) === norm(realpath(process.argv[1]))) {
   // `specdoc overview | head`: the reader closing the pipe is not an error; stop quietly
   for (const s of [process.stdout, process.stderr]) s.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
   const code = main(process.argv.slice(2));

@@ -103,11 +103,14 @@ the pages that claim a file, a page with its fact results, a search, the check r
 stamp a page (stamping follows a re-read).
 
 ```
-node specdoc.mjs init --mcp     # merges .mcp.json (Claude Code) and prints the Cursor and Codex snippets
+node specdoc.mjs init --mcp          # merges .mcp.json (Claude Code) and prints the Cursor and Codex snippets
+node specdoc.mjs init --mcp --npx    # the same, with the npx form below (no vendored copy)
 ```
 
-By hand, Claude Code's `.mcp.json` or Cursor's `.cursor/mcp.json`: `{"mcpServers":{"specdoctor":{"command":"node","args":["path/to/specdoc.mjs","mcp"]}}}`.
-Codex, `~/.codex/config.toml`: `[mcp_servers.specdoctor]` with `command = "node"` and `args = ["path/to/specdoc.mjs", "mcp"]`.
+Without a vendored copy, the simplest entry is npx. Claude Code's `.mcp.json` or Cursor's `.cursor/mcp.json`:
+`{"mcpServers":{"specdoctor":{"command":"npx","args":["-y","specdoctor","mcp"]}}}`.
+Codex, `~/.codex/config.toml`: `[mcp_servers.specdoctor]` with `command = "npx"` and `args = ["-y", "specdoctor", "mcp"]`.
+With the tool vendored in the project, use `"command":"node"` and `"args":["path/to/specdoc.mjs","mcp"]` instead (what `init --mcp` writes).
 
 ### Adopting it on an existing project
 

@@ -1,0 +1,45 @@
+{
+  "name": "specdoctor",
+  "version": "1.0.0",
+  "description": "Keeps design docs checked against the code, for humans and AI agents.",
+  "type": "module",
+  "bin": {
+    "specdoc": "specdoc.mjs",
+    "specdoctor": "specdoc.mjs"
+  },
+  "main": "specdoc.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "specdoc.mjs",
+    "lib/",
+    "examples/demo/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "documentation",
+    "design-docs",
+    "docs-as-code",
+    "specs",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "codex",
+    "ci"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PaulLonge/specdoctor.git"
+  },
+  "homepage": "https://github.com/PaulLonge/specdoctor#readme",
+  "bugs": {
+    "url": "https://github.com/PaulLonge/specdoctor/issues"
+  },
+  "license": "MIT",
+  "author": "Paul Longe",
+  "mcpName": "io.github.PaulLonge/specdoctor"
+}

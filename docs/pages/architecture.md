@@ -20,5 +20,5 @@ area model uses only core
 area map uses only core, model
 area live never uses agent
 area live never uses commands
-package.json: absent
+package.json: lacks "\"dependencies\""
 ```
