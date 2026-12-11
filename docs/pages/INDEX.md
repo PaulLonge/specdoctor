@@ -2,11 +2,12 @@
 
 # Index
 
-## live (9)
+## live (10)
 
 | id | type | title | summary |
 |---|---|---|---|
 | [decision-adoption-first](decision-adoption-first.md) | decision | Decision: make it adoptable before adding features | After an outside review, the next work is a README that sells the benefit, a demo, a GitHub Action and setup for other agents; no new major features. |
+| [decision-borrow-from-competitors](decision-borrow-from-competitors.md) | decision | Decision: an MCP server, and ideas borrowed from similar tools | Build an MCP server, a baseline so existing repos can adopt without failing, SARIF output, and warn/block levels for the edit hook. |
 | [decision-build-all-seven](decision-build-all-seven.md) | decision | Decision: build all seven parts of v6 | On 10 Dec 2026 Paul asked for all seven v6 parts, the map included: overview, architecture, hooks, born with the code, survey, decisions, map. |
 | [decision-local-only](decision-local-only.md) | decision | Decision: serve binds localhost only | specdoc serve listens on 127.0.0.1 and writes only through the page format; reaching it from a phone is not built (a security call). |
 | [decision-map-lenses](decision-map-lenses.md) | decision | Decision: the map's four jobs, Explore by default | The map serves four jobs as lenses (Explore, Investigate, Plan, Prune); Paul chose Explore as the default on 10 Dec 2026. |
