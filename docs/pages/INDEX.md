@@ -22,7 +22,7 @@
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 | [decision-use-before-posting](decision-use-before-posting.md) | decision | Decision: use it on my own projects before posting; the thesis is keeping docs accurate as you go | Paul holds off the Reddit post and runs specdoctor's hooks in his own repos first. The thesis is upkeep, not "docs help"; the public trials measured stale vs accurate docs, not upkeep. |
 
-## built (46)
+## built (50)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -36,6 +36,7 @@
 | [cli-entry](cli-entry.md) |  | The command line | node specdoc.mjs <command>: v1-v5 commands in specdoc.mjs, v6/v7 commands handed to lib/cli.mjs; usage errors exit 2. |
 | [comments-inbox](comments-inbox.md) |  | Comments: talk to the running session | A comment on a page, area, file or the project is a file in .specdoctor/inbox/; hooks deliver it once; the agent answers in the thread. |
 | [coverage](coverage.md) |  | coverage: code no page describes | Lists the files under coverage.src that no non-retired page claims, and code left behind by retired pages; a report, never a gate. |
+| [coverage-ranking](coverage-ranking.md) |  | Which code deserves a page first | coverage and survey rank unclaimed files by how settled and depended-on they are: fan-in from the import graph, and with git, days since last change and commits in the last 30 days. |
 | [decisions-from-chat](decisions-from-chat.md) |  | Decisions from chat | Optional: finds what the human said that reads like a decision, quoted verbatim, and asks the agent to make decision pages. |
 | [demo](demo.md) |  | The demo: three problems in one minute | examples/demo is a tiny rate limiter with design pages, broken on purpose in three ways; its README walks the fixes and a test replays them. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
@@ -60,6 +61,7 @@
 | [page-format](page-format.md) |  | A page: header, statuses, body | One markdown file per page under the pages root, a tiny key: value header, six statuses, [[id]] links in the body. |
 | [plan-by-long-press](plan-by-long-press.md) |  | Plan by long-press | Long-press an area to add a planned page there; long-press a page, then tap another, to say it needs that one first. |
 | [project-model](project-model.md) |  | The project model | One lazily built object every v6/v7 feature reads: the project's files, its areas, the claims, the import graph, area uses, history. |
+| [prune](prune.md) |  | specdoc prune: pages to drop or merge | Read-only suggestions from the usage counters: pages never delivered or owed for N days (default 42), and small pages in one area that arrive together or sit side by side. |
 | [sarif](sarif.md) |  | SARIF output for code scanning | check --sarif writes SARIF 2.1.0 so findings show in GitHub's code scanning tab; the action writes it with sarif: true. |
 | [serve](serve.md) |  | specdoc serve: the map, live, on this computer | A Node http server on 127.0.0.1:4317 (next free port up to +10) serving the map, rebuilding on change, pushing server-sent events. |
 | [sibling-repos](sibling-repos.md) |  | Sibling repos | code:, link and fact paths may point outside the project root; a missing one is a warning, never an error. |
@@ -71,7 +73,9 @@
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
 | [unresolved-imports](unresolved-imports.md) |  | What the graph could not read | Every import is resolved, external or unresolved, and code files in unparsed languages are counted, so a clean boundary is not read as a complete one. |
-| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which and mcp ([[mcp]]). |
+| [usage](usage.md) |  | specdoc usage: which pages reach the agent | A plain table of the usage counters per page and one honest line on stamps, e.g. "re-stamps that changed nothing 31 of 40". |
+| [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
+| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage and prune. |
 
 ## dropped (1)
 

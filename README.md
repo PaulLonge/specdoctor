@@ -263,7 +263,8 @@ A break is an error on a built/live page, naming each import that breaks it. The
 
 `overview` prints one screen: the project's name and one line (`project.about`, `package.json` or the README), **progress** (how much of
 what is planned exists) and **trust** (how much of what exists is proved now: confirmed, changed since stamped, wrong, never proved), each
-area with its folders, files, pages and uses, then **Owed** and **Planned**. `--json` for tools.
+area with its folders, files, pages and uses, then **Owed** and **Planned**. `--json` for tools. Two optional lines appear only when they
+matter: `Imports:` (what the graph could not read) and `Usage:` (idle pages, re-stamps that changed nothing).
 
 ### Hooks (Claude Code)
 
@@ -363,6 +364,13 @@ specdoc close <id>
 - **The trail** is `.specdoctor/trail.jsonl`, one line per event: `{ t, session, kind, file?, pages? }`, kind one of `start`, `read`,
   `edit`, `create`, `owed`, `stamp`, `comment`, `stop`. The hooks write it (a few ms; never fails the session); `stamp` writes its own.
   Over 2000 lines it keeps the last 1000.
+- **Usage counters** (`.specdoctor/usage.json`) outlive the trail: every event that names pages counts, per page, how often it
+  reached the agent (once per session), was owed and was stamped, and which pages arrive in the same session. A stamp event's
+  optional `pageChanged` and `auto` fields are counted when present. About 2 ms per event; never fails a hook.
+  `specdoc usage [--json]` prints the table and one line, "re-stamps that changed nothing: N of M": if most re-stamps never change
+  the page, stamping may have become a ritual. `specdoc prune [--days N] [--json]` (read-only) lists pages not delivered, owed or
+  edited in N days (default 42; it says so when the counters are younger than that) and small pages in one area that are read
+  together or sit side by side (merge candidates). The map's Prune lens shows both; the overview adds one `Usage:` line when it matters.
 - **Comments** are files, one per thread: `.specdoctor/inbox/<id>.json`. The PostToolUse and the new UserPromptSubmit hook hand every
   open comment to the running session once ("the user commented on page road-floors: ..."); the agent acts and replies with
   `specdoc answer <id> "..."`. The Stop hook counts a delivered comment that is still open as owed. With no session running,
@@ -570,6 +578,10 @@ One line per page, `id  status  title`, optionally filtered by status and type. 
 ### coverage [--json]
 
 Needs `"coverage": { "src": ["src", "scripts"], "ignore": ["**/*.test.ts"] }` in `specdoc.json` (exit 2 without it). Lists every file under the `src` entries (folders or single files; dot-folders, `node_modules` and `__pycache__` skipped) that no non-retired page's `code:` claims (a folder entry claims everything under it), then the files claimed only by dropped/superseded pages (code left behind), then (when there are any; informational) the files claimed only through anchors, with the anchors (`anchorsOnly` in JSON). Grouped by folder, then `N files, M claimed, K unclaimed, R claimed only by retired pages[, A only through anchors]`. Globs match the project-relative path: `*` (no slash), `**` (anything), `?`. A report, not a gate: always exit 0.
+
+It starts with which unclaimed code deserves a page first: settled files others import, most imported first ("settled 120 days,
+used by 5 files"; days and commits from git), then files still changing (3+ commits in 30 days, or not committed yet: "a page can
+wait, or use status: sketch"). Without git, fan-in only. `--json` adds `ranked`. `survey` picks settled files first the same way.
 
 ### pack
 

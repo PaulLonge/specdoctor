@@ -798,7 +798,8 @@ test('coverage: directory claim, ignore glob, retired-only files, totals; exit 2
     'Claimed only by retired pages (2):', '  src/old/ (2)', '    src/old/x.ts  [olda]', '    src/old/y.ts  [olda, oldb]',
     '6 files, 3 claimed, 1 unclaimed, 2 claimed only by retired pages', '',
   ].join('\n'));
-  const j = JSON.parse(p.run('coverage', '--json').out);
+  const { ranked, ...j } = JSON.parse(p.run('coverage', '--json').out);
+  assert.deepEqual(ranked.map((x) => [x.file, x.importers, x.changing]), [['scripts/s.ts', 0, false]]);
   assert.deepEqual(j, { files: 6, claimed: ['src/game/a.ts', 'src/game/b.ts', 'src/ui/c.ts'], unclaimed: ['scripts/s.ts'],
     retiredOnly: [{ file: 'src/old/x.ts', pages: ['olda'] }, { file: 'src/old/y.ts', pages: ['olda', 'oldb'] }] });
   assert.ok(globRe('src/*.ts').test('src/a.ts') && !globRe('src/*.ts').test('src/x/a.ts'));
@@ -811,8 +812,9 @@ test('coverage: a src entry may be a file (a tool at the root); a missing one is
   for (const f of ['tool.mjs', 'lib/a.mjs', 'lib/a.test.mjs', 'other.mjs']) put(p, f, f);
   p.write('specdoc.json', JSON.stringify({ coverage: { src: ['tool.mjs', 'lib'], ignore: ['**/*.test.mjs'] } }));
   p.page('tool', { code: '[tool.mjs]' });
-  const j = JSON.parse(p.run('coverage', '--json').out);
+  const { ranked, ...j } = JSON.parse(p.run('coverage', '--json').out);
   assert.deepEqual(j, { files: 2, claimed: ['tool.mjs'], unclaimed: ['lib/a.mjs'], retiredOnly: [] });
+  assert.deepEqual(ranked.map((r) => r.file), ['lib/a.mjs'], 'ranked: the unclaimed code files (coverage-ranking)');
   p.write('specdoc.json', JSON.stringify({ coverage: { src: ['gone.mjs'] } }));
   const r = p.run('coverage');
   assert.equal(r.code, 2);

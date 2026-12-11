@@ -20,4 +20,7 @@ The shared root causes, and the fix chosen:
 - **Nothing shows which pages earn their keep.** Usage counts, prune and merge suggestions, and coverage ranked by how settled and
   depended-on code is; `status: sketch` for code still changing.
 
+Built so far: [[usage-counters]], [[usage]], [[prune]], [[coverage-ranking]] (nothing is deleted or merged by the tool; prune and
+merge are suggestions).
+
 Also from the same exchange: specdoctor had never run its own hooks. They go on here first, on the new version.

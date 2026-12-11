@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter } from './lib/project.mjs';
+import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter, rankFiles, codeFiles, CHURN_DAYS } from './lib/project.mjs';
 import { runV6, V6_COMMANDS, installHooks, installMcp } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
 import { loadBaseline, applyBaseline, writeBaseline, BASELINE_FILE } from './lib/baseline.mjs';
@@ -102,7 +102,7 @@ export const stripHistory = (body) => {
 const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
 const NEAR_LIMIT = 0.9; // check warns from this share of maxWords up
 // The body without its ```facts blocks (fences included).
-const stripFacts = (body) => {
+export const stripFacts = (body) => {
   let state = null; // as in factLines: null outside fences, 'facts' in a facts block, 'code' in any other fence
   return body.split('\n').filter((raw) => {
     if (state === null && FACTS_OPEN.test(raw)) { state = 'facts'; return false; }
@@ -1298,6 +1298,25 @@ export function coverage(pages, projectRoot, cfg) {
   return out;
 }
 
+// The head of the coverage report: which unclaimed code deserves a page first (settled and imported by at least one file, most
+// imported first), then what is still changing. Empty when neither applies, so a small project's report is unchanged.
+export function rankedText(ranked = [], max = 10) {
+  if (!ranked.length) return [];
+  const settled = ranked.filter((x) => !x.changing && x.importers), changing = ranked.filter((x) => x.changing); // nothing imports it: no claim to go first
+  const used = (n) => `used by ${n} file${n === 1 ? '' : 's'}`;
+  const lines = [];
+  if (settled.length) {
+    lines.push(`Deserves a page first (${settled.length}${settled.length > max ? `, top ${max}` : ''}): settled and depended on`);
+    for (const x of settled.slice(0, max)) lines.push(`  ${x.file}  ${x.days === null ? '' : `settled ${x.days >= 365 ? 'a year or more' : `${x.days} days`}, `}${used(x.importers)}`);
+  }
+  if (changing.length) {
+    lines.push(`Still changing (${changing.length}): a page can wait (or use status: sketch)`);
+    for (const x of changing.slice(0, 5)) lines.push(`  ${x.file}  ${x.fresh ? 'not committed yet' : `${x.recent} commits in ${CHURN_DAYS} days`}, ${used(x.importers)}`);
+    if (changing.length > 5) lines.push(`  ...and ${changing.length - 5} more (--json)`);
+  }
+  return lines.length ? [...lines, ''] : [];
+}
+
 // Text report: files grouped by folder with counts, then totals.
 function coverageText(r) {
   const lines = [];
@@ -1312,6 +1331,7 @@ function coverageText(r) {
     }
     for (const [d, list] of dirs) lines.push(`  ${d}/ (${list.length})`, ...list.map((f) => `    ${f}`));
   };
+  lines.push(...rankedText(r.ranked));
   group('Unclaimed', r.unclaimed);
   group('Claimed only by retired pages', r.retiredOnly);
   if (r.anchorsOnly) group('Claimed only through anchors', r.anchorsOnly);
@@ -1763,7 +1783,7 @@ const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project
   stale [--since <ref|YYYY-MM-DD>] [--diff] [--json]   pages with entries changed since stamped (with git diff hunks)
   index [--stdout | --json]            write INDEX.md in the pages root (or print it, or print JSON)
   list [--status s[,s]] [--type t[,t]] [--json]   one line per page: id  status  title
-  coverage [--json]                    files under specdoc.json coverage.src that no page's code: claims
+  coverage [--json]                    files under specdoc.json coverage.src that no page's code: claims; settled, most imported first
   init [--rules <file> [--force]] [--agents claude,agents-md,cursor|all]   create the pages root, specdoc.json, INDEX.md (never overwrites), .gitattributes line; --rules writes the rules block into <file>; --agents writes it where each agent reads it (agents-md = AGENTS.md for Codex, Jules, Amp; cursor = .cursor/rules/specdoctor.mdc)
   which <file>...                      the pages that claim each file (what the hooks bring a Claude Code session when it reads one)
   rules                                print the rules block for CLAUDE.md / AGENTS.md
@@ -1785,13 +1805,15 @@ v7:
   serve [--port N] [--open]            the map live on http://127.0.0.1:4317 (rebuilds on change, shows the trail, takes comments); localhost only
   comment <page-id|area:NAME|file:PATH|project> <text...>   leave a comment; the running session gets it at its next tool call or prompt
   comments [--all] [--json]            open comments (--all adds answered and closed)
-  answer <id> <text...> | close <id>   answer a comment (status answered), or close the thread`;
+  answer <id> <text...> | close <id>   answer a comment (status answered), or close the thread
+  usage [--json]                       per page: times delivered to the agent, owed, stamped (and stamps that changed nothing)
+  prune [--days N] [--json]            suggestions only: pages not delivered or owed in N days (default 42), small pages to merge`;
 
 function parseArgs(argv) {
   const opts = { _: [], full: [], data: [] };
   const valued = { '--root': 'root', '--project': 'project', '--depth': 'depth', '-o': 'out', '--out': 'out', '--title': 'title',
     '--brief': 'brief', '--budget': 'budget', '--status': 'status', '--full': 'full', '--type': 'type', '--since': 'since', '--data': 'data',
-    '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
+    '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port', '--days': 'days' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
     '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp', '--npx': 'npx', '--unresolved': 'unresolved', '--verbose': 'verbose' };
@@ -1931,6 +1953,7 @@ export function main(argv, io = process) {
     if (command === 'coverage') {
       if (!config.coverage) throw new UsageError(`coverage needs "coverage": { "src": [...] } in ${CONFIG_FILE}`);
       const r = coverage(pages, projectRoot, config.coverage);
+      r.ranked = rankFiles(projectModel(root, projectRoot, config, pages), codeFiles(r.unclaimed));
       if (opts.json) say(JSON.stringify(r, null, 2));
       else coverageText(r).forEach(say);
       return 0;

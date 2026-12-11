@@ -82,7 +82,7 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    Still Paul's: Glama, mcp.market submissions; regenerate npm recovery codes (pasted in chat).
    DECIDED 11 Dec (page decision-use-before-posting): no posting yet; Paul uses the hooks in his own repos first.
    IN FLIGHT (page decision-owed-that-means-something): two agent branches, worktree-agent-*: (a) code-aware stamps, likely/
-   unlikely owed verdicts, targeted re-read notes, auto-stamp unlikely at stop, fact suggestions, status sketch; (b) usage.json
+   unlikely owed verdicts, targeted re-read notes, auto-stamp unlikely at stop, fact suggestions, status sketch; (b) MERGED: usage.json
    counters, `usage`, `prune`, coverage ranked by fan-in + settledness. Then: merge, hooks ON for specdoctor itself, publish 1.1.0.
    THEN: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.0.1, `init --hooks`). Can't be done
    from this session (worktree-isolated; Remote Control can't start sessions in other folders): Paul starts one per repo in the
