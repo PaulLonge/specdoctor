@@ -18,7 +18,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (41)
+## built (42)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | [map-lenses](map-lenses.md) |  | Explore, Investigate, Plan, Prune | Four lenses on one map, Explore by default: what the project is, one feature in depth, what to build next, what to remove. |
 | [map-trace](map-trace.md) |  | Trace and neighbours | Tap or hover an area or page: what it uses in the accent colour, what uses it in a second colour, the rest faded; the panel lists both as chips that fly there. |
 | [map-zoom](map-zoom.md) |  | Continuous zoom, find and blast radius | One canvas: pinch or scroll to zoom from areas to pages to files and facts; find flies to a result; What breaks? lights importers. |
+| [mcp](mcp.md) |  | MCP server: any agent can ask for the pages | `specdoc mcp` is a read-only MCP server over stdio (JSON-RPC by hand): overview, pages for a file, a page, lists, search, check and areas. |
 | [ontology](ontology.md) |  | Types and typed relations | Optional header keys: type, replaces, about, teaches/uses terms, an order key and switch flags, each with its own check. |
 | [overview](overview.md) |  | The overview: one screen every session starts with | overview prints ~500 tokens: what the project is, progress and trust, each area, what is owed and what is planned. |
 | [pack](pack.md) |  | pack: hand a slice of the pages to someone | pack joins named pages, and what they link to, into one standalone markdown file for another AI or a reviewer. |
@@ -62,7 +63,7 @@
 | [this-change](this-change.md) |  | This change | What this branch touched: files changed against the default branch (or the last 10 commits on it), uncommitted work, their pages. |
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
-| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve and which. |
+| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which and mcp ([[mcp]]). |
 
 ## dropped (1)
 

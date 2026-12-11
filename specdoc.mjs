@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter } from './lib/project.mjs';
-import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';
+import { runV6, V6_COMMANDS, installHooks, installMcp } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
 
 export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
@@ -1747,6 +1747,8 @@ v6:
   suggest <id> [--write] [--json]      facts the page's text states that the code proves today
   decisions --transcript <file> [--json]   what the human said that reads like a decision, quoted verbatim
   init --hooks                         add the Claude Code hooks to .claude/settings.json (with or without --rules)
+  init --mcp                           add the MCP server to .mcp.json (Claude Code) and print the Cursor and Codex snippets
+  mcp                                  MCP server on stdin/stdout (read-only tools: overview, pages_for_file, read_page, list_pages, search_pages, check, areas)
   hook <session-start|post-tool|user-prompt|stop>  (run by Claude Code hooks; reads the hook JSON on stdin)
 v7:
   serve [--port N] [--open]            the map live on http://127.0.0.1:4317 (rebuilds on change, shows the trail, takes comments); localhost only
@@ -1761,7 +1763,7 @@ function parseArgs(argv) {
     '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write', '--open': 'open' };
+    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') { opts._.push(...argv.slice(i + 1)); break; } // everything after is text (comment, answer)
@@ -1796,6 +1798,7 @@ export function main(argv, io = process) {
     if (command === 'init') {
       init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root, agents: opts.agents }).forEach(say);
       if (opts.hooks) say(installHooks(root, projectRoot));
+      if (opts.mcp) installMcp(root, projectRoot).forEach(say);
       return 0;
     }
     if (V6_COMMANDS.includes(command)) {
