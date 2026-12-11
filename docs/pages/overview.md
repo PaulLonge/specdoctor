@@ -5,7 +5,7 @@ status: built
 summary: overview prints 600 tokens at most: what the project is, progress and trust, its areas, what is owed and what is planned.
 area: model
 links: [decision-trust-not-a-lens@0bb30485, layered-overview@e33a8d57]
-code: [lib/overview.mjs@9445cfbd]
+code: [lib/overview.mjs@3a6c3399]
 ---
 The SessionStart hook loads it; other agents get it from the rules block (rule 11). **Progress** is how much of what is planned
 exists (built, on-preview or live of all non-retired pages). **Trust** is how much of what exists is proved now: confirmed,

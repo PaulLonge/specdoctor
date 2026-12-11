@@ -120,7 +120,7 @@ test('overview: areas with files, pages and uses; owed lists changed pages, fail
   assert.match(r.out, /^# .+: overview \(specdoctor, \d{4}-\d\d-\d\d\)/);
   assert.match(r.out, /- \*\*ui\*\* \(src\/ui\/, 2 files; 1 page: 1 built\): What people see\. Uses db, shared\./);
   assert.match(r.out, /re-read query against src\/db\/query\.ts, then stamp/);
-  assert.match(r.out, /write the purpose of 1 survey draft \(query\)/);
+  assert.match(r.out, /1 survey draft \(query\): when your work reaches one, write its purpose/);
   assert.match(r.out, /## Planned \(1\)\n- later: Summary of later\./);
   assert.match(r.err, /~\d+ tokens/);
   const j = JSON.parse(p.run(['overview', '--json']).out);

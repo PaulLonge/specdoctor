@@ -27,6 +27,12 @@ Cold start: plug specdoctor into an existing project with one command; the pages
 - `areaCard(model, name, { short: true })` gives a 150-token form of the same, for a hook to hand an agent entering an area.
 - The model gains `recent` (one 14-day git log). VRD session start stays about 1.1-1.3 s.
 
+Found trying both on a fresh copy of a 1,500-file game (29 areas after `setup`):
+- Survey drafts no longer count as owed work when ranking areas (after `setup` every area had one, so "matters now" just meant
+  "biggest"), and the Owed line says to write them as work reaches them, not all at once. An area's card no longer shows a
+  draft's survey boilerplate as its purpose.
+- Hook input with a byte-order mark (Windows PowerShell adds one when it pipes) no longer makes a hook silently do nothing.
+
 ## 1.1.1 — 2026-12-11
 
 Session start in big projects. Turning the hooks on in five real repos showed the session-start overview taking 5 to 27 s (the

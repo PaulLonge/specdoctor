@@ -198,3 +198,18 @@ test('MCP overview tool takes an optional area', async () => {
     assert.match(by[4].result.content[0].text, /: overview \(specdoctor/);
   } finally { p.done(); }
 });
+
+test('a survey draft is not owed work: a drafted small area does not jump the queue, and its card says it is a draft', () => {
+  const p = bigProject({ areas: 20, files: 30 });
+  try {
+    // a19 is one of the three smallest areas and has no other pages; give it the area page `setup` writes
+    fs.writeFileSync(path.join(p.dir, 'docs/pages/area-a19.md'), '---\nid: area-a19\ntitle: A19 (area)\nstatus: built\nsummary: (survey draft: what the a19 area is for)\ntype: area\narea: a19\n---\nFolders: src/a19/ (2 code files). The boundary fact below is how the area is wired today.\n');
+    const { out } = p.run('overview');
+    const detail = out.split('\n').filter((l) => l.startsWith('- **'));
+    assert.ok(!detail.some((l) => l.startsWith('- **a19**')), 'a draft alone does not make an area matter now');
+    assert.match(out, /1 survey draft \(area-a19\): when your work reaches one, write its purpose/);
+    const card = p.run('overview', 'a19').out;
+    assert.match(card, /No purpose written yet: area-a19 is a survey draft\./);
+    assert.doesNotMatch(card, /boundary fact below/, "the draft's survey boilerplate is not shown as its purpose");
+  } finally { p.done(); }
+});
