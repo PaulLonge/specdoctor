@@ -13,9 +13,11 @@ import { runV6, V6_COMMANDS, installHooks, installMcp } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
 import { loadBaseline, applyBaseline, writeBaseline, BASELINE_FILE } from './lib/baseline.mjs';
 import { sarifText } from './lib/sarif.mjs';
+import { codeFamily, codeText } from './lib/codetext.mjs';
+import { relevanceContext, pageVerdict, verdictNote } from './lib/relevance.mjs';
 
-export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
-const INDEX_ORDER = ['live', 'on-preview', 'built', 'planned', 'dropped', 'superseded'];
+export const STATUSES = ['planned', 'sketch', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
+const INDEX_ORDER = ['live', 'on-preview', 'built', 'sketch', 'planned', 'dropped', 'superseded'];
 const REQUIRED = ['id', 'title', 'status', 'summary'];
 const LIST_KEYS = ['links', 'replaces', 'about', 'code']; // entries that resolve and carry stamps
 const TERM_KEYS = ['teaches', 'uses'];
@@ -150,13 +152,26 @@ function leftoverMarkers(body) {
 const hash8 = (s, enc) => crypto.createHash('sha256').update(s, enc).digest('hex').slice(0, 8);
 const readText = (abs) => fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
 
-// A file's stamp: its bytes with CRLF turned into LF. null when it is not a readable file.
-export function fileStamp(abs) {
+// A file's stamps: [the one `stamp` writes, ...older forms still accepted]; [] when it is not a readable file. A code file
+// (lib/codetext.mjs knows its language) is stamped on its code: comments removed, whitespace normalised, so a comment or
+// formatting edit keeps the stamp. Any file also accepts the older stamp of its bytes with CRLF turned into LF.
+function fileStamps(abs) {
   try {
-    if (!fs.statSync(abs).isFile()) return null;
-    return hash8(fs.readFileSync(abs).toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
-  } catch { return null; }
+    if (!fs.statSync(abs).isFile()) return [];
+    const buf = fs.readFileSync(abs);
+    const raw = hash8(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+    const code = codeFamily(abs) ? codeText(buf.toString('utf8'), abs) : null;
+    return code === null ? [raw] : [hash8(code, 'utf8'), raw];
+  } catch { return []; }
 }
+// The stamp `stamp` writes for a file; null when it is not a readable file.
+export const fileStamp = (abs) => fileStamps(abs)[0] ?? null;
+// A stretch of a file's text (an anchor's extent): its code form first when the file is code, then its text.
+export const textStamps = (text, file) => {
+  const raw = hash8(text, 'utf8');
+  const code = codeFamily(file) ? codeText(text, file) : null;
+  return code === null ? [raw] : [hash8(code, 'utf8'), raw];
+};
 
 // Absolute paths of every file under dir, skipping dot-folders, node_modules and __pycache__ (compiled Python made folder stamps go stale).
 function walkFiles(dir) {
@@ -169,13 +184,19 @@ function walkFiles(dir) {
   return out;
 }
 
-// A file's stamp, or for a folder the hash of the sorted lines `relpath\0filestamp` of every file under it.
-export function pathStamp(abs) {
+// A file's stamps, or for a folder the hash of the sorted lines `relpath\0filestamp` of every file under it: [new form, old
+// form] (the old form hashes each file's bytes); [] when the path does not exist.
+export function pathStamps(abs) {
   try {
-    if (!fs.statSync(abs).isDirectory()) return fileStamp(abs);
-    return hash8(walkFiles(abs).map((f) => `${slash(path.relative(abs, f))}\0${fileStamp(f)}`).sort().join('\n'), 'utf8');
-  } catch { return null; }
+    if (!fs.statSync(abs).isDirectory()) return fileStamps(abs);
+    const per = walkFiles(abs).map((f) => [slash(path.relative(abs, f)), fileStamps(f)]);
+    const form = (pick) => hash8(per.map(([rel, st]) => `${rel}\0${pick(st) ?? null}`).sort().join('\n'), 'utf8');
+    const now = form((st) => st[0]), old = form((st) => st.at(-1));
+    return now === old ? [now] : [now, old];
+  } catch { return []; }
 }
+// The stamp `stamp` writes for a file or folder; null when it does not exist.
+export const pathStamp = (abs) => pathStamps(abs)[0] ?? null;
 
 // ---------- anchors: part of a file ----------
 
@@ -469,23 +490,24 @@ export const linkStamp = (p) => hash8(JSON.stringify([p.title, p.status, p.summa
 const isPageEntry = (key, target) => key !== 'code' && !isFileRef(target);
 
 // The stamps an entry's target accepts now: [the one stamp writes, ...older forms still accepted]; [] when the target is missing.
-// A file#anchor hashes the anchor's extent (CRLF -> LF, like a file).
+// A file#anchor hashes the anchor's extent (CRLF -> LF, like a file; its code form first when the file is code).
 function stampsOf(key, target, byId, projectRoot) {
   if (isPageEntry(key, target)) { const p = byId.get(target); return p ? [linkStamp(p), p.v4] : []; }
   const { file, anchor } = splitAnchor(target);
-  const x = anchor ? extentAt(projectRoot, file, anchor) : null;
-  const s = anchor ? x && hash8(x.text, 'utf8') : pathStamp(path.resolve(projectRoot, file));
-  return s ? [s] : [];
+  if (!anchor) return pathStamps(path.resolve(projectRoot, file));
+  const x = extentAt(projectRoot, file, anchor);
+  return x ? textStamps(x.text, file) : [];
 }
 
-// Entries ({ key, target }, stamp stripped) whose stamp no longer matches their target.
+// Entries ({ key, target, stamp }) whose stamp no longer matches their target. A sketch page never owes a stamp: none.
 export function staleEntries(p, byId, projectRoot) {
   const out = [];
+  if (p.status === 'sketch') return out;
   for (const key of LIST_KEYS) {
     for (const e of p.entries[key]) {
       if (!e.stamp) continue;
       const ok = stampsOf(key, e.target, byId, projectRoot);
-      if (ok.length && !ok.includes(e.stamp)) out.push({ key, target: e.target });
+      if (ok.length && !ok.includes(e.stamp)) out.push({ key, target: e.target, stamp: e.stamp });
     }
   }
   return out;
@@ -736,7 +758,7 @@ export function evalFact(f, projectRoot, model = null) {
 
 // Results for a page's facts, or null when there are none or the page is planned (unless `planned`).
 export function pageFacts(p, projectRoot, planned = false, model = null) {
-  if (!ACTIVE.includes(p.status) && !GONE.includes(p.status) && !(planned && p.status === 'planned')) return null;
+  if (!ACTIVE.includes(p.status) && !GONE.includes(p.status) && p.status !== 'sketch' && !(planned && p.status === 'planned')) return null;
   const lines = factLines(p.body);
   if (!lines.length) return null;
   return lines.map((line) => {
@@ -996,6 +1018,7 @@ export function check(root, projectRoot, opts = {}) {
   const known = [...KNOWN_KEYS, config.orderKey];
   let switches = null;
   let staleCount = 0;
+  let rctx = null; // the relevance context, made on the first stale entry (it asks git once)
   const model = projectModel(root, projectRoot, config, pages);
   for (const k of config.unknown) findings.push(finding('warning', CONFIG_FILE, null, `unknown key "${k}"`));
   for (const f of config.rules) {
@@ -1039,8 +1062,12 @@ export function check(root, projectRoot, opts = {}) {
       else anchorFound(c);
     }
     const stale = staleEntries(p, byId, projectRoot);
-    for (const e of stale) add('warning', p, `${e.target} changed since stamped`);
-    if (stale.length) staleCount++;
+    if (stale.length) {
+      rctx = rctx || relevanceContext(projectRoot);
+      const v = pageVerdict(rctx, p, stale);
+      for (const e of v.entries) add('warning', p, `${e.target} changed since stamped${verdictNote(e) ? ` (${verdictNote(e)})` : ''}`);
+      staleCount++;
+    }
     if (ACTIVE.includes(p.status)) {
       // (a stamp on a link does not prove the code: a page that also has a link problem still owes its code stamps)
       const stamped = p.entries.code.some((e) => e.stamp);
@@ -1074,6 +1101,7 @@ export function check(root, projectRoot, opts = {}) {
         // a broken boundary lists each breaking import (file->specifier, no line), so the baseline can tell a new break from a known one
         if (f.breaks?.length) findings.at(-1).imports = [...new Set(f.breaks.map((e) => `${e.file}->${e.spec}`))].sort();
       }
+      else if (p.status === 'sketch' && !f.ok) add('warning', p, `fact fails: ${f.line} (${f.note})`); // a sketch's facts are checked, softly
       else if (GONE.includes(p.status) && f.ok) add('warning', p, `retired page's fact still holds: ${f.line}`);
       // `check --verbose`: a boundary that holds holds over the imports that were read; say what its area's graph could not read
       if (opts.verbose && ACTIVE.includes(p.status) && f.ok && /^area\s/.test(f.line)) {
@@ -1165,6 +1193,30 @@ export function stampPages(byId, ids, projectRoot, { upgrade = false } = {}) {
   }
   lines.push(upgrade ? `upgraded ${changedCount} link stamps in ${pagesChanged} pages` : `${ids.length} pages, ${changedCount} entries changed, ${unresolved} unresolved`);
   return { lines, code: !resolved && unresolved ? 1 : 0 };
+}
+
+// Trail `stamp` events, one per page: { pages: [id], pageChanged, auto? }. pageChanged: the page's body changed since its
+// previous stamp. A body hash per page is kept in .specdoctor/page-bodies.json; for a page stamped for the first time the body
+// at git HEAD stands in (a page not in git counts as changed). auto: the hooks stamped it, not an agent or a person.
+export function stampEvents(projectRoot, pages, { session = null, auto = false } = {}) {
+  const file = path.join(projectRoot, '.specdoctor', 'page-bodies.json');
+  let store = {};
+  try { store = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* none yet */ }
+  const bodyHash = (body) => hash8(String(body).replace(/\r\n/g, '\n').trim(), 'utf8');
+  const events = [];
+  for (const p of pages) {
+    const now = bodyHash(p.body);
+    let prev = store[p.id];
+    if (prev === undefined) {
+      const old = git(projectRoot, 'show', `HEAD:./${slash(path.relative(projectRoot, p.abs))}`);
+      const res = old === null ? null : parseHeader(old);
+      prev = res && !res.error ? bodyHash(res.body) : null;
+    }
+    store[p.id] = now;
+    events.push(trailAppend(projectRoot, { session, kind: 'stamp', pages: [p.id], pageChanged: prev !== now, ...(auto ? { auto: true } : {}) }));
+  }
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(store)); } catch { /* best effort */ }
+  return events;
 }
 
 // claim (add) or unclaim (remove) code: entries of a page in place: only the code: line changes (added before the closing ---
@@ -1328,6 +1380,7 @@ export const RULES = [
   'Tool: `<tool>` (below: `specdoc`).',
   'Design lives in `<root>/` as small pages, one thing each; `<root>/INDEX.md` is generated. These rules bind every session and agent.',
   '1. **Page before code.** Before building anything, find its page (INDEX.md or `specdoc list --json`). None: write one with `status: planned` first.',
+  '   Code still churning (an experiment): `status: sketch`, which may claim code but is never owed a re-read.',
   '2. **Decisions get pages the same session.** A choice the human makes in chat becomes (or updates) a page with `type: decision`, quoting them and dated.',
   '   Never leave a decision only in chat, a commit message or STATE.md.',
   '3. **Built means proved.** When something is built: set the status, claim what the page is about (`specdoc claim <id> <path>`; in a big shared file',
@@ -1702,13 +1755,19 @@ function entryDiff(projectRoot, target, ref) {
   return out.length ? out : [`(no change${x ? ' inside the anchor' : ''} since ${ref.slice(0, 8)})`];
 }
 
-// Pages with entries changed since stamped: [{ page, entries: [{ key, target, diff? }] }]; with a ref, file entries get diffs.
+// Pages with entries changed since stamped: [{ page, verdict, terms, entries: [{ key, target, stamp, verdict, terms, diff? }] }]
+// (verdict: likely, unlikely or unknown, see lib/relevance.mjs); with a ref, file entries get diffs.
 export function stalePages(pages, byId, projectRoot, ref = null) {
   const out = [];
+  let rctx = null;
   for (const page of pages) {
     const entries = staleEntries(page, byId, projectRoot);
+    if (!entries.length) continue;
+    rctx = rctx || relevanceContext(projectRoot);
+    const v = pageVerdict(rctx, page, entries);
+    entries.forEach((e, i) => { e.verdict = v.entries[i].verdict; e.terms = v.entries[i].terms; });
     if (ref) for (const e of entries) if (!isPageEntry(e.key, e.target)) e.diff = entryDiff(projectRoot, e.target, ref);
-    if (entries.length) out.push({ page, entries });
+    out.push({ page, verdict: v.verdict, terms: v.terms, entries });
   }
   return out;
 }
@@ -1749,7 +1808,7 @@ export function changesSince(root, ref, pages) {
 }
 
 // Internals the v6 modules (lib/) use.
-export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules, toolCommand, stampsOf, INDEX_FILE };
+export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, indexed, isFileRef, countWords, asList, splitList, loadBrief, CONFIG_FILE, DEFAULT_ROOT, isOutside, anchorIssue, resolveRef, projectRules, toolCommand, stampsOf, INDEX_FILE, stripFacts };
 
 // ---------- CLI ----------
 
@@ -1877,7 +1936,7 @@ export function main(argv, io = process) {
       const ids = rest.length ? [...new Set(rest)] : [...byId.keys()];
       for (const id of ids) if (!byId.has(id)) throw new UsageError(`no page with id "${id}"`);
       const { lines, code } = stampPages(byId, ids, projectRoot, { upgrade: opts.upgrade });
-      trailAppend(projectRoot, { session: null, kind: 'stamp', pages: ids });
+      if (!opts.upgrade) stampEvents(projectRoot, ids.map((id) => byId.get(id)));
       (opts.quiet ? lines.slice(-1) : lines).forEach(say);
       return code;
     }
@@ -1898,10 +1957,10 @@ export function main(argv, io = process) {
         ref = resolveRef(projectRoot, opts.since || 'HEAD');
       }
       const rows = stalePages(pages, byId, projectRoot, ref);
-      if (opts.json) { say(JSON.stringify(rows.map(({ page, entries }) => ({ id: page.id, file: page.file, status: page.status, entries })), null, 2)); return 0; }
+      if (opts.json) { say(JSON.stringify(rows.map(({ page, verdict, terms, entries }) => ({ id: page.id, file: page.file, status: page.status, verdict, terms, entries })), null, 2)); return 0; }
       for (const { page, entries } of rows) {
         say(`${page.file} (${page.status})`);
-        for (const e of entries) { say(`  ${e.target}`); for (const l of e.diff || []) say(`    ${l}`); }
+        for (const e of entries) { say(`  ${e.target}${verdictNote(e) ? ` (${verdictNote(e)})` : ''}`); for (const l of e.diff || []) say(`    ${l}`); }
       }
       say(`${rows.length} pages, ${rows.reduce((n, r) => n + r.entries.length, 0)} entries changed since stamped`);
       return 0;

@@ -4,7 +4,7 @@ title: Facts: this is still true
 status: built
 summary: A ```facts block holds one checkable claim per line; check proves each against the code on every run.
 area: core
-code: [specdoc.mjs#parseFact@46bd502a, specdoc.mjs#evalFact@1a5bf7ec, specdoc.mjs#pageFacts@fba67a8c]
+code: [specdoc.mjs#parseFact@638eb560, specdoc.mjs#evalFact@c92dcd4b, specdoc.mjs#pageFacts@b15d9964]
 ---
 Forms: `path: NAME = value` (first assignment wins, comment lines skipped), `has "text"` / `lacks "text"`, `code-has` /
 `code-lacks` (comments removed first), `present` / `absent`; folders are searched file by file; `.json` takes a dotted path.
@@ -18,7 +18,7 @@ only with `m`. Boundary facts (`area a never uses b`) are proved from the import
 see [[boundaries]].
 
 Severity follows status: failing on built/on-preview/live is an ERROR; planned pages are skipped unless `check --planned`
-(INFO); on a dropped or superseded page a fact that still holds is a WARN (the old code still runs).
+(INFO); on a sketch page a failing fact is a WARN; on a dropped or superseded page a fact that still holds is a WARN (the old code still runs).
 
 Dogfooding found there was no pattern form, so "every import is a `node:` built-in" could not be a fact; `no-match` now can.
 This project still uses `package.json: absent` (see [[decision-node-builtins-only]]).

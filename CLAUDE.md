@@ -10,6 +10,7 @@ carries comments between the human and the agent. Node 22+ built-ins only: no np
 Tool: `node specdoc.mjs` (below: `specdoc`).
 Design lives in `docs/pages/` as small pages, one thing each; `docs/pages/INDEX.md` is generated. These rules bind every session and agent.
 1. **Page before code.** Before building anything, find its page (INDEX.md or `specdoc list --json`). None: write one with `status: planned` first.
+   Code still churning (an experiment): `status: sketch`, which may claim code but is never owed a re-read.
 2. **Decisions get pages the same session.** A choice the human makes in chat becomes (or updates) a page with `type: decision`, quoting them and dated.
    Never leave a decision only in chat, a commit message or STATE.md.
 3. **Built means proved.** When something is built: set the status, claim what the page is about (`specdoc claim <id> <path>`; in a big shared file

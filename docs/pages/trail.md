@@ -5,9 +5,10 @@ status: built
 summary: One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map.
 area: live
 links: [hooks@6308a1fb]
-code: [lib/trail.mjs@4ea79b74]
+code: [lib/trail.mjs@98afd517]
 ---
-Each line is `{ t, session, kind, file?, pages? }`, kind one of start, read, edit, create, owed, stamp, comment, stop. Appending
+Each line is `{ t, session, kind, file?, pages? }`, kind one of start, read, edit, create, owed, stamp, comment, stop; a stamp
+line is one per page and adds `pageChanged` and `auto` ([[stamp-events]]). Appending
 never throws and costs one write; once the file passes 64 KB it is checked, and over 2000 lines it keeps the last 1000.
 `serve` tails the file (a watch plus a 1 s poll) and sends each new line as a `trail` event; the map glows the page last touched,
 pulses each read, edit and stamp, and lists the latest steps under **Where the agent is**.

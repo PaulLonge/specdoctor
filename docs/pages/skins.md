@@ -4,7 +4,7 @@ title: Skins
 status: built
 summary: Two CSS-only skins, paper (default) and night; motion follows reduce motion and has an off switch; a removed skin name falls back to paper with a warning.
 area: map
-code: [lib/map.css@400fe01b, lib/map.mjs#SKINS@a1e403dc]
+code: [lib/map.css@6c4d417a, lib/map.mjs#SKINS@bfe197bf]
 ---
 `--skin`, `"map": { "skin": ... }` or the Aa menu. Skins change colours and type only, never layout, and every status carries a symbol
 and a word, never colour alone. Each skin also sets `--trace-in`, the second colour of the trace ([[map-trace]]).

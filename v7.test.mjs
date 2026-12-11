@@ -48,6 +48,7 @@ test('trail: hooks append start, read, edit, owed, create, stop and stamp; each 
   p.run(['stamp', 'view']);
   p.hook('session-start');
   p.hook('post-tool', { tool_name: 'Read', tool_input: { file_path: 'src/ui/view.ts' } });
+  p.put('src/ui/view.ts', SRC['src/ui/view.ts'].replace('= 50', '= 51')); // a code change: the page is owed
   p.hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/ui/view.ts' } });
   p.hook('post-tool', { tool_name: 'Write', tool_input: { file_path: 'src/ui/new.ts' }, tool_response: { type: 'create' } });
   p.hook('stop');
@@ -303,10 +304,12 @@ test('serve: a page or code change rebuilds and sends reload {generated}; ignore
 test('serve: lines appended to the trail arrive as trail events (the line as written)', async () => {
   const p = proj();
   p.page('view', { code: '[src/ui/view.ts]' });
+  p.run(['stamp', 'view']);
   const s = await up(p);
   const ev = events(s.port);
   try {
     await ev.wait('comments');
+    p.put('src/ui/view.ts', SRC['src/ui/view.ts'].replace('= 50', '= 51')); // a code change: the page is owed
     p.hook('post-tool', { tool_name: 'Edit', tool_input: { file_path: 'src/ui/view.ts' } });
     const e = await ev.wait('trail', (d) => d.kind === 'edit');
     assert.deepEqual([e.file, e.pages, e.session], ['src/ui/view.ts', ['view'], p.session]);

@@ -270,10 +270,13 @@ area with its folders, files, pages and uses, then **Owed** and **Planned**. `--
 `init --hooks` merges four hooks into `.claude/settings.json` (other settings and hooks kept; re-running replaces only ours):
 
 - **SessionStart**: the overview, as context.
-- **PostToolUse** (Read, Edit, Write, MultiEdit, NotebookEdit): the pages claiming the file arrive, once a session each. An edit says which
-  pages it leaves owed. A new code file no page claims is flagged.
-- **Stop**: when pages for files edited this session changed since stamped or have failing facts, or new files are unclaimed, the agent is
-  sent back once with the list. The next stop passes, and an item never blocks twice.
+- **PostToolUse** (Read, Edit, Write, MultiEdit, NotebookEdit): the pages claiming the file arrive, once a session each. An edit that
+  changes code a page claims leaves it owed (a comment or formatting edit does not), with a short note by verdict (see Stamps):
+  `likely`: the changed lines (up to 20), only the page lines that name what changed, and a fact to add when a stated name or number
+  changed; `unlikely`: one line; `unknown`: re-read the page. A new code file no page claims is flagged.
+- **Stop**: when pages for files edited this session are owed (`likely` or `unknown`) or have failing facts, or new files are unclaimed,
+  the agent is sent back once with the list. The next stop passes, and an item never blocks twice. `unlikely` pages whose facts pass are
+  stamped there instead, and named in one line.
 
 Hooks never fail a session: bad input or any error prints nothing. Their per-session state lives in the system temp folder.
 
@@ -385,8 +388,11 @@ code: [src/game/command.ts@a1b2c3d4]
 ```
 
 - `check` recomputes every stamp on every run. If a target changed, it warns `<file>: <target> changed since stamped`, and ends with `N pages changed since stamped (specdoc stale)`. Re-read the page against the change (`stale --since <ref>` shows the diffs), fix it if needed, then re-stamp.
+- In git, each changed entry also gets a verdict: the code as it was when stamped is compared with the code now, and the names and numbers that changed are matched against what the page states (backticked terms, code-looking names and numbers in its prose, and its facts). `(likely: MAX_REQUESTS)` names the overlap; `(unlikely)` means none; with no git or no base the message is as before (unknown). `stale --json` carries `verdict` and `terms`.
 - `stamp <id>...` (or `stamp --all`) writes the current stamps into those pages' headers. Only the `links:`, `replaces:`, `about:` and `code:` lines change; everything else, line endings included, stays byte-for-byte. It prints each entry that changed, then `N pages, M entries changed, U unresolved`. An entry whose target does not resolve (no page, no file, anchor not found) is left as it is with a WARN; the rest are stamped. Exit 1 only when nothing resolved and something did not. `--quiet` prints only the summary line.
-- A file's stamp hashes its bytes with CRLF turned into LF (so a checkout on Windows matches one on Linux). A `path#anchor` stamp hashes only the anchor's extent (see Anchors).
+- A code file's stamp hashes its code with comments removed and whitespace normalised (strings kept as written), so a comment or formatting edit does not change it. Other files (markdown, JSON, data) hash their bytes with CRLF turned into LF (so a checkout on Windows matches one on Linux). A stamp in the older bytes form still counts as fresh; `stamp` writes the new form. A `path#anchor` stamp hashes only the anchor's extent (see Anchors).
+- A `status: sketch` page (code still churning) may claim code but is never owed a stamp; its facts are still checked, as warnings.
+- Each `stamp` writes one `stamp` event per page to the trail, with `pageChanged` (did the page's body change since its previous stamp) and `auto: true` when the Stop hook stamped it.
 - A link's stamp (an entry naming a page) hashes only that page's essentials: `title`, `status`, `summary` and `superseded_by` (whitespace-normalised). Editing its body or links, or re-stamping it, never makes the pages that link to it look changed; changing what it is, or retiring it, does.
 - A live, built or on-preview page with `code:` entries and no stamps at all gets a `no stamps` warning.
 - A `code:` entry may be a folder (`src/kits/`): its stamp hashes the sorted `relpath\0filestamp` lines of every file under it (dot-folders, `node_modules` and `__pycache__` skipped), so adding, removing or editing any file changes it.
@@ -632,6 +638,7 @@ The rules block, with `<root>` and `<tool>` filled in as the defaults (`init` an
 Tool: `node tools/specdoc/specdoc.mjs` (below: `specdoc`).
 Design lives in `docs/pages/` as small pages, one thing each; `docs/pages/INDEX.md` is generated. These rules bind every session and agent.
 1. **Page before code.** Before building anything, find its page (INDEX.md or `specdoc list --json`). None: write one with `status: planned` first.
+   Code still churning (an experiment): `status: sketch`, which may claim code but is never owed a re-read.
 2. **Decisions get pages the same session.** A choice the human makes in chat becomes (or updates) a page with `type: decision`, quoting them and dated.
    Never leave a decision only in chat, a commit message or STATE.md.
 3. **Built means proved.** When something is built: set the status, claim what the page is about (`specdoc claim <id> <path>`; in a big shared file

@@ -1360,15 +1360,16 @@ test('stale: lists changed entries by page; --since --diff shows only the hunks 
   put(p, 'src/a.ts', TS.replace('return a > b;', 'return a >= b;').replace('return this.items.length;', 'return this.items.length + 0;'));
   put(p, 'src/b.ts', 'two\n');
   const plain = p.run('stale');
-  assert.equal(plain.out, 'pr.md (built)\n  src/a.ts#checkPR\n  src/b.ts\nstore.md (planned)\n  src/a.ts#Store\n2 pages, 3 entries changed since stamped\n');
+  // (in git each entry gets a verdict: these pages state nothing, so nothing they state changed)
+  assert.equal(plain.out, 'pr.md (built)\n  src/a.ts#checkPR (unlikely)\n  src/b.ts (unlikely)\nstore.md (planned)\n  src/a.ts#Store (unlikely)\n2 pages, 3 entries changed since stamped\n');
   const r = p.run('stale', '--since', 'v1', '--diff');
   assert.equal(r.code, 0, r.err);
   const pr = r.out.split('store.md')[0];
-  assert.match(pr, /^ {2}src\/a\.ts#checkPR\n {4}@@ -\d+,\d+ \+\d+,\d+ @@[^\n]*\n/m);
+  assert.match(pr, /^ {2}src\/a\.ts#checkPR \(unlikely\)\n {4}@@ -\d+,\d+ \+\d+,\d+ @@[^\n]*\n/m);
   assert.match(pr, /^ {4}- {2}return a > b;$/m);
   assert.match(pr, /^ {4}\+ {2}return a >= b;$/m);
   assert.ok(!pr.includes('items.length + 0'), 'the hunk outside the anchor is left out');
-  assert.match(pr, /^ {2}src\/b\.ts\n {4}@@ -1 \+1 @@\n {4}-one\n {4}\+two$/m);
+  assert.match(pr, /^ {2}src\/b\.ts \(unlikely\)\n {4}@@ -1 \+1 @@\n {4}-one\n {4}\+two$/m);
   assert.match(r.out.split('store.md')[1], /items\.length \+ 0/, 'the Store anchor gets its own hunk');
   const j = JSON.parse(p.run('stale', '--since', 'v1', '--json').out);
   assert.deepEqual(j.map((x) => [x.id, x.entries.map((e) => e.target)]), [['pr', ['src/a.ts#checkPR', 'src/b.ts']], ['store', ['src/a.ts#Store']]]);
