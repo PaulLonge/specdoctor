@@ -32,8 +32,6 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
   - step 4: plan by long-press (area -> planned page, page -> needs link), 3D floors, time slider (git history), This change.
   - Verified in headless Chrome: VRD + gymlog maps at 412 and 1200 wide; live loop on a fixture (trail glow, send + answer thread,
     plan, needs written stamped, check clean).
-- Copies on 33671e3: gymlog main (6aba73a), VRD main (2917d4c3), VRD road-slice (7b657cbc). Their specdoc hooks stay OFF
-  (Paul's call, per their STATE); `init --hooks` would add the whole set.
 
 ## Next
 1. Tidy: two "changes since base" functions (lib/history.mjs `changesSince` for the map, lib/changes.mjs `changesAgainst` for
@@ -84,11 +82,13 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    MERGED 11 Dec (page decision-owed-that-means-something): code-aware stamps, likely/unlikely owed verdicts, targeted notes,
    auto-stamp of unlikely pages at stop, fact suggestions, status sketch; usage counters, `usage`, `prune`, coverage ranking.
    Regex-after-arrow anchor bug fixed; overview 1.9 s -> 0.8 s. Hooks ON for specdoctor itself (.claude/settings.json, level block).
-   1.1.0 committed + tagged; npm publish WAITING on Paul's web approval (1.0.1 is on npm), then `mcp-publisher publish`.
-   Rules block gained a sketch line: other repos' CLAUDE.md warn "rules block out of date" until `init --rules` is re-run.
-   THEN: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.1.0, `init --hooks`). Can't be done
-   from this session (worktree-isolated; Remote Control can't start sessions in other folders): Paul starts one per repo in the
-   desktop app. VRD's old copy took 2.5 s on the session-start hook: watch that after the update.
+   1.1.0 tagged but never published; 1.1.1 (8c1ae0a, session-start speed) is the one to publish: npm publish WAITING on Paul's
+   web approval (1.0.1 is on npm), then `mcp-publisher publish`, tag v1.1.1, GitHub release.
+   HOOKS ON 11 Dec in VRD, gymlog, hoophex, axisless, guest-star (1.1.1 vendored, rules blocks refreshed, check 0 errors in all;
+   via subagents with `git -C` in PowerShell). Session-start hook was 5-27 s on 1.1.0 (axisless 26 s vs 30 s timeout); 1.1.1
+   measured 0.6-2.7 s. Watch real sessions. Left in those repos: VRD/gymlog/guest-star keep stale vendored *.test.mjs (nothing
+   runs them; refresh or delete); guest-star AGENTS.md lacks the rules block (`init --agents agents-md`); gymlog (5 sim tests)
+   and guest-star (1 random) had test timeouts under load, not re-run on a quiet machine.
    Follow-ups: move tag `v1` on each 1.x release. CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
    word-limit baseline key doesn't tell "near" from "over"; MCP has no write tools (by design).
 
