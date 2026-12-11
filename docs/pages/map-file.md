@@ -4,13 +4,13 @@ title: The map: one self-contained HTML file
 status: built
 summary: map writes .specdoctor/map.html: the data and the client inlined, no network, opens anywhere, a phone included.
 area: map
-code: [lib/map.mjs#mapData@316f0a8c, lib/map.mjs#renderMap@930e76ef]
+code: [lib/map.mjs#mapData@45803fc7, lib/map.mjs#renderMap@930e76ef]
 ---
 `mapData` turns the [[project-model]] into plain JSON (areas, pages with their facts and trust, files with importers and churn,
 boundaries, this week, plan, prune, history, changes); `renderMap` inlines `lib/map.css`, `lib/map-place.js` (the pure placement and trace functions, [[map-labels]]), `lib/map.js` and the data (with `<`
 escaped) into one file. `map --json` prints the data. The same HTML is what [[serve]] sends, with `live` set.
 
-Status is always a symbol and a word, never colour alone. Trust is not shown except one quiet "being re-checked" mark
+Each area carries its unresolved-import and unparsed-file counts; the area panel says so in plain text ([[unresolved-imports]]). Status is always a symbol and a word, never colour alone. Trust is not shown except one quiet "being re-checked" mark
 ([[decision-trust-not-a-lens]]).
 
 ```facts

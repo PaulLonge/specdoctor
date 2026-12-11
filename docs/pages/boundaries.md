@@ -10,6 +10,8 @@ Four forms: `area A uses B only via "spec"`, `area A never uses B`, `area A uses
 failing fact naming each import that breaks it (`file:line imports "spec"`), and the map draws it as a dashed red arrow.
 `only via "x"` allows `x` itself and anything under it written as `x/...`, `x::...` (Rust) or `x....` (JVM packages).
 
+A boundary that holds holds over the imports that were read; what was not read is counted in [[unresolved-imports]].
+
 This repo's own shape is on [[architecture]].
 
 ```facts
