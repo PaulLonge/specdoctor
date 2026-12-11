@@ -83,7 +83,8 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    DECIDED 11 Dec (page decision-use-before-posting): no posting yet; Paul uses the hooks in his own repos first.
    MERGED 11 Dec (page decision-owed-that-means-something): code-aware stamps, likely/unlikely owed verdicts, targeted notes,
    auto-stamp of unlikely pages at stop, fact suggestions, status sketch; usage counters, `usage`, `prune`, coverage ranking.
-   Regex-after-arrow anchor bug fixed. NEXT: hooks ON for specdoctor itself; 1.1.0 (needs Paul's npm web approval; replaces 1.0.1).
+   Regex-after-arrow anchor bug fixed; overview 1.9 s -> 0.8 s. Hooks ON for specdoctor itself (.claude/settings.json, level block).
+   1.1.0 committed + tagged; npm publish WAITING on Paul's web approval (1.0.1 never published), then `mcp-publisher publish`.
    Rules block gained a sketch line: other repos' CLAUDE.md warn "rules block out of date" until `init --rules` is re-run.
    THEN: hooks on in VRD, gymlog, hoophex, axisless, guest-star (update vendored copy to 1.1.0, `init --hooks`). Can't be done
    from this session (worktree-isolated; Remote Control can't start sessions in other folders): Paul starts one per repo in the

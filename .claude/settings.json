@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/specdoc.mjs\" --root \"$CLAUDE_PROJECT_DIR/docs/pages\" hook session-start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/specdoc.mjs\" --root \"$CLAUDE_PROJECT_DIR/docs/pages\" hook post-tool",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/specdoc.mjs\" --root \"$CLAUDE_PROJECT_DIR/docs/pages\" hook user-prompt",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/specdoc.mjs\" --root \"$CLAUDE_PROJECT_DIR/docs/pages\" hook stop",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

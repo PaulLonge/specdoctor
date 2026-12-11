@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-11
 
 - **Usage counters**: `.specdoctor/usage.json` (local, gitignored) counts per page how often it reached the agent, was owed and was
   stamped, stamps that changed nothing and automatic stamps (when stamp events carry `pageChanged` / `auto`), and which pages
@@ -21,7 +21,13 @@
 - **Stamp events**: the trail's `stamp` event is one per page, with `pageChanged` and `auto`.
 - **`status: sketch`**: for code still churning; may claim code, never owed a stamp, shown like planned; facts checked as warnings.
 
-## 1.0.1 — 2026-12-11
+- Anchors: a regex literal right after `=>`, `<` or `>` is read as a regex, so a bracket inside it no longer stretches the
+  function to the end of the file (which made its pages owed on unrelated edits).
+- Faster: the bracket scan of a file is done once per run, not once per anchor; the session-start overview on this repo went
+  from about 1.9 s to 0.8 s.
+- The rules block gained one line (status sketch): run `init --rules <file>` again to clear "rules block out of date".
+
+## 1.0.1 — 2026-12-11 (tagged, not published to npm; in 1.1.0)
 
 - `init` writes `npx specdoc` (installed from npm) or `npx -y specdoctor` (run from the npx cache) into the rules, hooks and
   MCP config, not the path of npm's cache folder. Vendored copies still write `node <path>/specdoc.mjs`.

@@ -309,7 +309,18 @@ function regexEnd(text, i, prev) {
 }
 
 // The brackets open at the start of each line (outermost first, each { c, line, col }), skipping strings and comments like statementEnd.
+// Memoised on the text: one big file holds many anchors, and each would otherwise rescan it (most of overview's time).
+const OPENERS_SEEN = new Map();
 function openers(text, hash) {
+  const key = (hash ? '#' : '/') + text;
+  const seen = OPENERS_SEEN.get(key);
+  if (seen) return seen;
+  const out = scanOpeners(text, hash);
+  if (OPENERS_SEEN.size >= 8) OPENERS_SEEN.delete(OPENERS_SEEN.keys().next().value);
+  OPENERS_SEEN.set(key, out);
+  return out;
+}
+function scanOpeners(text, hash) {
   const out = [[]], stack = [];
   let line = 0, col = -1, q = null, block = false, last = '';
   for (let i = 0; i < text.length; i++, col++) {
