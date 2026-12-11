@@ -2,6 +2,14 @@
 
 **Your AI agent reads your README. Who checks whether it's still true?**
 
+[![CI](https://github.com/PaulLonge/specdoctor/actions/workflows/specdoctor.yml/badge.svg)](https://github.com/PaulLonge/specdoctor/actions/workflows/specdoctor.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![node >=22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
+[![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quick-start)
+<!-- npm and MCP registry badges go here once published -->
+
+[![A terminal: specdoc check finds three problems in the demo, three small fixes, and check passes](docs/media/demo.gif)](examples/demo/README.md)
+
 AI coding agents work from the documentation they can find. In a big codebase they can't read everything, so they lean on READMEs,
 design notes and instructions. But documentation drifts, and an agent will confidently build on a decision the code abandoned
 months ago.
@@ -171,6 +179,8 @@ question), one answering model, and the cost of writing the pages is not counted
   review or engineering judgement.
 
 MIT licensed. Local-first: nothing leaves your machine unless you turn on the optional model call.
+
+What is planned, and what is not: [ROADMAP.md](ROADMAP.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

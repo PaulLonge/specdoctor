@@ -1,0 +1,22 @@
+# Changelog
+
+## 1.0.0 — 2026-12-11
+
+First public release. Node 22+, built-ins only, no dependencies.
+
+- **Pages**: small design pages in `docs/pages/` with a status (`planned`, `built`, `live`, `dropped`, `superseded`); a generated
+  `INDEX.md`; `pack` to hand pages to another AI or a person.
+- **Stamps and claims**: a page claims the code it describes; a hash taken when it was last read; `check` says "changed since
+  stamped" when the code moves on.
+- **Anchors**: claim a symbol, not a whole file (`src/limiter.js#allow`).
+- **Facts**: a fenced block of assertions proved against the code on every run (values, text, regex, typed facts).
+- **Boundaries**: imports read for JS/TS, Python, Rust, Java/Scala/Kotlin, Go and C/C++, so "area ui never uses store" can fail.
+- **Overview and agents**: a one-screen `overview` for the start of a session; Claude Code hooks with three levels (observe,
+  warn, block); `init --agents` for AGENTS.md (Codex, Jules, Amp) and Cursor rules.
+- **Map and serve**: a zoomable map of the project (paper and night looks); `serve` shows it live, with comments between you and
+  the agent.
+- **MCP server**: `specdoc mcp`, seven read-only tools over stdio; `init --mcp`.
+- **Adoption**: `check --baseline-write` records known problems so only new ones fail; `check --sarif` for code scanning; a
+  GitHub Action (annotations and a job summary).
+- **Demo**: `examples/demo`, three deliberate problems with a one-line fix each, replayed by a test.
+- Dropped before release: the 3D map view and the terminal, amber and blueprint skins.
