@@ -4,7 +4,7 @@ title: The trail: where the agent is
 status: built
 summary: One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map.
 area: live
-links: [hooks@720dce83]
+links: [hooks@6308a1fb]
 code: [lib/trail.mjs@4ea79b74]
 ---
 Each line is `{ t, session, kind, file?, pages? }`, kind one of start, read, edit, create, owed, stamp, comment, stop. Appending

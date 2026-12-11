@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter } from './lib/project.mjs';
 import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
+import { loadBaseline, applyBaseline, writeBaseline, BASELINE_FILE } from './lib/baseline.mjs';
+import { sarifText } from './lib/sarif.mjs';
 
 export const STATUSES = ['planned', 'built', 'on-preview', 'live', 'dropped', 'superseded'];
 const INDEX_ORDER = ['live', 'on-preview', 'built', 'planned', 'dropped', 'superseded'];
@@ -20,7 +22,7 @@ const TERM_KEYS = ['teaches', 'uses'];
 const SINGLE_KEYS = [...REQUIRED, 'verified', 'superseded_by', 'type', 'area'];
 const KNOWN_KEYS = [...SINGLE_KEYS, ...LIST_KEYS, ...TERM_KEYS, 'switch']; // plus the order key (specdoc.json orderKey)
 const BRIEF_KEYS = ['title', 'ids', 'depth', 'full', 'data'];
-const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project'];
+const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project', 'hooks'];
 const ACTIVE = ['live', 'built', 'on-preview'];
 const GONE = ['dropped', 'superseded'];
 const INDEX_FILE = 'INDEX.md';
@@ -835,11 +837,13 @@ function briefFindings(b, byId) {
   return out;
 }
 
+export const HOOK_LEVELS = ['observe', 'warn', 'block']; // specdoc.json hooks.level: how hard the Claude Code hooks hold the agent
+
 // specdoc.json in the pages root: { maxWords, orderKey, switches, coverage, rules }. Bad values are usage errors.
 export function loadConfig(root) {
   const file = path.join(root, CONFIG_FILE);
   const config = { maxWords: 900, orderKey: 'order', switches: null, coverage: null, rules: [], unknown: [], areas: null, aliases: {},
-    parsers: 'regex', llm: { route: 'off' }, decisions: false, map: {}, entries: [], mapIgnore: [], project: {} };
+    parsers: 'regex', llm: { route: 'off' }, decisions: false, map: {}, entries: [], mapIgnore: [], project: {}, hooks: { level: 'block' } };
   if (!fs.existsSync(file)) return config;
   let data;
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new UsageError(`${CONFIG_FILE}: invalid JSON (${e.message})`); }
@@ -904,6 +908,10 @@ export function loadConfig(root) {
   if (data.project !== undefined) {
     if (!isObj(data.project)) bad('project must be { "name": "...", "about": "one line" }');
     config.project = data.project;
+  }
+  if (data.hooks !== undefined) {
+    if (!isObj(data.hooks) || (data.hooks.level !== undefined && !HOOK_LEVELS.includes(data.hooks.level))) bad(`hooks must be { "level": ${HOOK_LEVELS.map((l) => `"${l}"`).join(' | ')} }`);
+    config.hooks = { level: 'block', ...data.hooks };
   }
   config.unknown = Object.keys(data).filter((k) => !CONFIG_KEYS.includes(k));
   return config;
@@ -1106,7 +1114,12 @@ export function check(root, projectRoot, opts = {}) {
 
   const of = (level) => findings.filter((f) => f.level === level);
   const errors = of('error');
-  return { ok: errors.length === 0, errors, warnings: of('warning'), info: of('info'), staleCount, pageCount: pages.length };
+  const result = { ok: errors.length === 0, errors, warnings: of('warning'), info: of('info'), staleCount, pageCount: pages.length };
+  // the baseline (docs/pages/specdoc-baseline.json): known findings are reported apart and do not count; opts.baseline false ignores it
+  if (opts.baseline === false) return result;
+  let baseline;
+  try { baseline = loadBaseline(root); } catch (e) { throw new UsageError(e.message); }
+  return baseline ? applyBaseline(result, baseline) : result;
 }
 
 // ---------- stamp ----------
@@ -1725,7 +1738,9 @@ export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, 
 // ---------- CLI ----------
 
 const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]
-  check [--json] [--planned]           validate pages and briefs; exit 0 ok/warnings, 1 errors, 2 usage
+  check [--json] [--planned] [--sarif [file]] [--baseline-write | --no-baseline]
+                                       validate pages and briefs; exit 0 ok/warnings, 1 errors, 2 usage; SARIF 2.1.0 to a file
+                                       (default specdoctor.sarif, - for stdout); baseline: known findings do not count
   stamp <id>... | --all [--quiet]      stamp every links:/replaces:/about:/code: entry of those pages with its target's current hash
   stamp --upgrade [<id>...]            rewrite v4 link stamps that are still fresh to the v5 form
   claim <id> <entry>... | unclaim <id> <entry>...   add (stamped) or remove code: entries of a page
@@ -1761,10 +1776,11 @@ function parseArgs(argv) {
     '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write', '--open': 'open' };
+    '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') { opts._.push(...argv.slice(i + 1)); break; } // everything after is text (comment, answer)
+    if (a === '--sarif') { opts.sarif = i + 1 < argv.length && (argv[i + 1] === '-' || !argv[i + 1].startsWith('-')) && opts._.length ? argv[++i] : true; continue; } // optional file
     if (a in valued) {
       if (i + 1 >= argv.length) throw new UsageError(`${a} needs a value`);
       const v = argv[++i];
@@ -1810,13 +1826,26 @@ export function main(argv, io = process) {
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new UsageError(`pages root not found: ${slash(root)}`);
 
     if (command === 'check') {
-      const r = check(root, projectRoot, { planned: opts.planned });
-      if (opts.json) say(JSON.stringify({ ok: r.ok, errors: r.errors, warnings: r.warnings, ...(opts.planned ? { info: r.info } : {}) }, null, 2));
-      else {
+      if (opts.baselineWrite) {
+        const n = writeBaseline(root, check(root, projectRoot, { planned: opts.planned, baseline: false }));
+        say(`baseline written: ${n} findings in ${slash(path.relative(process.cwd(), path.join(root, BASELINE_FILE))) || BASELINE_FILE}`);
+        return 0;
+      }
+      const r = check(root, projectRoot, { planned: opts.planned, baseline: !opts.noBaseline });
+      if (opts.sarif) {
+        const prefix = git(projectRoot, 'rev-parse', '--show-prefix') || '';
+        const file = typeof opts.sarif === 'string' ? opts.sarif : 'specdoctor.sarif';
+        const text = sarifText(r, { pagesDir: slash(path.relative(projectRoot, root)), codeBase: prefix.replace(/\/+$/, '') });
+        if (file === '-') io.stdout.write(text); else { fs.writeFileSync(file, text); note(`sarif written: ${file}`); }
+      }
+      if (opts.json) say(JSON.stringify({ ok: r.ok, errors: r.errors, warnings: r.warnings, ...(opts.planned ? { info: r.info } : {}), ...(r.known ? { known: r.known, fixed: r.fixed } : {}) }, null, 2));
+      else if (!(opts.sarif === '-')) {
         const label = { error: 'ERROR', warning: 'WARN', info: 'INFO' };
         for (const f of [...r.errors, ...r.warnings, ...r.info]) say(`${label[f.level]} ${f.file}: ${f.message}`);
+        for (const f of r.known || []) say(`INFO ${f.file}: known: ${f.message}`);
+        for (const k of r.fixed || []) say(`INFO fixed, remove from baseline: ${k} (run: specdoc check --baseline-write)`);
         if (r.staleCount) say(`${r.staleCount} pages changed since stamped (specdoc stale)`);
-        say(`${r.pageCount} pages, ${r.errors.length} errors, ${r.warnings.length} warnings${opts.planned ? `, ${r.info.length} info` : ''}`);
+        say(`${r.pageCount} pages, ${r.errors.length} errors, ${r.warnings.length} warnings${opts.planned ? `, ${r.info.length} info` : ''}${r.known ? `, ${r.known.length} baselined${r.fixed.length ? `, ${r.fixed.length} fixed` : ''}` : ''}`);
       }
       return r.ok ? 0 : 1;
     }

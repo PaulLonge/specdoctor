@@ -2,9 +2,9 @@
 id: hooks
 title: Claude Code hooks: pages arrive, edits are owed
 status: built
-summary: SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once.
+summary: SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once; hooks.level observe, warn or block sets how hard.
 area: agent
-code: [lib/hooks.mjs@6c024f94]
+code: [lib/hooks.mjs@92e6987c]
 ---
 `init --hooks` merges four hooks into `.claude/settings.json` (ours replaced, everything else kept), using
 `$CLAUDE_PROJECT_DIR` paths so one settings file works on every checkout:
@@ -16,10 +16,19 @@ code: [lib/hooks.mjs@6c024f94]
 - **Stop**: pages touched this session that changed or fail, new unclaimed files, unanswered comments: the agent is sent back
   once; the second stop passes and an item never blocks twice.
 
+**Levels.** `specdoc.json` `"hooks": { "level": ... }` says how hard the hooks hold the agent:
+
+- `observe`: nothing is injected and nothing blocks; every hook only appends to the [[trail]] (comments from the human still arrive).
+- `warn`: SessionStart and PostToolUse as above; Stop never sends the agent back, it shows the owed list as a message to the person.
+- `block` (the default, today's behaviour): as described above, Stop sends the agent back once.
+
 Hooks never fail a session: any error prints nothing. Per-session state is in the system temp folder. Each hook appends to the
 [[trail]]. In this repo the hooks are not installed (as in Paul's other repos).
 
 ```facts
+lib/hooks.mjs: has "export const levelOf = (model) => model.config?.hooks?.level || 'block';"
+lib/hooks.mjs#stop: has "{ systemMessage: parts.join"
+specdoc.mjs: has "export const HOOK_LEVELS = ['observe', 'warn', 'block'];"
 lib/hooks.mjs: has "const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];"
 lib/hooks.mjs#hooksBlock: has "timeout: 30"
 lib/hooks.mjs#fileNotes: has ".slice(0, 3)"
