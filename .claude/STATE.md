@@ -89,3 +89,6 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).
+- `worktree-agent-a65c5c16f57763ae4` (`.claude/worktrees/agent-a65c5c16f57763ae4`): cheap re-reads (code-aware stamps, likely/unlikely
+  verdicts, targeted hook notes, auto-stamp at stop, stamp events, status sketch; decision-cheap-rereads). Done, tests pass;
+  awaiting Paul's merge (not pushed).

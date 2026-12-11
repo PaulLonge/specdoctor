@@ -5,7 +5,7 @@ status: built
 summary: A code file's stamp hashes its code with comments removed and whitespace normalised; the old raw-bytes stamp still counts as fresh.
 area: core
 links: [decision-cheap-rereads@dbb61f08, stamps@fcc715b8]
-code: [lib/codetext.mjs@c06bc017, specdoc.mjs#fileStamps@d783752d, specdoc.mjs#textStamps@99cd1fc8, specdoc.mjs#pathStamps@0755adc8]
+code: [lib/codetext.mjs@c06bc017, specdoc.mjs#fileStamps@3179fbd8, specdoc.mjs#textStamps@99cd1fc8, specdoc.mjs#pathStamps@0755adc8]
 ---
 A comment or formatting edit used to make every page claiming the file owed, and that teaches agents to stamp without reading.
 Now a code file (a language `lib/codetext.mjs` knows: JS/TS, Rust, Go, the JVM languages, C/C++, Python, shell, CSS, HTML, Lua,
@@ -22,7 +22,7 @@ folder of raw file stamps still counts as fresh, so upgrading never makes a page
 form; [[anchors]] get the same treatment on their slice.
 
 ```facts
-specdoc.mjs#fileStamps: has "return code === null ? [raw] : [hash8(code, 'utf8'), raw];"
+specdoc.mjs#fileStamps: has "const stamps = code === null ? [raw] : [hash8(code, 'utf8'), raw];"
 specdoc.mjs#pathStamps: has "return now === old ? [now] : [now, old];"
 specdoc.mjs#stampsOf: has "return x ? textStamps(x.text, file) : [];"
 lib/codetext.mjs: has "else if ((last === '+' || last === '-') && tok[0] === last) sep = ' ';"

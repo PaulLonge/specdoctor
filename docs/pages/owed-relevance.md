@@ -5,7 +5,7 @@ status: built
 summary: For an entry changed since stamped, the change since the stamp is diffed and its names and numbers matched against what the page states.
 area: core
 links: [decision-cheap-rereads@dbb61f08, code-stamps@fe36897b]
-code: [lib/relevance.mjs#pageVerdict@57338219, lib/relevance.mjs#entryVerdict@73e8668d, lib/relevance.mjs#baseFor@c7ab6d7e, lib/relevance.mjs#changedTerms@c9c3bbf4, lib/relevance.mjs#pageTerms@014c4c93]
+code: [lib/relevance.mjs#pageVerdict@57338219, lib/relevance.mjs#entryVerdict@73e8668d, lib/relevance.mjs#baseFor@2fa228ce, lib/relevance.mjs#changedTerms@c9c3bbf4, lib/relevance.mjs#pageTerms@014c4c93]
 ---
 A stale entry used to mean "go and re-read the whole page". Now each one gets a verdict, deterministic and with no model call:
 

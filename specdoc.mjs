@@ -155,13 +155,20 @@ const readText = (abs) => fs.readFileSync(abs, 'utf8').replace(/^﻿/, '').repla
 // A file's stamps: [the one `stamp` writes, ...older forms still accepted]; [] when it is not a readable file. A code file
 // (lib/codetext.mjs knows its language) is stamped on its code: comments removed, whitespace normalised, so a comment or
 // formatting edit keeps the stamp. Any file also accepts the older stamp of its bytes with CRLF turned into LF.
+const stampMemo = new Map(); // abs -> { key: size:mtime, stamps }: one run reads and scans a file once
 function fileStamps(abs) {
   try {
-    if (!fs.statSync(abs).isFile()) return [];
+    const st = fs.statSync(abs);
+    if (!st.isFile()) return [];
+    const key = `${st.size}:${st.mtimeMs}`;
+    const hit = stampMemo.get(abs);
+    if (hit?.key === key) return hit.stamps;
     const buf = fs.readFileSync(abs);
     const raw = hash8(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
     const code = codeFamily(abs) ? codeText(buf.toString('utf8'), abs) : null;
-    return code === null ? [raw] : [hash8(code, 'utf8'), raw];
+    const stamps = code === null ? [raw] : [hash8(code, 'utf8'), raw];
+    stampMemo.set(abs, { key, stamps });
+    return stamps;
   } catch { return []; }
 }
 // The stamp `stamp` writes for a file; null when it is not a readable file.
