@@ -721,6 +721,61 @@ function folderTexts(abs, projectRoot) {
 // A folder file's code (comments removed), worked out once per run.
 const memoCode = (e, text, rel) => (e.code ??= codeOnly(text, rel));
 
+// A folder fact (has/lacks/code-has/code-lacks, or matches/no-match without a value), worked out by reading the folder's text
+// files (folderTexts says what is skipped unopened).
+function folderFact(f, abs, projectRoot, re, has, regexKind) {
+  const texts = folderTexts(abs, projectRoot);
+  if (regexKind) {
+    for (const [rel, t] of texts) {
+      const m = re.exec(t);
+      if (m) { const actual = `matches in ${rel} line ${lineAt(t, m.index)}`; return { ok: f.kind === 'matches', actual, note: actual }; }
+    }
+    return { ok: f.kind === 'no-match', actual: 'no match', note: `no match in ${texts.length} files` };
+  }
+  for (const [rel, t, e] of texts) {
+    // removing comments only takes text away, so a file whose text lacks the words cannot have them in its code
+    if (f.kind.startsWith('code-') && !t.includes(f.text)) continue;
+    const s = f.kind.startsWith('code-') ? memoCode(e, t, rel) : t;
+    const at = s.indexOf(f.text);
+    if (at >= 0) { const actual = `found in ${rel} line ${lineAt(s, at)}`; return { ok: has, actual, note: actual }; }
+  }
+  return { ok: !has, actual: 'not found', note: `not found in ${texts.length} files` };
+}
+
+// Folder facts' results between runs, in .specdoctor/fact-cache.json: { [key]: { sig, result } }. sig hashes every file under
+// the folder (path, size, mtime) from a listing and a stat, never opening one, so the first run of the day on a cold disk does
+// not read thousands of files when none changed (axisless: 19 s cold). Saved at exit, only where .specdoctor/ exists.
+const FACT_CACHE_VERSION = 1;
+const factCaches = new Map(); // projectRoot -> { file, data, dirty }
+export const factCacheFile = (projectRoot) => path.join(projectRoot, '.specdoctor', 'fact-cache.json');
+function factCache(projectRoot) {
+  let c = factCaches.get(projectRoot);
+  if (c) return c;
+  const file = factCacheFile(projectRoot);
+  let data = {};
+  try { const d = JSON.parse(fs.readFileSync(file, 'utf8')); if (d.version === FACT_CACHE_VERSION) data = d.facts || {}; } catch { /* none yet */ }
+  c = { file, data, dirty: false };
+  if (!factCaches.size) process.once('exit', saveFactCaches);
+  factCaches.set(projectRoot, c);
+  return c;
+}
+export function saveFactCaches() {
+  for (const c of factCaches.values()) {
+    if (!c.dirty || !fs.existsSync(path.dirname(c.file))) continue;
+    const tmp = `${c.file}.${process.pid}.tmp`;
+    try { fs.writeFileSync(tmp, JSON.stringify({ version: FACT_CACHE_VERSION, facts: c.data })); fs.renameSync(tmp, c.file); }
+    catch { try { fs.rmSync(tmp, { force: true }); } catch { /* gone */ } }
+    c.dirty = false;
+  }
+}
+function folderSig(abs) {
+  const h = crypto.createHash('sha256');
+  for (const f of walkFiles(abs).sort()) {
+    try { const st = fs.statSync(f); h.update(`${f}\0${st.size}:${st.mtimeMs}\n`); } catch { /* gone meanwhile */ }
+  }
+  return h.digest('hex').slice(0, 16);
+}
+
 // Checks one parsed fact against its file, folder or file#anchor. Returns { ok, actual, note, missing? }.
 export function evalFact(f, projectRoot, model = null) {
   if (f.kind === 'boundary') {
@@ -754,24 +809,16 @@ export function evalFact(f, projectRoot, model = null) {
     return { ok: unquote(got.trim()) === unquote(f.value.trim()), actual: got, note: `file says ${got}` };
   };
   if (stat.isDirectory()) {
-    if (regexKind && f.value === undefined) {
-      const texts = folderTexts(abs, projectRoot);
-      for (const [rel, t] of texts) {
-        const m = re.exec(t);
-        if (m) { const actual = `matches in ${rel} line ${lineAt(t, m.index)}`; return { ok: f.kind === 'matches', actual, note: actual }; }
-      }
-      return { ok: f.kind === 'no-match', actual: 'no match', note: `no match in ${texts.length} files` };
-    }
-    if (!search) return { ok: false, actual: null, note: 'a folder fact takes has, lacks, code-has, code-lacks, matches, no-match, present or absent' };
-    const texts = folderTexts(abs, projectRoot);
-    for (const [rel, t, e] of texts) {
-      // removing comments only takes text away, so a file whose text lacks the words cannot have them in its code
-      if (f.kind.startsWith('code-') && !t.includes(f.text)) continue;
-      const s = f.kind.startsWith('code-') ? memoCode(e, t, rel) : t;
-      const at = s.indexOf(f.text);
-      if (at >= 0) { const actual = `found in ${rel} line ${lineAt(s, at)}`; return { ok: has, actual, note: actual }; }
-    }
-    return { ok: !has, actual: 'not found', note: `not found in ${texts.length} files` };
+    if (!(regexKind && f.value === undefined) && !search) return { ok: false, actual: null, note: 'a folder fact takes has, lacks, code-has, code-lacks, matches, no-match, present or absent' };
+    // the result is kept between runs while no file under the folder changed (folderSig: listing and stat, never opening)
+    const c = factCache(projectRoot);
+    const key = [FACT_CACHE_VERSION, file, f.kind, f.text ?? '', f.pattern ?? '', f.flags ?? ''].join('\0');
+    const sig = folderSig(abs);
+    if (c.data[key]?.sig === sig) return c.data[key].result;
+    const result = folderFact(f, abs, projectRoot, re, has, regexKind);
+    c.data[key] = { sig, result };
+    c.dirty = true;
+    return result;
   }
   if (anchor && !x) return { ok: false, actual: null, note: anchorIssue(projectRoot, f.file) };
   const text = x ? x.text : readText(abs);

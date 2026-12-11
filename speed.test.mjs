@@ -75,6 +75,37 @@ test('folder facts: media files are never read; code-lacks ignores the words in 
   } finally { p.done(); }
 });
 
+test('folder facts: the result is kept between runs while the folder is unchanged, and worked out again after an edit', () => {
+  const TOOL = new URL('./specdoc.mjs', import.meta.url);
+  const p = proj({
+    'site/a.js': 'const x = 1;\n',
+    'docs/pages/specdoc.json': '{}',
+    'docs/pages/guard.md': '---\nid: guard\ntitle: Guard\nstatus: built\nsummary: The site never ships the key.\n---\nText.\n\n```facts\nsite/: code-lacks "SECRET_KEY"\n```\n',
+  });
+  try {
+    const check = () => spawnSync(process.execPath, [TOOL.pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'check'], { cwd: p.dir, encoding: 'utf8' });
+    assert.equal(check().status, 0);
+    const file = path.join(p.dir, '.specdoctor', 'fact-cache.json');
+    const cache = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const keys = Object.keys(cache.facts);
+    assert.equal(keys.length, 1);
+    // plant a different result under the same signature: the next run takes it without reading the folder
+    cache.facts[keys[0]].result = { ok: false, actual: 'planted', note: 'planted' };
+    fs.writeFileSync(file, JSON.stringify(cache));
+    assert.match(check().stdout, /planted/);
+    // an edit changes the signature: worked out again (and the key really is absent)
+    p.put('site/a.js', 'const y = 2;\n');
+    const r = check();
+    assert.equal(r.status, 0, r.stdout);
+    assert.doesNotMatch(r.stdout, /planted/);
+  } finally { p.done(); }
+  const q = proj({ 'site/a.js': 'x\n', 'docs/pages/specdoc.json': '{}', 'docs/pages/g.md': '---\nid: g\ntitle: G\nstatus: built\nsummary: S.\n---\nT.\n\n```facts\nsite/: lacks "K"\n```\n' }, { state: false });
+  try {
+    spawnSync(process.execPath, [new URL('./specdoc.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'check'], { cwd: q.dir, encoding: 'utf8' });
+    assert.equal(fs.existsSync(path.join(q.dir, '.specdoctor', 'fact-cache.json')), false, 'no .specdoctor/: nothing written');
+  } finally { q.done(); }
+});
+
 test('projectFiles: a tracked file deleted from the working tree is left out (git asked once, not every file checked)', { skip: spawnSync('git', ['--version']).status !== 0 }, () => {
   const p = proj({ 'a.js': 'x\n', 'b.js': 'y\n' }, { state: false });
   try {

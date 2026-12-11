@@ -31,6 +31,8 @@ Found trying both on a fresh copy of a 1,500-file game (29 areas after `setup`):
 - Survey drafts no longer count as owed work when ranking areas (after `setup` every area had one, so "matters now" just meant
   "biggest"), and the Owed line says to write them as work reaches them, not all at once. An area's card no longer shows a
   draft's survey boilerplate as its purpose.
+- A folder fact's result is kept in `.specdoctor/fact-cache.json` while no file under the folder changes (checked by listing,
+  nothing opened): the first session of the day on a cold disk took 19 s in a project with a 2,900-file folder fact.
 - Hook input with a byte-order mark (Windows PowerShell adds one when it pipes) no longer makes a hook silently do nothing.
 
 ## 1.1.1 — 2026-12-11
