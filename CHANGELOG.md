@@ -8,6 +8,8 @@ First public release. Node 22+, built-ins only, no dependencies.
   `INDEX.md`; `pack` to hand pages to another AI or a person.
 - **Stamps and claims**: a page claims the code it describes; a hash taken when it was last read; `check` says "changed since
   stamped" when the code moves on.
+- **What it could not read**: every import is resolved, external or unresolved; `areas --unresolved` lists the misses and the
+  overview says when they matter, so a clean boundary is never mistaken for a complete one.
 - **Anchors**: claim a symbol, not a whole file (`src/limiter.js#allow`).
 - **Facts**: a fenced block of assertions proved against the code on every run (values, text, regex, typed facts).
 - **Boundaries**: imports read for JS/TS, Python, Rust, Java/Scala/Kotlin, Go and C/C++, so "area ui never uses store" can fail.
