@@ -1547,10 +1547,19 @@ function projectRules(root, projectRoot, file = '') {
 function toolCommand(root, projectRoot, file = fileURLToPath(import.meta.url)) {
   const rel = (p) => slash(path.relative(projectRoot, p)) || '.';
   const r = rel(root);
-  const relFile = rel(file);
-  const fromNpm = slash(file).split('/').some((part) => part === 'node_modules' || part === '_npx');
-  const cmd = !fromNpm ? `node ${relFile}` : isOutside(projectRoot, file) ? 'npx -y specdoctor' : 'npx specdoc';
+  const kind = installKind(projectRoot, file);
+  const cmd = { path: `node ${rel(file)}`, project: 'npx specdoc', npx: 'npx -y specdoctor', global: 'specdoc' }[kind];
   return `${cmd}${r === DEFAULT_ROOT ? '' : ` --root ${r}`}`;
+}
+
+// How this copy of the tool is installed, as seen from a project: 'path' (vendored, or a checkout used from elsewhere: run by
+// path), 'project' (the project's own node_modules), 'npx' (npm's npx cache) or 'global' (`npm install -g specdoctor`: one copy
+// for every project on the machine, updated once with `npm update -g specdoctor`).
+export function installKind(projectRoot, file = fileURLToPath(import.meta.url)) {
+  const parts = slash(file).split('/');
+  if (parts.includes('_npx')) return 'npx';
+  if (!parts.includes('node_modules')) return 'path';
+  return isOutside(projectRoot, file) ? 'global' : 'project';
 }
 
 // Writes the rules block into a file: replaced between the markers, else appended after one blank line, else a new file.

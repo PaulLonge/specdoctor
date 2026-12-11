@@ -21,6 +21,19 @@ test('toolCommand: vendored runs by path; installed in the project, npx specdoc;
   assert.equal(toolCommand(path.join(proj, 'design'), proj, cache), 'npx -y specdoctor --root design');
   // a checkout of specdoctor used on another project keeps running that checkout
   assert.equal(toolCommand(pages, proj, path.resolve(os.tmpdir(), 'elsewhere', 'specdoctor', 'specdoc.mjs')), 'node ../elsewhere/specdoctor/specdoc.mjs');
+  // a global install (npm install -g): plain `specdoc` from the PATH
+  const global = path.resolve(os.tmpdir(), 'AppData', 'Roaming', 'npm', 'node_modules', 'specdoctor', 'specdoc.mjs');
+  assert.equal(toolCommand(pages, proj, global), 'specdoc');
+  assert.equal(toolCommand(path.join(proj, 'design'), proj, global), 'specdoc --root design');
+});
+
+test('installKind: path, project, npx, global', async () => {
+  const { installKind } = await import('./specdoc.mjs');
+  const proj = path.resolve(os.tmpdir(), 'ik-proj');
+  assert.equal(installKind(proj, path.join(proj, 'tools', 'specdoc', 'specdoc.mjs')), 'path');
+  assert.equal(installKind(proj, path.join(proj, 'node_modules', 'specdoctor', 'specdoc.mjs')), 'project');
+  assert.equal(installKind(proj, path.resolve(os.tmpdir(), 'cache', '_npx', 'a', 'node_modules', 'specdoctor', 'specdoc.mjs')), 'npx');
+  assert.equal(installKind(proj, path.resolve(os.tmpdir(), 'npm', 'node_modules', 'specdoctor', 'specdoc.mjs')), 'global');
 });
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), 'utf8'));
 const pkg = readJson('package.json');
@@ -84,7 +97,9 @@ test('the files list covers everything specdoc.mjs imports or reads', () => {
 
 test('init --mcp entry: local path by default, npx form on request', () => {
   const root = path.resolve(HERE, 'docs', 'pages');
-  assert.deepEqual(mcpEntry(root, HERE, { npx: true }), { command: 'npx', args: ['-y', 'specdoctor', 'mcp'] });
+  assert.deepEqual(mcpEntry(root, HERE, { npx: true, platform: 'linux' }), { command: 'npx', args: ['-y', 'specdoctor', 'mcp'] });
+  // Windows: an npm shim starts through cmd /c (Claude Code's requirement for local servers there)
+  assert.deepEqual(mcpEntry(root, HERE, { npx: true, platform: 'win32' }), { command: 'cmd', args: ['/c', 'npx', '-y', 'specdoctor', 'mcp'] });
   const local = mcpEntry(root, HERE, { npx: false });
   assert.equal(local.command, 'node');
   assert.deepEqual(local.args, ['specdoc.mjs', 'mcp']);

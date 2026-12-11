@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-11
+
+- A global install (`npm install -g specdoctor`) is now a first-class way to run it: init, setup and the hooks write plain `specdoc` (from the PATH), so one `npm update -g specdoctor` updates every project and no copy lives in the repo. `init --mcp` writes `specdoc mcp` for it.
+- On Windows, `init --mcp` starts an npm command (`npx`, `specdoc`) through `cmd /c`, which Claude Code needs there.
+- 1.2.0 was tagged but never reached npm; 1.2.1 carries it.
+
 ## 1.2.0 — 2026-12-11
 
 Cold start: plug specdoctor into an existing project with one command; the pages get written as the work reaches the code.

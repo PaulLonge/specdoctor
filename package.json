@@ -1,6 +1,6 @@
 {
   "name": "specdoctor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Keeps design docs checked against the code, for humans and AI agents.",
   "type": "module",
   "bin": {
