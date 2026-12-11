@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-11
 
 Cold start: plug specdoctor into an existing project with one command; the pages get written as the work reaches the code.
 
