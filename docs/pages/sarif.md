@@ -26,7 +26,7 @@ Upload (the action never uploads itself):
 permissions: { contents: read, security-events: write }
 steps:
   - uses: actions/checkout@v5
-  - uses: PaulLonge/specdoctor@main
+  - uses: PaulLonge/specdoctor@v1
     with: { sarif: true }
   - if: always()
     uses: github/codeql-action/upload-sarif@v3

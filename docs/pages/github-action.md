@@ -12,7 +12,7 @@ checkout, which runs [[check]] `--json` on the user's repo and reports.
 
 ```yaml
 - uses: actions/checkout@v5
-- uses: PaulLonge/specdoctor@main
+- uses: PaulLonge/specdoctor@v1
   with:
     fail-on: error   # error (default) | warning | none
     # path: .  pages: docs/pages  node-version: 22

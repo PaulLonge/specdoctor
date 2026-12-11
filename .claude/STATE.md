@@ -71,8 +71,14 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    Built from them (page decision-borrow-from-competitors): MCP server (`specdoc mcp`, 7 read-only tools, `init --mcp`), baseline
    (`check --baseline-write`, per-import keys for boundaries), SARIF (`check --sarif`, Action `sarif: true`), hook levels
    (observe/warn/block, default block). serve test flake fixed. 208 tests.
-   Open, Paul's call: GitHub description + topics; tag a release (`v1`) so the Action isn't pinned to @main; any posting.
-   Follow-ups: CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
+   Polish round (page decision-publish-and-polish) DONE: repo description + topics set; demo GIF, badges, CONTRIBUTING, ROADMAP,
+   CHANGELOG; `package.json` + `server.json` (npm `specdoctor` 1.0.0, mcpName io.github.PaulLonge/specdoctor; bin-symlink bug
+   fixed); unresolved imports (`areas --unresolved`, overview line, `check --verbose`); release v1.0.0 + moving tag `v1`,
+   README uses `@v1`. 228 tests.
+   WAITING ON PAUL: `npm login`, `npm publish --access public`, then `mcp-publisher login github` + `publish`
+   (docs/PUBLISHING.md); Glama, mcp.market. After that: README quick start to `npx specdoctor`, npm + registry badges.
+   Open, Paul's call: any posting; outside testers.
+   Follow-ups: move tag `v1` on each 1.x release. CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
    word-limit baseline key doesn't tell "near" from "over"; MCP has no write tools (by design).
 
 ## Active branches / worktrees
