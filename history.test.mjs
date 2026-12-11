@@ -61,7 +61,7 @@ test('history: statuses and area file counts over time', () => {
   const r = repo();
   try {
     story(r);
-    const h = historySamples(r.model());
+    const h = historySamples(r.model(), { budgetMs: 60000 }); // no time cut: a busy machine must not drop samples
     assert.equal(h.samples.length, 4);
     assert.deepEqual(h.samples.map((s) => s.pages), [{ a: 'planned' }, { a: 'built' }, { a: 'built', b: 'planned' }, { a: 'live', b: 'planned' }]);
     assert.deepEqual(h.samples.map((s) => s.pagesCount), [1, 1, 2, 2]);
@@ -79,7 +79,7 @@ test('history: at most 24 samples, always the first and HEAD; starts at the firs
     r.put('src/api/zero.ts', 'export const z = 0;\n');
     r.commit('before pages');
     for (let i = 0; i < 40; i++) { r.put(`src/api/f${i}.ts`, `export const x${i} = ${i};\n`); if (i === 3) r.page('a', 'built', 'src/api'); r.commit(`c${i}`); }
-    const h = historySamples(r.model());
+    const h = historySamples(r.model(), { budgetMs: 60000 }); // no time cut: a busy machine must not drop samples
     assert.ok(h.samples.length <= 24 && h.samples.length > 10);
     assert.equal(h.samples[0].pagesCount, 1); // the first sample is the first commit with a page, not the earlier code-only one
     assert.equal(h.samples[0].areaFiles.src, 5);

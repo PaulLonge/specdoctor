@@ -16,7 +16,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (40)
+## built (42)
 
 | id | type | title | summary |
 |---|---|---|---|
