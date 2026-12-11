@@ -27,7 +27,7 @@
   from about 1.9 s to 0.8 s.
 - The rules block gained one line (status sketch): run `init --rules <file>` again to clear "rules block out of date".
 
-## 1.0.1 — 2026-12-11 (tagged, not published to npm; in 1.1.0)
+## 1.0.1 — 2026-12-11
 
 - `init` writes `npx specdoc` (installed from npm) or `npx -y specdoctor` (run from the npx cache) into the rules, hooks and
   MCP config, not the path of npm's cache folder. Vendored copies still write `node <path>/specdoc.mjs`.
