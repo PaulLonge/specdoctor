@@ -96,6 +96,46 @@ Re-running replaces only specdoctor's block between the `<!-- specdoc:rules -->`
 (`init --hooks`); other agents get a rule to do by hand what the hooks do: `overview` at session start, `which <file>` before
 editing a file (the pages that claim it), `check` before finishing.
 
+### MCP server
+
+Any agent that speaks MCP (Claude Code, Cursor, Codex and others) can ask specdoctor directly. The server is read-only: the overview,
+the pages that claim a file, a page with its fact results, a search, the check results and the areas. It cannot change a file or
+stamp a page (stamping follows a re-read).
+
+```
+node specdoc.mjs init --mcp     # merges .mcp.json (Claude Code) and prints the Cursor and Codex snippets
+```
+
+By hand, Claude Code's `.mcp.json` or Cursor's `.cursor/mcp.json`: `{"mcpServers":{"specdoctor":{"command":"node","args":["path/to/specdoc.mjs","mcp"]}}}`.
+Codex, `~/.codex/config.toml`: `[mcp_servers.specdoctor]` with `command = "node"` and `args = ["path/to/specdoc.mjs", "mcp"]`.
+
+### Adopting it on an existing project
+
+Run `node specdoc.mjs check --baseline-write` once. It records today's findings in `docs/pages/specdoc-baseline.json`; commit it.
+From then on `check` and the Action report those as known and fail only on new problems (a new import breaking an already-known
+boundary is new). `--no-baseline` ignores the file.
+
+### Code scanning (SARIF)
+
+`check --sarif` writes `specdoctor.sarif` (SARIF 2.1.0). In the Action, set `sarif: true` and upload it:
+
+```yaml
+permissions: { contents: read, security-events: write }
+steps:
+  - uses: actions/checkout@v5
+  - uses: PaulLonge/specdoctor@main
+    with: { sarif: true }
+  - if: always()
+    uses: github/codeql-action/upload-sarif@v3
+    with: { sarif_file: specdoctor.sarif }
+```
+
+### How hard the hooks hold the agent
+
+`docs/pages/specdoc.json`: `"hooks": { "level": "observe" | "warn" | "block" }`. **observe** only logs to the trail; **warn** brings
+pages and notes, but the end of a session only shows a message; **block** (default) sends the agent back once while pages it
+touched are owed.
+
 ## Does it help an agent?
 
 A blind trial on two public repos: 10 questions each, written from the code before any page existed, every question answered

@@ -18,7 +18,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (42)
+## built (44)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -26,6 +26,7 @@
 | [anchors](anchors.md) |  | Anchors: claim part of a file | path#name claims one declaration (or a JSON subtree, a markdown section, a line range), so a big shared file does not stale every page. |
 | [architecture](architecture.md) | area | specdoctor's own shape | The seven areas of this repo and the boundaries between them, proved by check. |
 | [areas](areas.md) |  | Areas: the parts of a project | An area is a part of the project: derived from folders, or named in specdoc.json; a file belongs to the longest matching entry. |
+| [baseline](baseline.md) |  | Baseline: adopt without failing | check --baseline-write records today's findings; later checks report those as known and only new findings count. |
 | [boundaries](boundaries.md) |  | Boundary facts | The intended shape as facts (area a never uses b, uses only, uses nothing, only via), proved by check from the import graph. |
 | [check](check.md) |  | check: validate every page | check reads every page and brief, prints every finding, never writes, and exits 0 (clean or warnings), 1 (errors) or 2 (usage). |
 | [cli-entry](cli-entry.md) |  | The command line | node specdoc.mjs <command>: v1-v5 commands in specdoc.mjs, v6/v7 commands handed to lib/cli.mjs; usage errors exit 2. |
@@ -35,7 +36,7 @@
 | [demo](demo.md) |  | The demo: three problems in one minute | examples/demo is a tiny rate limiter with design pages, broken on purpose in three ways; its README walks the fixes and a test replays them. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
 | [github-action](github-action.md) |  | GitHub Action: check in pull requests | action.yml runs specdoctor check on a repo in CI, annotates the page files and writes a job summary; only errors fail. |
-| [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once. |
+| [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once; hooks.level observe, warn or block sets how hard. |
 | [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto". |
 | [index-and-list](index-and-list.md) |  | INDEX.md, list and index --json | index writes a deterministic INDEX.md (one table per status); list and index --json give the same records to tools. |
 | [init-and-rules](init-and-rules.md) |  | init and the rules block | init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF. |
@@ -54,6 +55,7 @@
 | [page-format](page-format.md) |  | A page: header, statuses, body | One markdown file per page under the pages root, a tiny key: value header, six statuses, [[id]] links in the body. |
 | [plan-by-long-press](plan-by-long-press.md) |  | Plan by long-press | Long-press an area to add a planned page there; long-press a page, then tap another, to say it needs that one first. |
 | [project-model](project-model.md) |  | The project model | One lazily built object every v6/v7 feature reads: the project's files, its areas, the claims, the import graph, area uses, history. |
+| [sarif](sarif.md) |  | SARIF output for code scanning | check --sarif writes SARIF 2.1.0 so findings show in GitHub's code scanning tab; the action writes it with sarif: true. |
 | [serve](serve.md) |  | specdoc serve: the map, live, on this computer | A Node http server on 127.0.0.1:4317 (next free port up to +10) serving the map, rebuilding on change, pushing server-sent events. |
 | [sibling-repos](sibling-repos.md) |  | Sibling repos | code:, link and fact paths may point outside the project root; a missing one is a warning, never an error. |
 | [skins](skins.md) |  | Skins | Two CSS-only skins, paper (default) and night; motion follows reduce motion and has an off switch; a removed skin name falls back to paper with a warning. |

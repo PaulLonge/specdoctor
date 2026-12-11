@@ -4,7 +4,7 @@ title: MCP server: any agent can ask for the pages
 status: built
 summary: `specdoc mcp` is a read-only MCP server over stdio (JSON-RPC by hand): overview, pages for a file, a page, lists, search, check and areas.
 area: agent
-links: [decision-borrow-from-competitors@9a0ad7cf, hooks@720dce83, agents-setup@569c8b57, decision-node-builtins-only@7176eaf9]
+links: [decision-borrow-from-competitors@9a0ad7cf, hooks@6308a1fb, agents-setup@569c8b57, decision-node-builtins-only@7176eaf9]
 code: [lib/mcp.mjs@b43cdae8]
 ---
 From [[decision-borrow-from-competitors]]: an agent that is not Claude Code (Cursor, Codex, anything with MCP) has no hooks

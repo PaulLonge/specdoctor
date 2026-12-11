@@ -36,7 +36,6 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
   (Paul's call, per their STATE); `init --hooks` would add the whole set.
 
 ## Next
-0. v7.test.mjs "serve (CLI): starts on a free port" flaked once in gymlog's copy (empty stdout; passed on rerun). Harden it.
 1. Tidy: two "changes since base" functions (lib/history.mjs `changesSince` for the map, lib/changes.mjs `changesAgainst` for
    /api/changes); fold into one.
 2. Serve on the phone: binds 127.0.0.1 only; reaching it from the phone needs a tunnel or a LAN opt-in flag (not built; security call).
@@ -67,10 +66,14 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    demo, quick start, Action, other agents, trial (+ leak-adjusted numbers), "does not claim"; `examples/demo` (2 errors, 1 warning
    on purpose, demo.test); GitHub Action (`action.yml`, `lib/ci.mjs`, self-check workflow); `init --agents agents-md|cursor|all`,
    `which <file>`. History flake fixed (test passes no time budget). 188 tests.
-   Open, Paul's call: drop 3D map + terminal/amber/blueprint skins, and stop advertising decisions/inbox/time slider (recommended);
-   GitHub description + topics; tag a release (`v1`) so the Action isn't pinned to @main; any posting.
-   Follow-ups: CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI.
-   First CI run on GitHub not yet seen: check the Actions tab after push.
+   CI green on GitHub (checkout/setup-node v5). Dropped (Paul agreed): 3D map, terminal/amber/blueprint skins (old names fall back
+   to paper). Competitors researched (docs/research/RESEARCH-competitors.md; DocGuard closest); README claims the combination.
+   Built from them (page decision-borrow-from-competitors): MCP server (`specdoc mcp`, 7 read-only tools, `init --mcp`), baseline
+   (`check --baseline-write`, per-import keys for boundaries), SARIF (`check --sarif`, Action `sarif: true`), hook levels
+   (observe/warn/block, default block). serve test flake fixed. 208 tests.
+   Open, Paul's call: GitHub description + topics; tag a release (`v1`) so the Action isn't pinned to @main; any posting.
+   Follow-ups: CI findings have no line numbers (annotations point at line 1); stale INDEX.md is only a warning in CI; the
+   word-limit baseline key doesn't tell "near" from "over"; MCP has no write tools (by design).
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).

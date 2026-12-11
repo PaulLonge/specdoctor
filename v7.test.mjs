@@ -441,8 +441,14 @@ test('serve (CLI): starts on a free port, writes serve.json, serves the map, and
   child.stdout.on('data', (c) => { out += c; });
   try {
     const file = path.join(p.dir, '.specdoctor', 'serve.json');
-    for (let i = 0; i < 100 && !fs.existsSync(file); i++) await new Promise((r) => setTimeout(r, 100));
-    const info = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // wait for both: serve.json written in full and the URL printed (they are not written in one step, so either may come first)
+    let info = null;
+    for (let i = 0; i < 150; i++) {
+      try { info = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { info = null; }
+      if (info && /http:\/\/127\.0\.0\.1:\d+\//.test(out)) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(info, 'serve.json written');
     assert.ok(info.port > busy && info.port <= busy + 10, `moved up from ${busy} to ${info.port}`);
     assert.equal(info.pid, child.pid);
     assert.match(out, new RegExp(`http://127\\.0\\.0\\.1:${info.port}/`));
