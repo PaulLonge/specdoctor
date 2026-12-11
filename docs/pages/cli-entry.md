@@ -4,7 +4,7 @@ title: The command line
 status: built
 summary: node specdoc.mjs <command>: v1-v5 commands in specdoc.mjs, v6/v7 commands handed to lib/cli.mjs; usage errors exit 2.
 area: core
-code: [specdoc.mjs#main@341d5c55, specdoc.mjs#parseArgs@71f15da0, specdoc.mjs#findProjectRoot@ae1ababd]
+code: [specdoc.mjs#main@dff175b1, specdoc.mjs#parseArgs@96cf9653, specdoc.mjs#findProjectRoot@ae1ababd]
 ---
 `main` parses the arguments, finds the pages root (`--root`, default `docs/pages`) and the project root (the nearest folder
 above it with `.git`, else `package.json`; `--project` overrides), then runs the command. The v6 and v7 commands are listed in
@@ -14,5 +14,5 @@ a usage error (exit 2) with the usage text. A closed pipe (`specdoc overview | h
 ```facts
 specdoc.mjs: has "if (e.code === 'EPIPE') process.exit(0)"
 specdoc.mjs: has "usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]"
-specdoc.mjs: has "import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';"
+specdoc.mjs: has "import { runV6, V6_COMMANDS, installHooks, installMcp } from './lib/cli.mjs';"
 ```
