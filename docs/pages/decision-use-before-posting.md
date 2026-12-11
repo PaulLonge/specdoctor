@@ -19,3 +19,10 @@ What follows:
 - The trials in `docs/trial/` stay as evidence for half 1 (accurate vs stale docs). They do not test upkeep. A test that would:
   replay months of real commits with pages kept by specdoctor vs pages left alone, then ask the same questions of both.
 - Named risks: an AI review after each commit may do the job as well; the page shape may not be the best way to organise docs.
+
+Claude's view, asked for (same day):
+- Stale docs mostly cost correctness, not tokens (x-algorithm: same tokens, wrong answers). Token savings come from short pages.
+- Upkeep as you go also pays for code that gets thrown away: keep pages for settled parts, light or none for experiments.
+- Weakest part: stamps record that an agent said it re-read a page, and can become a ritual. Facts and boundaries can't. Watch
+  whether re-reads ever change a page; if rarely, that's the ritual.
+- Best long-term shape is likely both: specdoctor picks which pages an AI review should look at.
