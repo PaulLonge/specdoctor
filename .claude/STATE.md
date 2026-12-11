@@ -53,10 +53,13 @@ Paul 10 Dec: **specdoctor** (repo/package); the file is still `specdoc.mjs`.
    tokens dearer). Pages on branch `specdoctor` of PaulLonge/fastify (f234c28) and PaulLonge/x-algorithm (bba45ef).
    Open, Paul's call: hand-check the doc-vs-code findings and draft fastify doc PRs / an x-algorithm write-up (nothing posted).
 
-7. Next round (from the page writers, ~20 items): anchors for `X.prototype.y =` / `module.exports = function` / computed keys,
-   ambiguous-anchor message, .d.ts import resolution, multi-line or regex facts, `NAME: T = v` facts, word limit counting facts,
-   areas of unrecognised file types vanishing, false import edge, init src guesses, `overview | head` EPIPE, quoted-colon titles.
-   Map: route player, layout lint (docs/research/RESEARCH-seecode.md).
+7. Fix round (11 Dec, from the page writers; 174 tests, check clean) DONE: anchors on `X.prototype.y =` / `module.exports = function f` /
+   `exports.NAME =` / `module.exports.NAME =`, top-level then non-alias then exported wins, ambiguous message; facts `NAME: T = v`,
+   `"key": v`, `matches /re/flags [= capture]`, `no-match`; word limit ignores facts and warns from 90%; areas of unrecognised file types
+   listed; tests and vendored tools exempt from areas/debt; `.d.ts` resolution; Python stdlib/`sys.path` false edge (phoenix -> grox);
+   EPIPE; "no stamps" with a stamped link; init guesses coverage from where the code is and warns on a gitignored rules file.
+   Item 9 (colon in title) was a misunderstanding: headers already take it unquoted (regression test added).
+   Still open: computed-key anchors; map: route player, layout lint (docs/research/RESEARCH-seecode.md).
 
 ## Active branches / worktrees
 - main; session worktree `.claude/worktrees/v6` (branch worktree-v6, = main).

@@ -4,7 +4,7 @@ title: survey and suggest
 status: built
 summary: survey drafts areas, page skeletons and proved facts for a project with few pages; suggest proposes facts for one page.
 area: agent
-code: [lib/survey.mjs@372285ea]
+code: [lib/survey.mjs@e0b0c76f]
 ---
 `survey` (dry run) / `--write`: the areas (into specdoc.json when none are set), one `type: area` page per area with a boundary
 fact of today's wiring, and up to 5 pages per area (40 in all) for its most imported files, each claiming the file's main symbol

@@ -4,22 +4,30 @@ title: Facts: this is still true
 status: built
 summary: A ```facts block holds one checkable claim per line; check proves each against the code on every run.
 area: core
-code: [specdoc.mjs#parseFact@438aab58, specdoc.mjs#evalFact@f85569b6, specdoc.mjs#pageFacts@fba67a8c]
+code: [specdoc.mjs#parseFact@46bd502a, specdoc.mjs#evalFact@1a5bf7ec, specdoc.mjs#pageFacts@fba67a8c]
 ---
 Forms: `path: NAME = value` (first assignment wins, comment lines skipped), `has "text"` / `lacks "text"`, `code-has` /
 `code-lacks` (comments removed first), `present` / `absent`; folders are searched file by file; `.json` takes a dotted path.
-`path#anchor` scopes any fact to the anchor's extent. Boundary facts (`area a never uses b`) are proved from the import graph,
+`path#anchor` scopes any fact to the anchor's extent. The name may carry a type or be a quoted key, so Rust and Python read as
+written: `src/a.rs: MAX: i64 = 300_000`, `cfg.py: "batch_size": 32`.
+
+**Patterns**: `matches /regex/flags` holds when the regex matches the file, anchor or folder (any file); `no-match /regex/flags`
+when it does not; `matches /regex(capture)/ = value` compares the first capture group. It runs over the whole text, so
+`\s*` spans lines: `a.rs: matches /param!\(\s*batch,\s*default = (\d+)/ = 300`. Flags `i m s u`; `^` and `$` match line ends
+only with `m`. Boundary facts (`area a never uses b`) are proved from the import graph,
 see [[boundaries]].
 
 Severity follows status: failing on built/on-preview/live is an ERROR; planned pages are skipped unless `check --planned`
 (INFO); on a dropped or superseded page a fact that still holds is a WARN (the old code still runs).
 
-Limit found dogfooding: there is no pattern form, so "every import is a `node:` built-in" cannot be a fact. This project uses
-`package.json: absent` instead (see [[decision-node-builtins-only]]).
+Dogfooding found there was no pattern form, so "every import is a `node:` built-in" could not be a fact; `no-match` now can.
+This project still uses `package.json: absent` (see [[decision-node-builtins-only]]).
 
 ```facts
 specdoc.mjs#evalFact: has "code-has"
 specdoc.mjs: has "fact fails: "
 specdoc.mjs: has "retired page's fact still holds"
 specdoc.mjs: has "planned fact fails: "
+specdoc.mjs#parseFact: has "(matches|no-match)"
+specdoc.mjs#parseFact: has "typedEquals(c[4])"
 ```

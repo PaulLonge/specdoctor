@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBoundary, evalBoundary, projectModel } from './lib/project.mjs';
+import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter } from './lib/project.mjs';
 import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
 
@@ -98,6 +98,17 @@ export const stripHistory = (body) => {
   return out + body.slice(at);
 };
 const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
+const NEAR_LIMIT = 0.9; // check warns from this share of maxWords up
+// The body without its ```facts blocks (fences included).
+const stripFacts = (body) => {
+  let state = null; // as in factLines: null outside fences, 'facts' in a facts block, 'code' in any other fence
+  return body.split('\n').filter((raw) => {
+    if (state === null && FACTS_OPEN.test(raw)) { state = 'facts'; return false; }
+    const was = state;
+    if (FENCE.test(raw)) state = state ? null : 'code';
+    return was !== 'facts';
+  }).join('\n');
+};
 const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 const splitList = (v) => asList(v).flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
 const term = (t) => t.trim().toLowerCase();
@@ -294,7 +305,10 @@ function openers(text, hash) {
 // or an object built inside a function never matches. top: a declaration outside every bracket at indentation 0.
 function declarations(lines, file, name, from, to, ctx) {
   const n = escapeRe(name);
-  const decl = new RegExp(`^(\\s*)(?:export\\s+(?:default\\s+)?)?(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(function\\*?|class|const|let|var|type|interface|enum|def)\\s+${n}(?![\\w$])`);
+  const decl = new RegExp(`^(\\s*)(?:export\\s+(?:default\\s+)?|(?:module\\.)?exports\\s*=\\s*)?(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(function\\*?|class|const|let|var|type|interface|enum|def)\\s+${n}(?![\\w$])`);
+  // `X.prototype.name = ...`, `exports.name = ...`, `module.exports.name = ...`: a property assigned at the top level (a dotted name must match whole)
+  const assign = new RegExp(`^(\\s*)((?:[\\w$]+\\.)${name.includes('.') ? '*' : '+'})${n}\\s*=(?![=>])`);
+  const exported = /^\s*(export\b|(?:module\.)?exports\b)/;
   const destructure = /^(\s*)(?:export\s+)?(const|let|var)\s+([[{].*?[\]}])\s*(?::[^=]*)?=(?!=)/;
   const member = new RegExp(`^(\\s*)(?:(?:static|async|public|private|protected|readonly|override|declare|get|set)\\s+)*(?:${n}|'${n}'|"${n}")[?!]?\\s*(?:<[^(]*>)?(\\(|:(?!:)|=(?![=>]))`);
   const py = /\.py$/i.test(file);
@@ -312,7 +326,11 @@ function declarations(lines, file, name, from, to, ctx) {
       const bound = d && d[3].replace(/=[^,\]}]*/g, '').replace(/[\w$]+\s*:(?!:)/g, '').match(/[\w$]+/g);
       if (bound?.includes(name)) m = [l, d[1], d[2]];
     }
-    if (m) { out.push({ i, indent: m[1].length, kind: m[2], top: !stack.length && !m[1].length }); continue; }
+    if (m) { out.push({ i, indent: m[1].length, kind: m[2], top: !stack.length && !m[1].length, exp: exported.test(l) }); continue; }
+    if (!py && !stack.length && (m = assign.exec(l))) {
+      out.push({ i, indent: m[1].length, kind: 'assign', top: !m[1].length, exp: exported.test(l), alias: /=\s*[\w$.]+\s*;?\s*(\/\/.*)?$/.test(l) });
+      continue;
+    }
     m = member.exec(l);
     if (!m || stack.some(isBody)) continue;
     const inner = stack.at(-1);
@@ -338,12 +356,14 @@ function declarations(lines, file, name, from, to, ctx) {
 // (not found) or { ambiguous: [1-based lines] }.
 function codeExtent(lines, file, anchor, span) {
   const hint = /^(.*)@(\d+)$/.exec(anchor);
-  const chain = (hint ? hint[1] : anchor).split('.');
+  let chain = (hint ? hint[1] : anchor).split('.');
   const hash = HASH_COMMENTS.test(file);
   const text = lines.join('\n');
   const ctx = openers(text, hash);
   const offset = (i) => lines.slice(0, i).join('\n').length + (i ? 1 : 0);
   let from = 0, to = lines.length, d = null;
+  // a dotted anchor that is an assigned property as written (`Reply.prototype.send`, `module.exports.x`) is one name, not a chain
+  if (chain.length > 1 && !/\.py$/i.test(file) && declarations(lines, file, chain.join('.'), 0, lines.length, ctx).length) chain = [chain.join('.')];
   for (let k = 0; k < chain.length; k++) {
     const all = declarations(lines, file, chain[k], from, to, ctx);
     if (!all.length) return null;
@@ -351,7 +371,10 @@ function codeExtent(lines, file, anchor, span) {
     if (last && hint) d = all.reduce((a, b) => (Math.abs(b.i + 1 - hint[2]) < Math.abs(a.i + 1 - hint[2]) ? b : a));
     else {
       const top = all.filter((x) => x.top);
-      const pick = top.length ? top : all;
+      let pick = top.length ? top : all;
+      // several: a declaration beats `exports.x = x` (an alias of it), then the one exported definition wins
+      if (pick.length > 1 && pick.some((x) => !x.alias)) pick = pick.filter((x) => !x.alias);
+      if (pick.length > 1 && pick.filter((x) => x.exp).length === 1) pick = pick.filter((x) => x.exp);
       if (pick.length > 1) return { ambiguous: pick.map((x) => x.i + 1) };
       d = pick[0];
     }
@@ -508,7 +531,8 @@ export function factLines(body) {
   return out;
 }
 
-// `path[#anchor]: NAME = value | NAME absent | has "text" | lacks "text" | code-has "text" | code-lacks "text" | absent | present`
+// `path[#anchor]: NAME = value | NAME: Type = value | "key": value | NAME absent | has "text" | lacks "text" | code-has "text" |
+// code-lacks "text" | matches /re/flags [= capture] | no-match /re/flags | absent | present`
 // -> { line, file, kind, name, value, text } or null. In "text", \" and \\ are unescaped.
 export function parseFact(line) {
   const b = parseBoundary(line);
@@ -521,8 +545,15 @@ export function parseFact(line) {
   if (t) return { line, file, kind: t[1], text: t[2].replace(/\\(["\\])/g, '$1') };
   const a = /^(\S+)\s+absent$/.exec(rest);
   if (a) return { line, file, kind: 'unset', name: a[1] };
+  const r = /^(matches|no-match)\s+\/((?:\\.|[^/\\])+?)\/([a-z]*)(?:\s+=\s+(.*))?$/.exec(rest);
+  if (r) return { line, file, kind: r[1], pattern: r[2], flags: r[3], ...(r[4] !== undefined ? { value: r[4] } : {}) };
   const e = /^((?:\[[^\]]*\]|[^\s=[])+)\s*=\s*(.*)$/.exec(rest);
-  return e ? { line, file, kind: 'eq', name: e[1], value: e[2] } : null;
+  if (e) return { line, file, kind: 'eq', name: e[1], value: e[2] };
+  // `NAME: Type = value` (Rust, TypeScript) and `"key": value` (a dict or object entry): the name before the first colon
+  const c = /^(?:"([^"]+)"|'([^']+)'|((?:\[[^\]]*\]|[^\s=[:])+))\s*:(?!:)\s*(.*)$/.exec(rest);
+  if (!c) return null;
+  const eq = typedEquals(c[4]);
+  return { line, file, kind: 'eq', name: c[1] ?? c[2] ?? c[3], value: (eq >= 0 ? c[4].slice(eq + 1) : c[4]).trim().replace(/[,;]$/, '').trim() };
 }
 
 // Value at a JSON path in parsed JSON, or undefined. Numeric parts index arrays; `arr[key=value]` selects the first element whose
@@ -635,10 +666,32 @@ export function evalFact(f, projectRoot, model = null) {
     return { ok: there === (f.kind === 'present'), actual: there ? 'present' : 'absent', note: there ? 'it exists' : 'it does not exist' };
   }
   if (!stat) return { ok: false, actual: null, note: 'file not found', missing: true };
+  const regexKind = f.kind === 'matches' || f.kind === 'no-match';
   const search = /has|lacks/.test(f.kind);
   const has = /has$/.test(f.kind);
+  let re = null;
+  if (regexKind) {
+    try { re = new RegExp(f.pattern, f.flags.replace(/[gy]/g, '')); } catch (err) { return { ok: false, actual: null, note: `bad regex /${f.pattern}/${f.flags}: ${err.message}` }; }
+  }
+  // a regex fact: the first match in the text (a capture group, when the fact says `= value`)
+  const reFact = (s, where) => {
+    const m = re.exec(s);
+    if (f.kind === 'no-match') return m ? { ok: false, actual: `matches ${where(s, m.index)}`, note: `matches ${where(s, m.index)}` } : { ok: true, actual: 'no match', note: 'no match' };
+    if (!m) return { ok: false, actual: 'no match', note: 'no match' };
+    if (f.value === undefined) { const actual = `matches ${where(s, m.index)}`; return { ok: true, actual, note: actual }; }
+    const got = m[1] ?? m[0];
+    return { ok: unquote(got.trim()) === unquote(f.value.trim()), actual: got, note: `file says ${got}` };
+  };
   if (stat.isDirectory()) {
-    if (!search) return { ok: false, actual: null, note: 'a folder fact takes has, lacks, code-has, code-lacks, present or absent' };
+    if (regexKind && f.value === undefined) {
+      const texts = folderTexts(abs, projectRoot);
+      for (const [rel, t] of texts) {
+        const m = re.exec(t);
+        if (m) { const actual = `matches in ${rel} line ${lineAt(t, m.index)}`; return { ok: f.kind === 'matches', actual, note: actual }; }
+      }
+      return { ok: f.kind === 'no-match', actual: 'no match', note: `no match in ${texts.length} files` };
+    }
+    if (!search) return { ok: false, actual: null, note: 'a folder fact takes has, lacks, code-has, code-lacks, matches, no-match, present or absent' };
     const texts = folderTexts(abs, projectRoot);
     for (const [rel, t] of texts) {
       const s = f.kind.startsWith('code-') ? codeOnly(t, rel) : t;
@@ -650,6 +703,7 @@ export function evalFact(f, projectRoot, model = null) {
   if (anchor && !x) return { ok: false, actual: null, note: anchorIssue(projectRoot, f.file) };
   const text = x ? x.text : readText(abs);
   const shift = x ? x.start - 1 : 0;
+  if (regexKind) return reFact(text, (s, i) => `line ${shift + lineAt(s, i)}`);
   if (search) {
     const s = f.kind.startsWith('code-') ? codeOnly(text, file) : text;
     const at = s.indexOf(f.text);
@@ -968,8 +1022,10 @@ export function check(root, projectRoot, opts = {}) {
     if (hist) add('error', p, hist);
     if (p.type && !/^\w+(-\w+)*$/.test(p.type)) add('warning', p, `type "${p.type}" must be one word or hyphenated words`);
 
-    const words = countWords(stripHistory(p.body));
-    if (words > config.maxWords) add('warning', p, `body is ${words} words (limit ${config.maxWords})`);
+    // the facts block is data, not prose: it does not count; a page nearing the limit is told so before it goes over
+    const words = countWords(stripFacts(stripHistory(p.body)));
+    if (words > config.maxWords) add('warning', p, `body is ${words} words (limit ${config.maxWords}; the facts block does not count)`);
+    else if (words >= Math.ceil(config.maxWords * NEAR_LIMIT)) add('warning', p, `body is ${words} words, near the limit of ${config.maxWords} (the facts block does not count)`);
     for (const c of p.code) {
       if (!fs.existsSync(path.resolve(projectRoot, splitAnchor(c).file))) add('warning', p, isOutside(projectRoot, c) ? `sibling not found: ${c}` : `code path "${c}" does not exist`);
       else anchorFound(c);
@@ -978,7 +1034,8 @@ export function check(root, projectRoot, opts = {}) {
     for (const e of stale) add('warning', p, `${e.target} changed since stamped`);
     if (stale.length) staleCount++;
     if (ACTIVE.includes(p.status)) {
-      const stamped = LIST_KEYS.some((k) => p.entries[k].some((e) => e.stamp));
+      // (a stamp on a link does not prove the code: a page that also has a link problem still owes its code stamps)
+      const stamped = p.entries.code.some((e) => e.stamp);
       if (p.code.length && !stamped) add('warning', p, `no stamps (run: specdoc stamp ${p.id})`);
       const markers = leftoverMarkers(p.body);
       if (markers.length) add('warning', p, `leftover markers in the body: ${markers.join(', ')}`);
@@ -1336,6 +1393,31 @@ function gitignoreState(projectRoot) {
   return `${old === null ? 'created' : 'appended to'} .gitignore: .specdoctor/`;
 }
 
+// Where the code is, for a new specdoc.json: the top-level folders holding code (not docs, examples, tests or a vendored copy of
+// this tool) and the code files at the root (not config files). `ignore` gets the test globs when tests sit inside those.
+const NOT_SRC_DIR = /^(docs?|examples?|benchmarks?|\.\w+)$/i;
+const CONFIG_FILE_NAME = /^\.|(^|\.)(config|rc)\.[cm]?[jt]s$|^(setup|conftest)\.py$/;
+function guessCoverage(projectRoot) {
+  const files = projectFiles(projectRoot);
+  const exempt = exemptFilter(files);
+  const code = sourceFiles(files).filter((f) => !exempt(f));
+  const src = new Set();
+  for (const f of code) {
+    const [top, ...rest] = f.split('/');
+    if (rest.length ? !NOT_SRC_DIR.test(top) : !CONFIG_FILE_NAME.test(top)) src.add(rest.length ? top : f);
+  }
+  // no code yet: the usual folders, when they exist
+  const none = !src.size;
+  if (none) for (const d of ['src', 'lib', 'app']) if (fs.existsSync(path.join(projectRoot, d)) && fs.statSync(path.join(projectRoot, d)).isDirectory()) src.add(d);
+  const list = none ? [...src] : [...src].sort((a, b) => (a.includes('.') && !a.includes('/') ? 1 : 0) - (b.includes('.') && !b.includes('/') ? 1 : 0) || a.localeCompare(b));
+  const inside = files.filter((f) => exempt(f) && list.some((d) => f === d || f.startsWith(d + '/')));
+  const ignore = [];
+  if (inside.some((f) => /(^|[._-])(test|tests|spec)\.[^/.]+$|_test\./.test(f))) ignore.push('**/*.test.*', '**/*.spec.*', '**/*_test.*');
+  for (const d of ['test', 'tests', '__tests__', 'spec', 'e2e', '__mocks__', 'fixtures']) if (inside.some((f) => f.split('/').includes(d))) ignore.push(`**/${d}/**`);
+  for (const f of files) if (f.endsWith('/specdoc.mjs') && files.includes(f.replace(/specdoc\.mjs$/, 'lib/project.mjs')) && list.some((d) => f.startsWith(d + '/'))) ignore.push(`${f.replace(/\/specdoc\.mjs$/, '')}/**`);
+  return { src: list, ignore };
+}
+
 // Sets up a project: pages root, specdoc.json, INDEX.md (never overwritten), with rulesFile the rules block, and when the tool
 // lives inside the project a .gitattributes line. Returns one line per file: what was created, updated or left alone.
 // A rulesFile missing at the project root while one of that name exists in a subfolder is a usage error, unless force.
@@ -1357,9 +1439,10 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
   const cfgPath = path.join(root, CONFIG_FILE);
   const writeJson = (data) => fs.writeFileSync(cfgPath, JSON.stringify(data, null, 2) + '\n');
   if (!fs.existsSync(cfgPath)) {
-    const src = ['src', 'lib', 'app'].filter((d) => fs.existsSync(path.join(projectRoot, d)) && fs.statSync(path.join(projectRoot, d)).isDirectory());
-    writeJson({ coverage: { src, ignore: [] }, ...(rulesFile ? { rules: [rulesFile] } : {}) });
+    const guess = guessCoverage(projectRoot);
+    writeJson({ coverage: guess, ...(rulesFile ? { rules: [rulesFile] } : {}) });
     say('created', cfgPath);
+    out.push(guess.src.length ? `guessed coverage.src: ${guess.src.join(', ')} (edit ${CONFIG_FILE} if that is wrong)` : `no code found to guess coverage.src from: name its folders in ${CONFIG_FILE}`);
   } else if (rulesFile && !loadConfig(root).rules.includes(rulesFile)) {
     const data = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
     writeJson({ ...data, rules: [...(data.rules || []), rulesFile] });
@@ -1371,6 +1454,8 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
   if (rulesFile) {
     const abs = path.resolve(projectRoot, rulesFile);
     say(writeRules(abs, projectRules(root, projectRoot)), abs);
+    const ignored = spawnSync('git', ['check-ignore', '-q', '--', rulesFile], { cwd: projectRoot, windowsHide: true });
+    if (!ignored.error && ignored.status === 0) out.push(`WARN ${rulesFile} is gitignored: the rules block will not be committed, so other checkouts and agents will not see it (un-ignore it, or use a tracked file: init --rules <file>)`);
   }
   const toolDir = path.dirname(fileURLToPath(import.meta.url));
   if (!isOutside(projectRoot, toolDir)) out.push(gitattributes(projectRoot, slash(path.relative(projectRoot, toolDir))));
@@ -1820,6 +1905,8 @@ export function main(argv, io = process) {
 // Run as a command only when executed directly (case-insensitive on Windows, where drive/folder case can differ).
 const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
 if (process.argv[1] && norm(fileURLToPath(import.meta.url)) === norm(path.resolve(process.argv[1]))) {
+  // `specdoc overview | head`: the reader closing the pipe is not an error; stop quietly
+  for (const s of [process.stdout, process.stderr]) s.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
   const code = main(process.argv.slice(2));
   if (code instanceof Promise) code.then((c) => { process.exitCode = c; });
   else process.exitCode = code;

@@ -119,7 +119,7 @@ for (const [name, setup, pattern] of errorCases) {
 }
 
 const warningCases = [
-  ['body over maxWords (from specdoc.json)', ({ page, write }) => { write('specdoc.json', '{ "maxWords": 5 }'); page('a', {}, 'one two three four five six'); }, /body is 6 words \(limit 5\)/],
+  ['body over maxWords (from specdoc.json)', ({ page, write }) => { write('specdoc.json', '{ "maxWords": 5 }'); page('a', {}, 'one two three four five six'); }, /body is 6 words \(limit 5; /],
   ['missing code path', ({ page, dir }) => { fs.writeFileSync(path.join(dir, 'real.ts'), ''); page('a', { status: 'planned', code: '[real.ts, src/gone.ts]' }); }, /^WARN a\.md: code path "src\/gone\.ts" does not exist$/m],
   ['live page links to dropped page', ({ page }) => { page('a', { status: 'live', links: '[b]' }); page('b', { status: 'dropped' }); }, /live page links to dropped page "b"/],
   ['built page refs superseded page in body', ({ page }) => { page('a', {}, '[[b]]'); page('b', { status: 'superseded', superseded_by: 'c' }); page('c'); }, /built page links to superseded page "b"/],
@@ -162,7 +162,7 @@ test('check: a page naming the page it replaced is not a warning', () => {
 
 test('check: word count excludes history blocks', () => {
   const p = cleanProject(({ page, write }) => {
-    write('specdoc.json', '{ "maxWords": 3 }');
+    write('specdoc.json', '{ "maxWords": 4 }');
     page('a', {}, 'one two three\n<!-- history -->\nfour five six seven\n<!-- /history -->');
   });
   assert.match(p.run('check').out, /0 errors, 0 warnings/);
@@ -1042,7 +1042,7 @@ test('init on an empty project creates the root, specdoc.json (src guessed) and 
   fs.writeFileSync(path.join(p.dir, 'lib'), 'a file, not a folder');
   const r = p.run('init');
   assert.equal(r.code, 0, r.err);
-  assert.equal(r.out, 'created docs/pages\ncreated docs/pages/specdoc.json\ncreated docs/pages/INDEX.md\ncreated .gitignore: .specdoctor/\n');
+  assert.equal(r.out, 'created docs/pages\ncreated docs/pages/specdoc.json\nguessed coverage.src: src, app (edit specdoc.json if that is wrong)\ncreated docs/pages/INDEX.md\ncreated .gitignore: .specdoctor/\n');
   assert.equal(fs.readFileSync(path.join(p.dir, '.gitignore'), 'utf8'), '.specdoctor/\n', 'local state (map, trail, comments) is never committed');
   assert.deepEqual(JSON.parse(p.read('specdoc.json')), { coverage: { src: ['src', 'app'], ignore: [] } });
   assert.match(p.run('check').out, /^0 pages, 0 errors, 0 warnings$/m);
@@ -1053,7 +1053,7 @@ test('init on an empty project creates the root, specdoc.json (src guessed) and 
   const bare = project();
   fs.rmSync(bare.pages, { recursive: true });
   bare.run('init');
-  assert.deepEqual(JSON.parse(bare.read('specdoc.json')), { coverage: { src: [], ignore: [] } }, 'no src/lib/app: an empty src list');
+  assert.deepEqual(JSON.parse(bare.read('specdoc.json')), { coverage: { src: [], ignore: [] } }, 'no code and no src/lib/app: an empty src list');
   assert.match(bare.run('coverage').out, /^0 files, 0 claimed, 0 unclaimed, 0 claimed only by retired pages$/m);
   bare.cleanup();
   p.cleanup();
@@ -1067,7 +1067,7 @@ test('init --rules: appends to a CRLF file keeping CRLF, re-run is a no-op, repl
   put(p, '.gitignore', 'node_modules/\r\n.env');
   const r = p.run('init', '--rules', 'CLAUDE.md');
   assert.equal(r.code, 0, r.err);
-  assert.equal(r.out, 'left alone docs/pages\ncreated docs/pages/specdoc.json\nleft alone docs/pages/INDEX.md\nappended rules block to CLAUDE.md\nappended to .gitignore: .specdoctor/\n');
+  assert.equal(r.out, 'left alone docs/pages\ncreated docs/pages/specdoc.json\nno code found to guess coverage.src from: name its folders in specdoc.json\nleft alone docs/pages/INDEX.md\nappended rules block to CLAUDE.md\nappended to .gitignore: .specdoctor/\n');
   assert.equal(fs.readFileSync(path.join(p.dir, '.gitignore'), 'utf8'), 'node_modules/\r\n.env\r\n.specdoctor/\r\n', 'CRLF kept');
   const claude = () => fs.readFileSync(path.join(p.dir, 'CLAUDE.md'), 'utf8');
   assert.equal(claude(), `# Project\r\nRule one.\r\n\r\n${BLOCK_FOR(p, '\r\n')}\r\n`);
@@ -1238,7 +1238,7 @@ test('facts v5: scoped, absent/present, folders, code-has, NAME absent, JSON len
   bad('src/deep/: code-lacks "acwr"', 'found in src/deep/x.ts line 3');
   ok('src/deep: lacks "nothing like this"');
   bad('src/deep/: has "zzz"', 'not found in 2 files');
-  bad('src/deep/: X = 1', 'a folder fact takes has, lacks, code-has, code-lacks, present or absent');
+  bad('src/deep/: X = 1', 'a folder fact takes has, lacks, code-has, code-lacks, matches, no-match, present or absent');
   // code-has / code-lacks ignore comments
   ok('src/types.ts: has "LOW_TRUST_RPE"');
   ok('src/types.ts: code-lacks "LOW_TRUST_RPE"');

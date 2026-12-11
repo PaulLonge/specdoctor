@@ -9,9 +9,10 @@ code: [specdoc.mjs#main@0f9aea19, specdoc.mjs#parseArgs@542633e2, specdoc.mjs#fi
 `main` parses the arguments, finds the pages root (`--root`, default `docs/pages`) and the project root (the nearest folder
 above it with `.git`, else `package.json`; `--project` overrides), then runs the command. The v6 and v7 commands are listed in
 `V6_COMMANDS` and run by [[v6-commands]]. A bad command or option, a missing pages root, a bad specdoc.json or an unknown id is
-a usage error (exit 2) with the usage text.
+a usage error (exit 2) with the usage text. A closed pipe (`specdoc overview | head`) exits 0 quietly, not with an unhandled EPIPE.
 
 ```facts
+specdoc.mjs: has "if (e.code === 'EPIPE') process.exit(0)"
 specdoc.mjs: has "usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]"
 specdoc.mjs: has "import { runV6, V6_COMMANDS, installHooks } from './lib/cli.mjs';"
 ```

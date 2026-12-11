@@ -4,7 +4,7 @@ title: The import graph
 status: built
 summary: Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto".
 area: model
-code: [lib/project.mjs#importGraph@95ce16ce, lib/project.mjs#jsImports@7bac18bb, lib/project.mjs#pyImports@2e95b312, lib/project.mjs#resolveJs@cabddd15, lib/project.mjs#importedBy@5373e9a2, lib/langs.mjs@ebbd56d0]
+code: [lib/project.mjs#importGraph@a8a3ea97, lib/project.mjs#jsImports@7bac18bb, lib/project.mjs#pyImports@2e95b312, lib/project.mjs#resolveJs@ee603e98, lib/project.mjs#resolvePy@e252f9fb, lib/project.mjs#importedBy@5373e9a2, lib/langs.mjs@ebbd56d0]
 ---
 Read from JS/TS (`import`, `export ... from`, `require`, `import()`), Python, HTML (`<script src>`, `<link href>`) and CSS
 (`@import`). Specifiers resolve relative paths, `.js` written for `.ts`, `index` files, tsconfig `paths`, configured `aliases` and
@@ -21,6 +21,11 @@ install (see [[decision-optional-switches]]).
 - **Go**: an import under a `go.mod` module path gives the package folder. **C/C++**: `#include "x"` next to the file, in
   `include/` folders, at the root, or by a unique path suffix.
 
+From a `.ts`, `.tsx` or `.d.ts` file `../fastify` finds `fastify.d.ts` before `fastify.js` (TypeScript's order); a `.js` file gets
+`fastify.js`. A Python module found by file name alone (a script folder put on `sys.path`) is never a standard-library name
+(`import types` is not `grox/core/schedules/types.py`) and must be in the importer's own top folder unless that file mentions
+`sys.path`.
+
 Unresolved imports keep `to: null` (std, packages, generated code, a miss). A folder target counts as importing each file in it.
 
 Limits: what is loaded by reading a file rather than importing it is invisible (here `lib/map.mjs` reads `lib/map.js` with `fs`,
@@ -31,6 +36,8 @@ only judged for JS/TS, Python and Rust. Inline Rust modules and macros are not f
 lib/project.mjs#importGraph: has "parser: used.length ? `auto: ${used.join(', ')}` : 'regex'"
 docs/pages/specdoc.json: entries.0 = "lib/map.js"
 lib/langs.mjs#rustImports: has "use\s+"
+lib/project.mjs: has "const TS_TRY = ['', '.ts', '.tsx', '.d.ts'"
+lib/project.mjs#resolvePy: has "PY_STDLIB.has(top)"
 lib/langs.mjs#jvmResolve: has "a package object"
 lib/map.mjs: has "const GRAPH = /\.(m?[jt]sx?|c[jt]s|mts|py|vue|svelte|astro|rs)$/i;"
 ```
