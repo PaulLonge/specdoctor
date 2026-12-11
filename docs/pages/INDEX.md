@@ -20,6 +20,7 @@
 
 | id | type | title | summary |
 |---|---|---|---|
+| [agents-setup](agents-setup.md) |  | Setup for other agents: AGENTS.md, Cursor, which | init --agents writes the rules block into CLAUDE.md, AGENTS.md (Codex, Jules, Amp) and .cursor/rules/specdoctor.mdc; `which <file>` stands in for the hooks. |
 | [anchors](anchors.md) |  | Anchors: claim part of a file | path#name claims one declaration (or a JSON subtree, a markdown section, a line range), so a big shared file does not stale every page. |
 | [architecture](architecture.md) | area | specdoctor's own shape | The seven areas of this repo and the boundaries between them, proved by check. |
 | [areas](areas.md) |  | Areas: the parts of a project | An area is a part of the project: derived from folders, or named in specdoc.json; a file belongs to the longest matching entry. |
@@ -60,4 +61,4 @@
 | [this-change](this-change.md) |  | This change | What this branch touched: files changed against the default branch (or the last 10 commits on it), uncommitted work, their pages. |
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
-| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close and serve. |
+| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve and which. |

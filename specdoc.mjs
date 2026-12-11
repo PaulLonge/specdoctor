@@ -991,7 +991,7 @@ export function check(root, projectRoot, opts = {}) {
   const model = projectModel(root, projectRoot, config, pages);
   for (const k of config.unknown) findings.push(finding('warning', CONFIG_FILE, null, `unknown key "${k}"`));
   for (const f of config.rules) {
-    const problem = rulesProblem(path.resolve(projectRoot, f), projectRules(root, projectRoot));
+    const problem = rulesProblem(path.resolve(projectRoot, f), projectRules(root, projectRoot, f));
     if (problem) findings.push(finding('warning', CONFIG_FILE, null, `${problem === 'stale' ? `rules block in ${f} is out of date` : `no rules block in ${f}`} (run: specdoc init --rules ${f})`));
   }
   for (const file of packs) findings.push(finding('warning', file, null, 'pack output saved inside the pages root'));
@@ -1321,6 +1321,22 @@ export const RULES = [
   '11. **Start from the overview** (`specdoc overview`; the hooks load it, and bring a file\'s pages when it is read). A new code file is claimed by',
   '   a page when it is created; an edited file leaves its pages owed until they are re-read and stamped. The map: `specdoc map`.',
 ].join('\n');
+// Extra rules for agents without hooks (AGENTS.md readers, Cursor): what the hooks do for Claude Code, done by hand.
+export const NO_HOOK_RULES = [
+  '12. **No hooks here, so do by hand what they do.** At session start run `<tool> overview`. Before editing a file run `<tool> which <file>`',
+  '   and read the pages it names; after editing, re-read them, fix what changed, then `specdoc stamp <id>`. Before you finish, run `specdoc check`.',
+].join('\n');
+// Which rules text a file gets: CLAUDE.md has the hooks; AGENTS.md and Cursor rules do not.
+export const needsHandRules = (file) => /(^|\/)AGENTS\.md$/i.test(file) || /\.mdc$/i.test(file);
+export const AGENT_TARGETS = { claude: 'CLAUDE.md', 'agents-md': 'AGENTS.md', cursor: '.cursor/rules/specdoctor.mdc' };
+const AGENT_ALIASES = { agents: 'agents-md', codex: 'agents-md', jules: 'agents-md', amp: 'agents-md', 'claude-code': 'claude' };
+const CURSOR_HEAD = '---\ndescription: specdoctor design-page rules: read the pages for a file before editing it, keep them true, run check before finishing\nalwaysApply: true\n---\n\n';
+// --agents list -> [{ file, head }]; head is the frontmatter a new file starts with (Cursor).
+export function agentTargets(list) {
+  const names = splitList(list || '').flatMap((n) => (n === 'all' ? Object.keys(AGENT_TARGETS) : [AGENT_ALIASES[n.toLowerCase()] || n.toLowerCase()]));
+  for (const n of names) if (!AGENT_TARGETS[n]) throw new UsageError(`--agents: unknown agent "${n}" (use claude, agents-md (codex, jules, amp), cursor or all)`);
+  return [...new Set(names)].map((n) => ({ file: AGENT_TARGETS[n], head: n === 'cursor' ? CURSOR_HEAD : '' }));
+}
 export const rulesText = (root, tool) => RULES.replaceAll('<root>', root).replaceAll('<tool>', tool);
 const RULES_OPEN = '<!-- specdoc:rules -->';
 const RULES_CLOSE = '<!-- /specdoc:rules -->';
@@ -1328,8 +1344,9 @@ const RULES_BLOCK = /<!-- specdoc:rules -->[\s\S]*?<!-- \/specdoc:rules -->/;
 
 // The rules for this pages root and this tool file, both as paths from the project root (the command gains `--root` when the
 // pages root is not the default, so the commands work as written from the project root).
-function projectRules(root, projectRoot) {
-  return rulesText(slash(path.relative(projectRoot, root)) || '.', toolCommand(root, projectRoot));
+function projectRules(root, projectRoot, file = '') {
+  const text = rulesText(slash(path.relative(projectRoot, root)) || '.', toolCommand(root, projectRoot));
+  return needsHandRules(file) ? text + '\n' + NO_HOOK_RULES.replaceAll('<tool>', toolCommand(root, projectRoot)) : text;
 }
 // The command that runs this tool from the project root: `node <tool>` (+ `--root <root>` when not the default).
 function toolCommand(root, projectRoot) {
@@ -1340,12 +1357,12 @@ function toolCommand(root, projectRoot) {
 
 // Writes the rules block into a file: replaced between the markers, else appended after one blank line, else a new file.
 // Keeps the file's line endings. Returns what it did.
-export function writeRules(abs, rules) {
+export function writeRules(abs, rules, head = '') {
   const old = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
   const eol = old && old.includes('\r\n') ? '\r\n' : '\n';
   const block = [RULES_OPEN, rules, RULES_CLOSE].join('\n').replace(/\n/g, eol);
   let text;
-  if (old === null || !old.trim()) text = block + eol;
+  if (old === null || !old.trim()) text = head.replace(/\n/g, eol) + block + eol;
   else if (RULES_BLOCK.test(old)) text = old.replace(RULES_BLOCK, () => block);
   else text = old.replace(/(\r?\n)*$/, '') + eol + eol + block + eol;
   if (text === old) return 'rules block up to date in';
@@ -1422,7 +1439,7 @@ function guessCoverage(projectRoot) {
 // lives inside the project a .gitattributes line. Returns one line per file: what was created, updated or left alone.
 // A rulesFile missing at the project root while one of that name exists in a subfolder is a usage error, unless force.
 // defaultRoot (no --root given): a root without specdoc.json while a specdoc.json exists elsewhere in the project is refused too.
-export function init(root, projectRoot, rulesFile, { force = false, defaultRoot = false } = {}) {
+export function init(root, projectRoot, rulesFile, { force = false, defaultRoot = false, agents = '' } = {}) {
   if (defaultRoot && !force && !fs.existsSync(path.join(root, CONFIG_FILE))) {
     const roots = walkFiles(projectRoot).filter((f) => path.basename(f) === CONFIG_FILE).map((f) => slash(path.relative(process.cwd(), path.dirname(f))) || '.');
     if (roots.length) throw new UsageError(`no pages root at ${slash(path.relative(process.cwd(), root))}, but ${CONFIG_FILE} is in ${roots.join(' and ')}; did you mean --root ${roots[0]}? (--force creates it)`);
@@ -1432,6 +1449,9 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
     if (near.length) throw new UsageError(`${rulesFile} does not exist at the project root; did you mean ${near.join(' or ')}? (--force creates it)`);
   }
   if (rulesFile) rulesFile = slash(path.relative(projectRoot, path.resolve(projectRoot, rulesFile)));
+  // every rules file to write: --rules <file>, then each --agents target (a file named twice once)
+  const targets = [...(rulesFile ? [{ file: rulesFile, head: /\.mdc$/i.test(rulesFile) ? CURSOR_HEAD : '' }] : []), ...agentTargets(agents)]
+    .filter((t, i, all) => all.findIndex((u) => u.file === t.file) === i);
   const out = [];
   const say = (what, abs) => out.push(`${what} ${slash(path.relative(projectRoot, abs)) || '.'}`);
   if (fs.existsSync(root)) say('left alone', root);
@@ -1440,22 +1460,26 @@ export function init(root, projectRoot, rulesFile, { force = false, defaultRoot 
   const writeJson = (data) => fs.writeFileSync(cfgPath, JSON.stringify(data, null, 2) + '\n');
   if (!fs.existsSync(cfgPath)) {
     const guess = guessCoverage(projectRoot);
-    writeJson({ coverage: guess, ...(rulesFile ? { rules: [rulesFile] } : {}) });
+    writeJson({ coverage: guess, ...(targets.length ? { rules: targets.map((t) => t.file) } : {}) });
     say('created', cfgPath);
     out.push(guess.src.length ? `guessed coverage.src: ${guess.src.join(', ')} (edit ${CONFIG_FILE} if that is wrong)` : `no code found to guess coverage.src from: name its folders in ${CONFIG_FILE}`);
-  } else if (rulesFile && !loadConfig(root).rules.includes(rulesFile)) {
+  } else if (targets.some((t) => !loadConfig(root).rules.includes(t.file))) {
     const data = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    writeJson({ ...data, rules: [...(data.rules || []), rulesFile] });
+    writeJson({ ...data, rules: [...(data.rules || []), ...targets.map((t) => t.file).filter((f) => !(data.rules || []).includes(f))] });
     say('updated (rules)', cfgPath);
   } else say('left alone', cfgPath);
   const indexPath = path.join(root, INDEX_FILE);
   if (fs.existsSync(indexPath)) say('left alone', indexPath);
   else { fs.writeFileSync(indexPath, renderIndex(loadPages(root).pages)); say('created', indexPath); }
-  if (rulesFile) {
-    const abs = path.resolve(projectRoot, rulesFile);
-    say(writeRules(abs, projectRules(root, projectRoot)), abs);
-    const ignored = spawnSync('git', ['check-ignore', '-q', '--', rulesFile], { cwd: projectRoot, windowsHide: true });
-    if (!ignored.error && ignored.status === 0) out.push(`WARN ${rulesFile} is gitignored: the rules block will not be committed, so other checkouts and agents will not see it (un-ignore it, or use a tracked file: init --rules <file>)`);
+  for (const { file, head } of targets) {
+    const abs = path.resolve(projectRoot, file);
+    say(writeRules(abs, projectRules(root, projectRoot, file), head), abs);
+    const ignored = spawnSync('git', ['check-ignore', '-q', '--', file], { cwd: projectRoot, windowsHide: true });
+    if (!ignored.error && ignored.status === 0) out.push(`WARN ${file} is gitignored: the rules block will not be committed, so other checkouts and agents will not see it (un-ignore it, or use a tracked file: init --rules <file>)`);
+  }
+  // other agents' files that exist but were not asked for: say so, write nothing
+  for (const [name, file] of [['agents-md', 'AGENTS.md'], ['cursor', '.cursor']]) {
+    if (fs.existsSync(path.join(projectRoot, file)) && !targets.some((t) => t.file === AGENT_TARGETS[name])) out.push(`hint: ${file} exists; add the rules block there too with: init --agents ${name}`);
   }
   const toolDir = path.dirname(fileURLToPath(import.meta.url));
   if (!isOutside(projectRoot, toolDir)) out.push(gitattributes(projectRoot, slash(path.relative(projectRoot, toolDir))));
@@ -1709,7 +1733,8 @@ const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project
   index [--stdout | --json]            write INDEX.md in the pages root (or print it, or print JSON)
   list [--status s[,s]] [--type t[,t]] [--json]   one line per page: id  status  title
   coverage [--json]                    files under specdoc.json coverage.src that no page's code: claims
-  init [--rules <file> [--force]]      create the pages root, specdoc.json, INDEX.md (never overwrites), .gitattributes line; --rules writes the rules block into <file>
+  init [--rules <file> [--force]] [--agents claude,agents-md,cursor|all]   create the pages root, specdoc.json, INDEX.md (never overwrites), .gitattributes line; --rules writes the rules block into <file>; --agents writes it where each agent reads it (agents-md = AGENTS.md for Codex, Jules, Amp; cursor = .cursor/rules/specdoctor.mdc)
+  which <file>...                      the pages that claim each file (what the hooks bring a Claude Code session when it reads one)
   rules                                print the rules block for CLAUDE.md / AGENTS.md
   pack [<id>...] [--brief <name>] [--type t[,t]] [--since <ref|YYYY-MM-DD>] [--depth N] [--title "..."] [-o <file>]
        [--full <ids>] [--full-links] [--history] [--budget <tokens>] [--data <path[#a.b]>] [--mermaid]
@@ -1733,7 +1758,7 @@ function parseArgs(argv) {
   const opts = { _: [], full: [], data: [] };
   const valued = { '--root': 'root', '--project': 'project', '--depth': 'depth', '-o': 'out', '--out': 'out', '--title': 'title',
     '--brief': 'brief', '--budget': 'budget', '--status': 'status', '--full': 'full', '--type': 'type', '--since': 'since', '--data': 'data',
-    '--rules': 'rules', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
+    '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
     '--diff': 'diff', '--force': 'force', '--hooks': 'hooks', '--write': 'write', '--open': 'open' };
@@ -1769,7 +1794,7 @@ export function main(argv, io = process) {
     const projectRoot = opts.project ? path.resolve(opts.project) : findProjectRoot(root);
     if (command === 'rules') { say(projectRules(root, projectRoot)); return 0; }
     if (command === 'init') {
-      init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root }).forEach(say);
+      init(root, projectRoot, opts.rules, { force: opts.force, defaultRoot: !opts.root, agents: opts.agents }).forEach(say);
       if (opts.hooks) say(installHooks(root, projectRoot));
       return 0;
     }
