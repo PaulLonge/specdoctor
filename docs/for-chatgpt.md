@@ -35,7 +35,7 @@ So a page is never just prose: it is a claim the tool can test. `node specdoc.mj
 - **survey / suggest**: drafts areas, page skeletons and proved facts for an existing project.
 - **pack**: bundles any slice of pages into one file to hand to another AI or a reviewer.
 - **map**: one self-contained HTML file (works offline, on a phone): the areas as a dependency graph, pages coloured by status,
-  "what breaks if this changes", a time slider over git history, and a 3D view.
+  "what breaks if this changes", and a time slider over git history.
 - **serve**: the same map served live on 127.0.0.1, with a comments inbox shared between the human and the agent.
 
 Constraints: Node 22+ built-ins only, no npm dependencies, no build step. The model is optional: the checks are deterministic,

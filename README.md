@@ -149,7 +149,7 @@ the code, that both the agent and the human can navigate. `specdoc.mjs` now need
 | 4 | **Born with the code**: a new file must be claimed; an edit leaves its pages owed; the agent is sent back once to settle them | hooks |
 | 5 | **Survey**: drafts areas, page skeletons and proved facts for an existing project in seconds | `survey`, `suggest` |
 | 6 | **Decisions from chat** (optional): what the human said that reads like a decision, quoted verbatim, proposed as pages | hooks, `decisions` |
-| 7 | **The map**: one self-contained HTML file, phone-first, four lenses (Explore, Investigate, Plan, Prune), five skins | `map` |
+| 7 | **The map**: one self-contained HTML file, phone-first, four lenses (Explore, Investigate, Plan, Prune), two skins (paper, night) | `map` |
 
 ### Areas and imports
 
@@ -242,7 +242,6 @@ today. `--write` adds them.
   minimised; long links routed through the gaps), each page a tile coloured by status. Arrows: grey "uses" (thicker = more imports),
   red where a link closes a cycle, dashed red where a boundary breaks. Closer: page titles. Closer still: each page's summary, files
   and facts (✓ ✗). **Find on the map** flies to an area, page or file; ⛶ goes full screen; keys `+` `-` `0` and arrows work too.
-  **3D** turns each dependency layer into a floor: drag turns and tilts it (shift-drag moves).
   Tap a page, an area or a file for its panel: **What breaks?** lights up everything whose code imports it, directly (solid) or through
   others (dashed), and fades the rest. Under the map: **This change** lights up what it touched, and the **time slider** (▶ plays it)
   shows each page's status at up to 24 points in the git history, pages that did not exist yet faded out. Below: the areas with
@@ -259,7 +258,8 @@ today. `--write` adds them.
 
 Trust is not a lens: a page not confirmed right now carries one quiet "being re-checked" mark. Status is always a symbol and a word
 (● live, ◐ on-preview, ■ built, ○ planned, ✕ dropped, ↷ superseded), never colour alone. Skins (`--skin`, `"map": { "skin": ... }`, or the
-Aa menu): `paper`, `night`, `terminal`, `amber`, `blueprint`. Effects follow "reduce motion" and have an off switch. `/` searches.
+Aa menu): `paper` (default) and `night`. An unknown or removed skin name (the old `terminal`, `amber` and `blueprint` included)
+warns and falls back to paper. Motion follows "reduce motion" and has an off switch. `/` searches.
 
 ### Switches
 

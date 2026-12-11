@@ -2,20 +2,25 @@
 id: skins
 title: Skins
 status: built
-summary: Five CSS-only skins (paper, night, terminal, amber, blueprint); effects follow reduce motion and have an off switch.
+summary: Two CSS-only skins, paper (default) and night; motion follows reduce motion and has an off switch; a removed skin name falls back to paper with a warning.
 area: map
-code: [lib/map.css@0ce935c6, lib/map.mjs#SKINS@8822c17e]
+code: [lib/map.css@400fe01b, lib/map.mjs#SKINS@a1e403dc]
 ---
-`--skin`, `"map": { "skin": ... }` or the Aa menu. Skins change colours, type and effects only, never layout, and because a
-one-colour skin cannot show green against red, every status carries a symbol and a word. The CRT flicker of terminal and amber runs
-only with effects on and never under "reduce motion".
+`--skin`, `"map": { "skin": ... }` or the Aa menu. Skins change colours and type only, never layout, and every status carries a symbol
+and a word, never colour alone. Each skin also sets `--trace-in`, the second colour of the trace ([[map-trace]]).
 
-Since v7 the default look is the plain one (paper, system fonts); see [[decision-map-look]]. Each skin also sets `--trace-in`,
-the second colour of the trace ([[map-trace]]), so "uses" and "used by" differ in every skin.
+Terminal, amber and blueprint were dropped on 11 Dec 2026 ([[decision-drop-3d-and-skins]]; before that see [[decision-map-look]]).
+Asking for one, or for any unknown name, writes a warning to stderr and uses paper, so an old config or script keeps working. A saved
+browser choice that no longer exists falls back to the page's own skin.
 
 ```facts
 lib/map.mjs: has "paper: 'Paper: warm light, ink and pencil',"
-lib/map.mjs: has "blueprint: 'Blueprint: white lines on drafting blue',"
+lib/map.mjs: has "night: 'Night: dark slate, quiet colour',"
+lib/map.mjs: lacks "blueprint:"
+lib/map.mjs: lacks "amber:"
+lib/map.mjs: lacks "terminal:"
+lib/map.css: lacks "data-skin=\"blueprint\""
+lib/map.css: lacks "flicker"
 lib/map.css: has "@media (prefers-reduced-motion: reduce)"
-lib/map.css: has "[data-effects=\"on\"] #app"
+lib/cli.mjs#runV6: has "using paper"
 ```

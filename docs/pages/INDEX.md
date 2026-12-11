@@ -2,21 +2,22 @@
 
 # Index
 
-## live (9)
+## live (10)
 
 | id | type | title | summary |
 |---|---|---|---|
 | [decision-adoption-first](decision-adoption-first.md) | decision | Decision: make it adoptable before adding features | After an outside review, the next work is a README that sells the benefit, a demo, a GitHub Action and setup for other agents; no new major features. |
 | [decision-build-all-seven](decision-build-all-seven.md) | decision | Decision: build all seven parts of v6 | On 10 Dec 2026 Paul asked for all seven v6 parts, the map included: overview, architecture, hooks, born with the code, survey, decisions, map. |
+| [decision-drop-3d-and-skins](decision-drop-3d-and-skins.md) | decision | Decision: drop the 3D view and three skins | The 3D map view and the terminal, amber and blueprint skins are gone (paper and night stay); decisions-from-chat, the inbox and the time slider stay but are no longer pitched. |
 | [decision-local-only](decision-local-only.md) | decision | Decision: serve binds localhost only | specdoc serve listens on 127.0.0.1 and writes only through the page format; reaching it from a phone is not built (a security call). |
 | [decision-map-lenses](decision-map-lenses.md) | decision | Decision: the map's four jobs, Explore by default | The map serves four jobs as lenses (Explore, Investigate, Plan, Prune); Paul chose Explore as the default on 10 Dec 2026. |
-| [decision-map-look](decision-map-look.md) | decision | Decision: the map's look | Skins for style (10 Dec), then v7: plain and readable, the contour redesign dropped; effort on what the map does. |
+| [decision-map-look](decision-map-look.md) | decision | Decision: the map's look | Skins for style (10 Dec), then v7: plain and readable, the contour redesign dropped; effort on what the map does; since 11 Dec only paper and night remain. |
 | [decision-name-specdoctor](decision-name-specdoctor.md) | decision | Decision: the name is specdoctor | Paul chose specdoctor (of specdoctor / specdoc / driftstop) on 10 Dec 2026; the file is still specdoc.mjs. |
 | [decision-node-builtins-only](decision-node-builtins-only.md) | decision | Decision: Node built-ins only | specdoctor has no npm dependencies and no build step: copy specdoc.mjs and lib/ into a project and run it with Node 22+. |
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (42)
+## built (41)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -38,7 +39,6 @@
 | [index-and-list](index-and-list.md) |  | INDEX.md, list and index --json | index writes a deterministic INDEX.md (one table per status); list and index --json give the same records to tools. |
 | [init-and-rules](init-and-rules.md) |  | init and the rules block | init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF. |
 | [llm-switch](llm-switch.md) |  | The llm switch | llm is off by default; "agent" prints briefs for the running agent; "api" calls the Messages API with plain fetch, no SDK. |
-| [map-3d](map-3d.md) |  | 3D floors | The 3D button tilts the layered map into floors, one per dependency layer: an arrow pointing up a floor is visible at a glance. |
 | [map-file](map-file.md) |  | The map: one self-contained HTML file | map writes .specdoctor/map.html: the data and the client inlined, no network, opens anywhere, a phone included. |
 | [map-keys](map-keys.md) |  | Keyboard, status line and deep links | Esc unwinds one mode at a time; arrow keys step to a neighbouring area; a status line says what is selected; #focus= links open on it. |
 | [map-labels](map-labels.md) |  | Gutter labels: every area named when zoomed out | Zoomed out, an area name that does not fit in its box goes to a left or right gutter, stacked by height with a leader line to its box. |
@@ -54,7 +54,7 @@
 | [project-model](project-model.md) |  | The project model | One lazily built object every v6/v7 feature reads: the project's files, its areas, the claims, the import graph, area uses, history. |
 | [serve](serve.md) |  | specdoc serve: the map, live, on this computer | A Node http server on 127.0.0.1:4317 (next free port up to +10) serving the map, rebuilding on change, pushing server-sent events. |
 | [sibling-repos](sibling-repos.md) |  | Sibling repos | code:, link and fact paths may point outside the project root; a missing one is a warning, never an error. |
-| [skins](skins.md) |  | Skins | Five CSS-only skins (paper, night, terminal, amber, blueprint); effects follow reduce motion and have an off switch. |
+| [skins](skins.md) |  | Skins | Two CSS-only skins, paper (default) and night; motion follows reduce motion and has an off switch; a removed skin name falls back to paper with a warning. |
 | [stale-and-claim](stale-and-claim.md) |  | stale, claim and unclaim | stale is the re-reading list (with git diffs clipped to anchors); claim and unclaim edit a page's code: line for you. |
 | [stamps](stamps.md) |  | Stamps: this changed since someone read it | Each links:/code: entry carries the first 8 hex of a SHA-256 of its target; check warns when the target has changed. |
 | [survey-and-suggest](survey-and-suggest.md) |  | survey and suggest | survey drafts areas, page skeletons and proved facts for a project with few pages; suggest proposes facts for one page. |
@@ -62,3 +62,9 @@
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve and which. |
+
+## dropped (1)
+
+| id | type | title | summary |
+|---|---|---|---|
+| [map-3d](map-3d.md) |  | 3D floors (dropped) | Dropped 11 Dec 2026 (see decision-drop-3d-and-skins). It was: the 3D button tilts the layered map into floors, one per dependency layer: an arrow pointing up a floor is visible at a glance. |

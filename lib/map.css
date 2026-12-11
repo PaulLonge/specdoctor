@@ -1,4 +1,4 @@
-/* specdoctor map. Skins are CSS variables only; layout and status symbols never change with the skin. */
+/* specdoctor map. Two skins (paper, night), CSS variables only; layout and status symbols never change with the skin. */
 :root, [data-skin="paper"] {
   --bg: #f4efe4; --bg2: #ebe4d6; --card: #fbf8f1; --ink: #2a2520; --soft: #6b6157; --line: #d6ccba; --accent: #b4532a; --accent-ink: #fff;
   --live: #2f7d4f; --preview: #7a5ab8; --built: #2c5d8a; --planned: #8a7f72; --dropped: #a33b2b; --superseded: #8a6a2a; --warn: #a33b2b;
@@ -11,19 +11,6 @@
   --live: #6fcf97; --preview: #b19cf0; --built: #7fb2e5; --planned: #8d97a8; --dropped: #ef7b6b; --superseded: #d9b26a; --warn: #ef7b6b;
   --font: var(--ui); --shadow: 0 1px 0 rgba(0, 0, 0, .3); --trace-in: #5cc6cf;
 }
-[data-skin="terminal"], [data-skin="amber"] {
-  --p: #39ff7a; --bg: #050a06; --bg2: #08120a; --card: #07100a; --ink: var(--p); --soft: color-mix(in srgb, var(--p) 62%, black); --line: color-mix(in srgb, var(--p) 28%, black);
-  --accent: var(--p); --accent-ink: #050a06; --trace-in: color-mix(in srgb, var(--p) 45%, white);
-  --live: var(--p); --preview: var(--p); --built: var(--p); --planned: var(--soft); --dropped: var(--soft); --superseded: var(--soft); --warn: var(--p);
-  --font: var(--mono); --ui: var(--mono); --radius: 2px; --shadow: none; --glow: 0 0 4px color-mix(in srgb, var(--p) 55%, transparent);
-}
-[data-skin="amber"] { --p: #ffb23e; --bg: #0c0702; --bg2: #140b03; --card: #110902; --accent-ink: #0c0702; }
-[data-skin="blueprint"] {
-  --bg: #134a7c; --bg2: #11406b; --card: rgba(255, 255, 255, .06); --ink: #f2f7ff; --soft: #b5cbe6; --line: rgba(255, 255, 255, .35); --accent: #ffe08a; --accent-ink: #134a7c; --trace-in: #8ff0e6;
-  --live: #ffffff; --preview: #ffe08a; --built: #ffffff; --planned: #b5cbe6; --dropped: #ffb3a8; --superseded: #ffd9a0; --warn: #ffb3a8;
-  --font: "Segoe Print", "Bradley Hand", var(--mono); --ui: var(--mono); --radius: 0; --shadow: none;
-  --grid: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 24px 24px;
-}
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -35,16 +22,8 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; overflow-wrap: break-word; }
 main, header.top { min-width: 0; }
 
-/* CRT effects: scanlines, a soft vignette, a slow flicker. Off with reduced motion or the effects switch. */
-[data-skin="terminal"] body::after, [data-skin="amber"] body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .55) 100%);
-}
-[data-skin="terminal"][data-effects="on"] #app, [data-skin="amber"][data-effects="on"] #app { animation: flicker 6s infinite steps(1); }
 [data-effects="on"] .boot { animation: boot .5s ease-out; }
-@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .96; } 48% { opacity: 1; } 82% { opacity: .98; } }
 @keyframes boot { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-[data-effects="off"] body::after { display: none; }
 @media (prefers-reduced-motion: reduce) { #app, .boot { animation: none !important; } * { transition: none !important; } }
 
 /* header */
@@ -64,7 +43,6 @@ nav.lenses { position: sticky; top: 0; z-index: 20; background: color-mix(in srg
 .tabs { display: flex; flex: 1; min-width: 0; gap: 2px; background: var(--bg2); border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); padding: 3px; overflow-x: auto; }
 .tabs button { flex: 1; border: 0; background: none; padding: 8px 10px; border-radius: var(--radius); font: 600 .9rem/1 var(--ui); color: var(--soft); cursor: pointer; white-space: nowrap; min-height: 36px; }
 .tabs button[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
-[data-skin="terminal"] .tabs button[aria-current="page"], [data-skin="amber"] .tabs button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); text-shadow: none; }
 .iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); min-width: 40px; height: 40px; cursor: pointer; font: 600 .85rem var(--ui); }
 .search { margin-top: 8px; position: relative; }
 .search input { width: 100%; padding: 10px 12px 10px 34px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); font: .95rem var(--ui); }
@@ -224,14 +202,11 @@ details.fold .rows { border: 0; border-top: 1px solid var(--line); border-radius
 footer.foot { overflow-wrap: anywhere; margin-top: 40px; font: .78rem var(--ui); color: var(--soft); }
 .zleads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .zleads path { fill: none; stroke: var(--soft); stroke-width: 1; opacity: .7; }
-.zleads path.guide { stroke-dasharray: 3 3; opacity: .9; }
 .zedges circle.anchor { fill: var(--soft); }
 /* gutter names: wrapped, never cut, on a quiet backing so they read over the drawing */
 .zlabel.gut { white-space: normal; overflow: visible; overflow-wrap: break-word; line-height: 1.15; font-size: .78rem; padding: 2px 5px; border-radius: 6px; background: color-mix(in srgb, var(--bg2) 88%, transparent); }
 .zlabel.gut.gl { text-align: right; }
 .zlabel.gut span { display: none; }
-.zfloor { position: absolute; left: 0; top: 0; font: .72rem/1.2 var(--ui); color: var(--soft); text-align: right; padding: 2px 5px; background: color-mix(in srgb, var(--bg2) 88%, transparent); border-radius: 6px; }
-.zfloor b { font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; }
 /* the trace: out (what it uses) in the accent colour, in (what uses it) in a second colour, 2 hops fainter, the rest dimmed */
 .zoom.focus .zedges path.on.out { stroke: var(--accent); }
 .zoom.focus .zedges path.on.in { stroke: var(--trace-in); }
@@ -256,10 +231,7 @@ button.chip.more { cursor: pointer; color: var(--soft); }
 button.chip.rel { cursor: pointer; color: var(--ink); }
 button.chip.rel.out { border-color: var(--accent); } button.chip.rel.in { border-color: var(--trace-in); }
 .zstatus { font: .8rem/1.35 var(--ui); color: var(--soft); margin: 6px 2px 0; min-height: 1.35em; }
-/* 3D floors: perspective on the viewport, the world keeps its children's depth; cycles are red in 2D and 3D */
-.zoom.d3 { perspective: 2200px; perspective-origin: 50% 50%; }
-.zoom.d3 .zworld { transform-style: preserve-3d; }
-.zoom.d3 .zbox { box-shadow: 0 18px 30px rgba(0, 0, 0, .18); }
+/* cycles are red */
 .zedges path.cycle { stroke: var(--warn); opacity: .9; }
 .iconbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 /* under the map: this change, the time slider */

@@ -1,4 +1,4 @@
-// Tests for the v6 parts: the model (areas, imports, boundaries), overview, hooks, survey, suggest, decisions, map.
+﻿// Tests for the v6 parts: the model (areas, imports, boundaries), overview, hooks, survey, suggest, decisions, map.
 // Run: node --test "*.test.mjs". Every fixture is a fresh temp dir.
 
 import { test } from 'node:test';
@@ -232,7 +232,7 @@ test('suggest: proposes facts for constants the page names or states, each prove
 
 // ---------- map ----------
 
-test('map: one self-contained HTML file with the data; --json; skins; unknown skin is a usage error', () => {
+test('map: one self-contained HTML file with the data; --json; skins; an unknown or removed skin falls back to paper with a warning', () => {
   const p = proj(APP);
   p.page('view', { code: '[src/ui/view.ts]', area: 'ui' }, 'Body with [[later]].');
   p.page('later', { status: 'planned', code: '[src/ui/button.tsx]' }, 'Needs [[view]] and [[next]].');
@@ -255,11 +255,20 @@ test('map: one self-contained HTML file with the data; --json; skins; unknown sk
   assert.deepEqual(data.areas.find((a) => a.name === 'ui').uses, { db: 1, shared: 1 });
   const j = JSON.parse(p.run(['map', '--json']).out);
   assert.equal(j.pages.length, 5);
-  assert.match(p.run(['map', '--skin', 'terminal', '-o', 'm.html']).out, /wrote m\.html/);
-  assert.match(p.read('m.html'), /data-skin="terminal"/);
-  const bad = p.run(['map', '--skin', 'neon']);
-  assert.equal(bad.code, 2);
-  assert.match(bad.err, /unknown skin "neon" \(skins: paper, night, terminal, amber, blueprint\)/);
+  assert.match(p.run(['map', '--skin', 'night', '-o', 'm.html']).out, /wrote m\.html/);
+  assert.match(p.read('m.html'), /data-skin="night"/);
+  // a removed or unknown skin (flag or config) warns and falls back to paper; it never fails
+  for (const old of ['terminal', 'amber', 'blueprint', 'neon']) {
+    const r2 = p.run(['map', '--skin', old, '-o', 'm.html']);
+    assert.equal(r2.code, 0, r2.err);
+    assert.match(r2.err, new RegExp('warning: unknown skin "' + old + '" \\(skins: paper, night\\); using paper'));
+    assert.match(p.read('m.html'), /data-skin="paper"/);
+  }
+  p.put('docs/pages/specdoc.json', JSON.stringify({ map: { skin: 'terminal' } }));
+  const r3 = p.run(['map', '-o', 'm.html']);
+  assert.equal(r3.code, 0, r3.err);
+  assert.match(r3.err, /unknown skin "terminal"/);
+  assert.match(p.read('m.html'), /data-skin="paper"/);
   p.done();
 });
 
