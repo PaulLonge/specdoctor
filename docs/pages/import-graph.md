@@ -4,7 +4,7 @@ title: The import graph
 status: built
 summary: Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto".
 area: model
-code: [lib/project.mjs#importGraph@a8a3ea97, lib/project.mjs#jsImports@7bac18bb, lib/project.mjs#pyImports@2e95b312, lib/project.mjs#resolveJs@ee603e98, lib/project.mjs#resolvePy@e252f9fb, lib/project.mjs#importedBy@5373e9a2, lib/langs.mjs@ebbd56d0]
+code: [lib/project.mjs#importGraph@cd7fea0d, lib/project.mjs#jsImports@7bac18bb, lib/project.mjs#pyImports@2e95b312, lib/project.mjs#resolveJs@ee603e98, lib/project.mjs#resolvePy@e252f9fb, lib/project.mjs#importedBy@5373e9a2, lib/langs.mjs@928b68ad]
 ---
 Read from JS/TS (`import`, `export ... from`, `require`, `import()`), Python, HTML (`<script src>`, `<link href>`) and CSS
 (`@import`). Specifiers resolve relative paths, `.js` written for `.ts`, `index` files, tsconfig `paths`, configured `aliases` and
@@ -26,7 +26,8 @@ From a `.ts`, `.tsx` or `.d.ts` file `../fastify` finds `fastify.d.ts` before `f
 (`import types` is not `grox/core/schedules/types.py`) and must be in the importer's own top folder unless that file mentions
 `sys.path`.
 
-Unresolved imports keep `to: null` (std, packages, generated code, a miss). A folder target counts as importing each file in it.
+Imports that resolve nowhere keep `to: null` and a `kind`: external (std, packages) or unresolved (a miss that looks like it should be
+in the project, generated code): see [[unresolved-imports]]. A folder target counts as importing each file in it.
 
 Limits: what is loaded by reading a file rather than importing it is invisible (here `lib/map.mjs` reads `lib/map.js` with `fs`,
 so it is in `entries`). Same-package JVM and Go references need no import, so they are not edges; "nothing imports this" is

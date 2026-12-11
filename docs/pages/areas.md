@@ -15,11 +15,15 @@ An area's entry may be a single file, as this repo's own areas are (`core` is `s
 exactly, but every listing printed entries as folders (`lib/serve.mjs/`). Found dogfooding and fixed 10 Dec 2026: entries that
 are files print as files in `areas`, `survey`, the overview and the map.
 
+`areas` also prints, per area, the imports read (resolved / external / unresolved) and the files not parsed; `areas --unresolved` lists
+them ([[unresolved-imports]]).
+
 ```facts
 lib/project.mjs: has "const CONTAINERS = new Set(['src', 'lib', 'packages', 'apps', 'app', 'modules', 'services', 'libs', 'crates']);"
 lib/project.mjs#areaOf: has "file === f ||"
 lib/project.mjs#deriveAreas: has "sourceFiles(files).filter((f) => !exempt(f)"
 lib/project.mjs: has "export const sourceFiles"
 lib/project.mjs#exemptFilter: has "tools.some((d) => f.startsWith(d))"
+lib/cli.mjs: has "if (opts.unresolved) {"
 lib/project.mjs#placeLabel: has "files.includes(f) ? f : `${f}/`"
 ```

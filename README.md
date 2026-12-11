@@ -329,7 +329,8 @@ decision-like messages of a transcript; with `llm` "api" it drafts pages into `.
 
 - Hooks are Claude Code only; other agents get the CLI (`overview` in their rules file).
 - Regex imports miss imports built at runtime and unconfigured aliases; `parsers: "auto"` fixes most of that for TS and Python. Ruby,
-  PHP, C#, Swift, Lua and shell are listed but not parsed (no tree-sitter).
+  PHP, C#, Swift, Lua and shell are listed but not parsed (no tree-sitter). `areas --unresolved` lists the imports that resolved
+  nowhere and the files not parsed, so a clean boundary is not mistaken for a complete one.
 - Rust, JVM, Go and C/C++ are read by regex, not compiled. Java, Scala, Kotlin and Go code uses its own package without imports, so
   those references are not edges, and "nothing imports these" is only judged for JS/TS, Python and Rust. Rust macros, inline modules
   and `pub use` re-exports are not followed (an import through a re-export links to the module that re-exports it). Generated code

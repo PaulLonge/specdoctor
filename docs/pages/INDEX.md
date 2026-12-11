@@ -19,7 +19,7 @@
 | [decision-publish-and-polish](decision-publish-and-polish.md) | decision | Decision: publish on npm and the MCP registry; polish the GitHub page | Publish specdoctor to npm and list the MCP server in the registries; set the repo description and topics, tag v1; add a demo GIF, badges, CONTRIBUTING, a roadmap and unresolved-import reporting. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (45)
+## built (46)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -67,6 +67,7 @@
 | [this-change](this-change.md) |  | This change | What this branch touched: files changed against the default branch (or the last 10 commits on it), uncommitted work, their pages. |
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
+| [unresolved-imports](unresolved-imports.md) |  | What the graph could not read | Every import is resolved, external or unresolved, and code files in unparsed languages are counted, so a clean boundary is not read as a complete one. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which and mcp ([[mcp]]). |
 
 ## dropped (1)

@@ -1075,6 +1075,12 @@ export function check(root, projectRoot, opts = {}) {
         if (f.breaks?.length) findings.at(-1).imports = [...new Set(f.breaks.map((e) => `${e.file}->${e.spec}`))].sort();
       }
       else if (GONE.includes(p.status) && f.ok) add('warning', p, `retired page's fact still holds: ${f.line}`);
+      // `check --verbose`: a boundary that holds holds over the imports that were read; say what its area's graph could not read
+      if (opts.verbose && ACTIVE.includes(p.status) && f.ok && /^area\s/.test(f.line)) {
+        const s = model.importStats.get(parseBoundary(f.line)?.from);
+        const gaps = [s?.unresolved && `${s.unresolved} unresolved import${s.unresolved === 1 ? '' : 's'}`, s?.unparsed.length && `${s.unparsed.length} file${s.unparsed.length === 1 ? '' : 's'} not parsed`].filter(Boolean);
+        if (gaps.length) add('info', p, `holds over the imports that were read: ${gaps.join(' and ')} in area ${parseBoundary(f.line).from} (specdoc areas --unresolved): ${f.line}`);
+      }
     }
     if (p.switch.length) {
       switches ||= loadSwitches(config, projectRoot);
@@ -1742,7 +1748,7 @@ export { walkFiles, slash, git, ACTIVE, GONE, INDEX_ORDER, readText, byIdOrder, 
 // ---------- CLI ----------
 
 const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] [options]
-  check [--json] [--planned] [--sarif [file]] [--baseline-write | --no-baseline]
+  check [--json] [--planned] [--verbose] [--sarif [file]] [--baseline-write | --no-baseline]
                                        validate pages and briefs; exit 0 ok/warnings, 1 errors, 2 usage; SARIF 2.1.0 to a file
                                        (default specdoctor.sarif, - for stdout); baseline: known findings do not count
   stamp <id>... | --all [--quiet]      stamp every links:/replaces:/about:/code: entry of those pages with its target's current hash
@@ -1760,7 +1766,7 @@ const USAGE = `usage: node specdoc.mjs <command> [--root <pages dir>] [--project
                                        join pages (+ linked pages as a summary table) into one markdown file
 v6:
   overview [--json]                    one screen (~500 tokens): what the project is, its areas, what is owed, what is planned
-  areas [--json]                       the areas, their files and pages, and which area uses which (from imports)
+  areas [--json] [--unresolved]        the areas, their files and pages, which area uses which (from imports), and the imports and files not read
   map [-o <file>] [--skin <name>] [--json]   the map: one self-contained HTML file (default .specdoctor/map.html)
   survey [--write] [--json] [--per-area N] [--max N]   draft areas, page skeletons and proved facts for an existing project
   suggest <id> [--write] [--json]      facts the page's text states that the code proves today
@@ -1782,7 +1788,7 @@ function parseArgs(argv) {
     '--rules': 'rules', '--agents': 'agents', '--transcript': 'transcript', '--skin': 'skin', '--per-area': 'perArea', '--max': 'max', '--port': 'port' };
   const flags = { '--json': 'json', '--stdout': 'stdout', '--all': 'all', '--full-links': 'fullLinks', '--history': 'history',
     '--mermaid': 'mermaid', '-h': 'help', '--help': 'help', '--quiet': 'quiet', '--upgrade': 'upgrade', '--planned': 'planned',
-    '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp', '--npx': 'npx' };
+    '--diff': 'diff', '--force': 'force', '--baseline-write': 'baselineWrite', '--no-baseline': 'noBaseline', '--hooks': 'hooks', '--write': 'write', '--open': 'open', '--mcp': 'mcp', '--npx': 'npx', '--unresolved': 'unresolved', '--verbose': 'verbose' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--') { opts._.push(...argv.slice(i + 1)); break; } // everything after is text (comment, answer)
@@ -1838,21 +1844,21 @@ export function main(argv, io = process) {
         say(`baseline written: ${n} findings in ${slash(path.relative(process.cwd(), path.join(root, BASELINE_FILE))) || BASELINE_FILE}`);
         return 0;
       }
-      const r = check(root, projectRoot, { planned: opts.planned, baseline: !opts.noBaseline });
+      const r = check(root, projectRoot, { planned: opts.planned, verbose: opts.verbose, baseline: !opts.noBaseline });
       if (opts.sarif) {
         const prefix = git(projectRoot, 'rev-parse', '--show-prefix') || '';
         const file = typeof opts.sarif === 'string' ? opts.sarif : 'specdoctor.sarif';
         const text = sarifText(r, { pagesDir: slash(path.relative(projectRoot, root)), codeBase: prefix.replace(/\/+$/, '') });
         if (file === '-') io.stdout.write(text); else { fs.writeFileSync(file, text); note(`sarif written: ${file}`); }
       }
-      if (opts.json) say(JSON.stringify({ ok: r.ok, errors: r.errors, warnings: r.warnings, ...(opts.planned ? { info: r.info } : {}), ...(r.known ? { known: r.known, fixed: r.fixed } : {}) }, null, 2));
+      if (opts.json) say(JSON.stringify({ ok: r.ok, errors: r.errors, warnings: r.warnings, ...(opts.planned || opts.verbose ? { info: r.info } : {}), ...(r.known ? { known: r.known, fixed: r.fixed } : {}) }, null, 2));
       else if (!(opts.sarif === '-')) {
         const label = { error: 'ERROR', warning: 'WARN', info: 'INFO' };
         for (const f of [...r.errors, ...r.warnings, ...r.info]) say(`${label[f.level]} ${f.file}: ${f.message}`);
         for (const f of r.known || []) say(`INFO ${f.file}: known: ${f.message}`);
         for (const k of r.fixed || []) say(`INFO fixed, remove from baseline: ${k} (run: specdoc check --baseline-write)`);
         if (r.staleCount) say(`${r.staleCount} pages changed since stamped (specdoc stale)`);
-        say(`${r.pageCount} pages, ${r.errors.length} errors, ${r.warnings.length} warnings${opts.planned ? `, ${r.info.length} info` : ''}${r.known ? `, ${r.known.length} baselined${r.fixed.length ? `, ${r.fixed.length} fixed` : ''}` : ''}`);
+        say(`${r.pageCount} pages, ${r.errors.length} errors, ${r.warnings.length} warnings${opts.planned || opts.verbose ? `, ${r.info.length} info` : ''}${r.known ? `, ${r.known.length} baselined${r.fixed.length ? `, ${r.fixed.length} fixed` : ''}` : ''}`);
       }
       return r.ok ? 0 : 1;
     }
