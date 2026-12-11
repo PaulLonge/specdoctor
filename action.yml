@@ -1,0 +1,31 @@
+name: specdoctor
+description: Check design pages against the code. Failing facts and broken boundaries fail the job; "changed since stamped" is only a warning.
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  path:
+    description: Project root (the folder that holds your code and the pages folder).
+    default: '.'
+  pages:
+    description: Pages folder, relative to path.
+    default: docs/pages
+  fail-on:
+    description: 'error (default): only errors fail. warning: any warning fails too, including changed-since-stamped. none: never fail.'
+    default: error
+  node-version:
+    description: Node version to run specdoctor with (22 or newer).
+    default: '22'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: specdoctor check
+      shell: bash
+      env:
+        SD_PATH: ${{ inputs.path }}
+        SD_PAGES: ${{ inputs.pages }}
+        SD_FAIL_ON: ${{ inputs.fail-on }}
+      run: node "${{ github.action_path }}/lib/ci.mjs" --path "$SD_PATH" --pages "$SD_PAGES" --fail-on "$SD_FAIL_ON"

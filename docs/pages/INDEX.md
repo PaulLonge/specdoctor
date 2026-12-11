@@ -15,7 +15,7 @@
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 
-## built (39)
+## built (40)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -29,6 +29,7 @@
 | [coverage](coverage.md) |  | coverage: code no page describes | Lists the files under coverage.src that no non-retired page claims, and code left behind by retired pages; a report, never a gate. |
 | [decisions-from-chat](decisions-from-chat.md) |  | Decisions from chat | Optional: finds what the human said that reads like a decision, quoted verbatim, and asks the agent to make decision pages. |
 | [facts](facts.md) |  | Facts: this is still true | A ```facts block holds one checkable claim per line; check proves each against the code on every run. |
+| [github-action](github-action.md) |  | GitHub Action: check in pull requests | action.yml runs specdoctor check on a repo in CI, annotates the page files and writes a job summary; only errors fail. |
 | [hooks](hooks.md) |  | Claude Code hooks: pages arrive, edits are owed | SessionStart gives the overview, PostToolUse brings the pages claiming a file and marks edits owed, Stop sends the agent back once. |
 | [import-graph](import-graph.md) |  | The import graph | Which file imports which, read with regexes (JS/TS, Python, HTML, CSS, Rust, Java, Scala, Kotlin, Go, C/C++), or with the project's own TypeScript and Python ast under parsers "auto". |
 | [index-and-list](index-and-list.md) |  | INDEX.md, list and index --json | index writes a deterministic INDEX.md (one table per status); list and index --json give the same records to tools. |
