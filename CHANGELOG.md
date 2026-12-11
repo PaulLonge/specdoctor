@@ -14,6 +14,19 @@ Cold start: plug specdoctor into an existing project with one command; the pages
   one note per session suggesting a page (SessionStart keeps the candidates; the edit costs one `git log` of that file).
 - **Overview**: `Area pages: N of M written` while any area page is still a draft.
 
+**The layered overview**: the agent can say what is going on in a project of any size.
+
+- `overview` (and the SessionStart hook) holds to 600 tokens at most whatever the project's size, shrinking its limits step by
+  step when it would run over. Up to 12 areas still print one line each; past that, the areas that matter now get a line (owed
+  work first, then files committed in the last 14 days, then size) and the rest are named on one line with their file counts.
+  Each area line says what is owed and changed there. It ends with how to open an area.
+- `overview <area> [--json]`, and the MCP `overview` tool with `area`: one area in about 500 tokens: its purpose (specdoc.json
+  or its `type: area` page), folders with file counts (a big area's sub-folders, found under a wrapper folder), pages (owed first,
+  then by how recently their code changed), owed and planned work there, uses / used by with import counts, recent changes. The
+  name may be an area, one of its folders or a path inside it; an unknown name lists the close ones.
+- `areaCard(model, name, { short: true })` gives a 150-token form of the same, for a hook to hand an agent entering an area.
+- The model gains `recent` (one 14-day git log). VRD session start stays about 1.1-1.3 s.
+
 ## 1.1.1 — 2026-12-11
 
 Session start in big projects. Turning the hooks on in five real repos showed the session-start overview taking 5 to 27 s (the

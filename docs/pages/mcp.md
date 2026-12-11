@@ -5,7 +5,7 @@ status: built
 summary: `specdoc mcp` is a read-only MCP server over stdio (JSON-RPC by hand): overview, pages for a file, a page, lists, search, check and areas.
 area: agent
 links: [package@5bb134d7, decision-borrow-from-competitors@9a0ad7cf, hooks@6308a1fb, agents-setup@569c8b57, decision-node-builtins-only@7176eaf9]
-code: [lib/mcp.mjs@aee2ce2e]
+code: [lib/mcp.mjs@4be01d55]
 ---
 From [[decision-borrow-from-competitors]]: an agent that is not Claude Code (Cursor, Codex, anything with MCP) has no hooks
 ([[hooks]]), so it asks. `node specdoc.mjs mcp [--root ..] [--project ..]` speaks MCP protocol 2025-06-18 over stdin/stdout, one
@@ -13,7 +13,7 @@ JSON-RPC message per line, written by hand (no SDK: [[decision-node-builtins-onl
 `tools/list`, `tools/call` and ignores notifications. Unknown method: error -32601; malformed JSON: -32700. Only JSON-RPC reaches
 stdout; logs go to stderr. A tool that fails returns `isError: true`, not a protocol error. Pages are re-read on every call.
 
-**Tools** (all read-only): `overview` (call first), `pages_for_file` (before touching a file), `read_page` (text plus fact
+**Tools** (all read-only): `overview` (call first; with `area`, one area: [[layered-overview]]), `pages_for_file` (before touching a file), `read_page` (text plus fact
 results), `list_pages` (status, type, area), `search_pages` (top 20), `check` (errors and warnings as data), `areas` (with the unresolved-import and unparsed-file counts: [[unresolved-imports]]).
 Results are text plus `structuredContent`.
 
@@ -28,6 +28,7 @@ simplest form for projects that do not vendor it ([[package]]). `serverInfo.vers
 ```facts
 lib/mcp.mjs: PROTOCOL_VERSION = '2025-06-18'
 lib/mcp.mjs: has "name: 'overview',"
+lib/mcp.mjs: has "areaCard(model, String(a.area)"
 lib/mcp.mjs: has "name: 'pages_for_file',"
 lib/mcp.mjs: has "name: 'read_page',"
 lib/mcp.mjs: has "name: 'list_pages',"
