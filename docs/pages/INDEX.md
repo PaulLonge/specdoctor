@@ -85,10 +85,11 @@
 | [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
 | [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs setup, overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage and prune. |
 
-## planned (4)
+## planned (5)
 
 | id | type | title | summary |
 |---|---|---|---|
+| [index-merge-union](index-merge-union.md) |  | INDEX.md never conflicts on merge | setup marks the generated INDEX.md `merge=union` in .gitattributes, so branch merges never stop on it; check's stale-index warning says to regenerate. |
 | [principle-pages](principle-pages.md) |  | Principle pages: delivered with files, never owed | A craft rule that governs files (type: principle) arrives when they are read, but an edit does not owe it a re-read. |
 | [range-facts](range-facts.md) |  | Range facts on project-written reports | `path.json: key <= n`, `>=`, `between a b`, so a metric a project's own audit writes can be a fact. |
 | [setup-flat-root](setup-flat-root.md) |  | Setup proposes areas for a flat root | When most code sits in the root (19 modules in stickfigure-lab), setup should propose import clusters as areas, not one `root`. |
