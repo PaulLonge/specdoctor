@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-23
+
+- **The rules block is half as long** (8 rules, was 11): every session loads it, and the hooks already say the rest when it matters. Run
+  `specdoc init --rules CLAUDE.md` again (and `--agents agents-md` where used).
+
 ## 1.3.0 — 2026-12-23
 
 - **To-do lists** (`docs/todo/YYYY-MM-DD-what.md`): one dated file of tick boxes per piece of work. `specdoc todo` counts them and gathers

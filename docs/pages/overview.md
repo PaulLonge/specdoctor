@@ -7,7 +7,7 @@ area: model
 links: [decision-trust-not-a-lens@0bb30485, layered-overview@e33a8d57]
 code: [lib/overview.mjs@3a6c3399]
 ---
-The SessionStart hook loads it; other agents get it from the rules block (rule 11). **Progress** is how much of what is planned
+The SessionStart hook loads it; other agents get it from the rules block (rule 8). **Progress** is how much of what is planned
 exists (built, on-preview or live of all non-retired pages). **Trust** is how much of what exists is proved now: confirmed,
 changed since stamped, wrong (a fact fails) or never proved. The project name comes from the origin remote (so a worktree is not
 named after its branch), the line from `project.about`, `package.json` or the README. Code files owed a page leave out tests and a

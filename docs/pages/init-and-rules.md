@@ -4,13 +4,13 @@ title: init and the rules block
 status: built
 summary: init sets up the pages root, specdoc.json and INDEX.md, writes the rules block into CLAUDE.md, and keeps the tool LF.
 area: core
-code: [specdoc.mjs#init@8927a909, specdoc.mjs#guessCoverage@dc86b65c, specdoc.mjs#toolCommand@0f080ab0, specdoc.mjs#writeRules@132d5c92, specdoc.mjs#RULES@7d3b84cf, specdoc.mjs#gitignoreState@9e5583cd, specdoc.mjs#installKind@07235ed0]
+code: [specdoc.mjs#init@8927a909, specdoc.mjs#guessCoverage@dc86b65c, specdoc.mjs#toolCommand@0f080ab0, specdoc.mjs#writeRules@132d5c92, specdoc.mjs#RULES@995786d3, specdoc.mjs#gitignoreState@9e5583cd, specdoc.mjs#installKind@07235ed0]
 ---
 `init --rules CLAUDE.md` (other agents: [[agents-setup]]) never overwrites: it creates `docs/pages/`, `specdoc.json` (coverage src guessed from where the code is:
 the top-level folders and root files holding code, minus docs, examples, tests, root config and a vendored specdoc; `src`, `lib`,
 `app` when there is no code yet; test globs go in `ignore`) and `INDEX.md`, then writes the rules between `<!-- specdoc:rules -->` markers (appended, or replaced on a re-run, line
 endings kept). The Tool line is the command from the project root: `node <path>/specdoc.mjs` when vendored, `npx specdoc` when installed from npm into the project, `npx -y specdoctor` when run from the npx cache, `specdoc` when installed globally (`npm install -g specdoctor`: one copy for every project, updated once; the hooks then run `specdoc` from the PATH); a non-default root adds `--root`. `check` warns when the block
-differs from the current rules. A `.gitattributes` line keeps the tool's `.mjs` files LF unless one already does. In a git
+differs from the current rules. The block is loaded into every session, so it stays short (8 rules since 1.3.1, was 11): what the hooks say at the moment it matters is not repeated there. A `.gitattributes` line keeps the tool's `.mjs` files LF unless one already does. In a git
 project it also adds `.specdoctor/` to `.gitignore`: the map, trail, comments and `serve.json` are local state. A rules file that
 git ignores gets a `WARN` line: the block would never be committed.
 

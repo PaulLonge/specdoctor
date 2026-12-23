@@ -23,5 +23,5 @@ specdoc.mjs: has "export const STATUSES = ['planned', 'sketch', 'built', 'on-pre
 specdoc.mjs#staleEntries: has "if (p.status === 'sketch') return out;"
 specdoc.mjs#check: has "else if (p.status === 'sketch' && !f.ok) add('warning', p, `fact fails:"
 lib/map.js: has "var STATUS = ['live', 'on-preview', 'built', 'sketch', 'planned', 'dropped', 'superseded'];"
-specdoc.mjs#RULES: has "`status: sketch`, which may claim code but is never owed a re-read."
+specdoc.mjs#RULES: has "(`sketch` for an experiment)"
 ```

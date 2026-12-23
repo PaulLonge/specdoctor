@@ -126,7 +126,7 @@ test('setup: the rules go where the agents read them; hooks only with .claude/ o
   // AGENTS.md only: the block (with the no-hooks rule) there, no CLAUDE.md, no hooks
   p = proj({ ...CODE, 'AGENTS.md': '# Agents\n' });
   const r = p.run(['setup']);
-  assert.match(p.read('AGENTS.md'), /12\. \*\*No hooks here/);
+  assert.match(p.read('AGENTS.md'), /9\. \*\*No hooks here/);
   assert.ok(!p.has('CLAUDE.md'), 'no CLAUDE.md written when another agent file exists');
   assert.ok(!p.has('.claude/settings.json'), 'no hooks without Claude Code');
   assert.match(r.out, /Next: .*overview your agent reads at session start/);

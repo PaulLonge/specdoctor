@@ -1079,7 +1079,7 @@ test('init --rules: appends to a CRLF file keeping CRLF, re-run is a no-op, repl
   assert.match(p.run('init', '--rules', 'CLAUDE.md').out, /^left alone docs\/pages\/specdoc\.json\n[\s\S]*^rules block up to date in CLAUDE\.md$/m);
   assert.equal(claude(), once);
   // edited inside the markers: check warns, init --rules puts the current text back and keeps everything around it
-  put(p, 'CLAUDE.md', once.replace('Keep pages small', 'Keep pages tiny') + 'After the block.\r\n');
+  put(p, 'CLAUDE.md', once.replace('Keep pages under', 'Keep pages over') + 'After the block.\r\n');
   const stale = p.run('check');
   assert.equal(stale.code, 0);
   assert.deepEqual(lines(stale.out), ['WARN specdoc.json: rules block in CLAUDE.md is out of date (run: specdoc init --rules CLAUDE.md)']);
@@ -1101,8 +1101,8 @@ test('rules prints the block with <root> and <tool> filled in from the project r
   assert.equal(r.code, 0);
   assert.equal(r.out, RULES_FOR(p) + '\n');
   assert.ok(!/<root>|<tool>/.test(r.out));
-  assert.match(r.out, /^Design lives in `docs\/pages\/` as small pages/m);
-  assert.match(r.out, /^1\. \*\*Page before code\.\*\* .*\(INDEX\.md or `specdoc list --json`\)/m); // v5: the command is named once
+  assert.match(r.out, /^Design lives in `docs\/pages\/`, one small page per thing/m);
+  assert.match(r.out, /^1\. \*\*Page before code\.\*\* .*\(INDEX\.md or `specdoc list --json`\)/m);
   assert.match(r.out, /^Tool: `node \S+specdoc\.mjs` \(below: `specdoc`\)\.$/m);
   assert.equal(r.out.split('specdoc.mjs`').length, 2, 'the tool path appears once');
   assert.match(r.out, /`path#symbol`, not the whole file/);
@@ -1616,7 +1616,7 @@ test('init --agents agents-md: fresh write, merge into existing AGENTS.md, re-ru
   put(p, 'AGENTS.md', '# Agents\nBuild with make.\n');
   assert.match(p.run('init', '--agents', 'agents-md').out, /^appended rules block to AGENTS\.md$/m);
   assert.equal(readAt(p, 'AGENTS.md'), `# Agents\nBuild with make.\n\n${AGENT_BLOCK(p)}\n`);
-  put(p, 'AGENTS.md', readAt(p, 'AGENTS.md').replace('Keep pages small', 'Keep pages tiny') + 'Tail.\n');
+  put(p, 'AGENTS.md', readAt(p, 'AGENTS.md').replace('Keep pages under', 'Keep pages over') + 'Tail.\n');
   assert.deepEqual(lines(p.run('check').out), ['WARN specdoc.json: rules block in AGENTS.md is out of date (run: specdoc init --rules AGENTS.md)']);
   assert.match(p.run('init', '--agents', 'agents-md').out, /^updated rules block in AGENTS\.md$/m);
   assert.equal(readAt(p, 'AGENTS.md'), `# Agents\nBuild with make.\n\n${AGENT_BLOCK(p)}\nTail.\n`);
