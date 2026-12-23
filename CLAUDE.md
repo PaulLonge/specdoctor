@@ -3,7 +3,7 @@
 specdoctor (`specdoc.mjs` plus `lib/`) keeps a folder of small design pages honest: each page has a status, claims the code it
 describes, and carries a facts block that `check` proves against the code; it also draws a map of the project, serves it live, and
 carries comments between the human and the agent. Node 22+ built-ins only: no npm dependencies, no build step. Run the tests with
-`node --test *.test.mjs`. Work-state lives in `.claude/STATE.md`; the design of specdoctor itself lives in its own pages (below).
+`node --test *.test.mjs`. Work-state lives in `.claude/STATE.md` (gitignored, this repo is public: write lasting things in pages or `docs/todo/`); the design of specdoctor itself lives in its own pages (below).
 
 <!-- specdoc:rules -->
 ## Design pages (specdoc)

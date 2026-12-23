@@ -1,3 +1,5 @@
 node_modules/
 .claude/worktrees/
 .specdoctor/
+# Work state stays on this machine: the repo is public
+.claude/STATE.md
