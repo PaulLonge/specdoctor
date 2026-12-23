@@ -385,6 +385,19 @@ specdoc close <id>
   as a stamped link). The map reloads itself when files change, keeping your place, and waits while you are typing.
   The static file (`specdoc map`) has the same panel with **Copy for Claude** instead: the note, plan or link as text to paste.
 
+## To-do lists: what is open, and what waits on you
+
+A state file that lists open work grows into a log. Instead each piece of work gets one dated file, `docs/todo/2026-11-19-overnight-run.md`:
+
+```markdown
+# Overnight run
+- [x] Draw the gym props
+- [ ] Watch the first render
+- [ ] Sam: pick a title
+```
+
+`specdoc todo` counts the boxes, so no count is typed by hand, and gathers everything that waits on the human (`"human": "Sam"` in `specdoc.json`, or items starting `human:`) as one numbered list. The SessionStart hook names the unfinished lists; Stop says once when a list is finished, so it is deleted (git keeps it); `check` warns about finished, undated and empty lists.
+
 ## Stamps: know when a page has drifted
 
 A page says what it depends on: other pages (`links:`) and code or data files (`code:`). Each entry can carry a **stamp**, the first 8 hex characters of a SHA-256 of what the entry pointed at when someone last read it against this page:
@@ -530,7 +543,7 @@ node specdoc.mjs <command> [--root <pages dir>] [--project <dir>] ...
 
 - `--root` is the pages folder; default `docs/pages` (relative to where you run it).
 - The project root (for `code:` paths) is the nearest folder above the pages root holding `.git`; if there is none, the nearest holding `package.json`. `--project <dir>` overrides.
-- Optional `specdoc.json` in the pages root: `maxWords` (default 900), `orderKey` (default `order`), `switches` (path from the project root), `coverage` (see below). Unknown keys are a warning.
+- Optional `specdoc.json` in the pages root: `maxWords` (default 900), `orderKey` (default `order`), `switches` (path from the project root), `coverage` (see below), `human` (the name to-do items wait on). Unknown keys are a warning.
 
 ### check [--json] [--planned]
 
@@ -661,7 +674,8 @@ Design lives in `docs/pages/` as small pages, one thing each; `docs/pages/INDEX.
 6. **"Changed since stamped"** means re-read the page against the change, fix it, then stamp. Never stamp without reading.
 7. **Keep pages small** (under ~300 words); point at code instead of copying it; numbers that must be stated go in facts.
 8. **Handing work to another AI or a person:** `specdoc pack <ids>` (or `--brief <name>`, `--since <date>`). Packs are regenerated, never saved as docs.
-9. **Work-state files** (STATE.md and the like) hold only what is in flight. What is built, live, planned or dropped is the index, not a list there.
+9. **Open work is to-do lists**, one dated file per piece of work: `docs/todo/YYYY-MM-DD-what.md`, tick boxes, items for the human starting with their name
+   (`- [ ] Sam: pick a name`). STATE.md only points at them; never type a count, `specdoc todo` counts. A finished list is deleted (git keeps it).
 10. `specdoc check` runs with the tests; errors fail them. `specdoc coverage` lists code no page describes: give new code a page.
 11. **Start from the overview** (`specdoc overview`; the hooks load it, and bring a file's pages when it is read). A new code file is claimed by
    a page when it is created; an edited file leaves its pages owed until they are re-read and stamped. The map: `specdoc map`.

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { parseBoundary, evalBoundary, projectModel, projectFiles, sourceFiles, exemptFilter, rankFiles, codeFiles, CHURN_DAYS } from './lib/project.mjs';
 import { runV6, V6_COMMANDS, installHooks, installMcp } from './lib/cli.mjs';
 import { trailAppend } from './lib/trail.mjs';
+import { readTodos, todoProblems } from './lib/todo.mjs';
 import { loadBaseline, applyBaseline, writeBaseline, BASELINE_FILE } from './lib/baseline.mjs';
 import { sarifText } from './lib/sarif.mjs';
 import { codeFamily, codeText } from './lib/codetext.mjs';
@@ -24,7 +25,7 @@ const TERM_KEYS = ['teaches', 'uses'];
 const SINGLE_KEYS = [...REQUIRED, 'verified', 'superseded_by', 'type', 'area'];
 const KNOWN_KEYS = [...SINGLE_KEYS, ...LIST_KEYS, ...TERM_KEYS, 'switch']; // plus the order key (specdoc.json orderKey)
 const BRIEF_KEYS = ['title', 'ids', 'depth', 'full', 'data'];
-const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project', 'hooks'];
+const CONFIG_KEYS = ['maxWords', 'orderKey', 'switches', 'coverage', 'rules', 'areas', 'aliases', 'parsers', 'llm', 'decisions', 'map', 'entries', 'mapIgnore', 'project', 'hooks', 'human'];
 const ACTIVE = ['live', 'built', 'on-preview'];
 const GONE = ['dropped', 'superseded'];
 const INDEX_FILE = 'INDEX.md';
@@ -1009,6 +1010,10 @@ export function loadConfig(root) {
     if (!['off', 'agent', 'api'].includes(route)) bad('llm must be false, "agent", "api" or { "route": "agent" | "api", "model": "...", "keyEnv": "...", "workspaceEnv": "..." }');
     config.llm = { ...(isObj(v) ? v : {}), route };
   }
+  if (data.human !== undefined) {
+    if (typeof data.human !== 'string' || !data.human.trim()) bad('human must be a name (to-do items starting "Name:" wait on them)');
+    config.human = data.human.trim();
+  }
   if (data.decisions !== undefined) {
     if (typeof data.decisions !== 'boolean') bad('decisions must be true or false');
     config.decisions = data.decisions;
@@ -1116,6 +1121,7 @@ export function check(root, projectRoot, opts = {}) {
   let staleCount = 0;
   let rctx = null; // the relevance context, made on the first stale entry (it asks git once)
   const model = projectModel(root, projectRoot, config, pages);
+  for (const t of todoProblems(readTodos(root, projectRoot, config))) findings.push(finding('warning', t.file, null, t.msg));
   for (const k of config.unknown) findings.push(finding('warning', CONFIG_FILE, null, `unknown key "${k}"`));
   for (const f of config.rules) {
     const problem = rulesProblem(path.resolve(projectRoot, f), projectRules(root, projectRoot, f));
@@ -1508,7 +1514,8 @@ export const RULES = [
   '6. **"Changed since stamped"** means re-read the page against the change, fix it, then stamp. Never stamp without reading.',
   '7. **Keep pages small** (under ~300 words); point at code instead of copying it; numbers that must be stated go in facts.',
   '8. **Handing work to another AI or a person:** `specdoc pack <ids>` (or `--brief <name>`, `--since <date>`). Packs are regenerated, never saved as docs.',
-  '9. **Work-state files** (STATE.md and the like) hold only what is in flight. What is built, live, planned or dropped is the index, not a list there.',
+  '9. **Open work is to-do lists**, one dated file per piece of work: `<todo>/YYYY-MM-DD-what.md`, tick boxes, items for the human starting with their name',
+  '   (`- [ ] Sam: pick a name`). STATE.md only points at them; never type a count, `specdoc todo` counts. A finished list is deleted (git keeps it).',
   '10. `specdoc check` runs with the tests; errors fail them. `specdoc coverage` lists code no page describes: give new code a page.',
   '11. **Start from the overview** (`specdoc overview`; the hooks load it, and bring a file\'s pages when it is read). A new code file is claimed by',
   '   a page when it is created; an edited file leaves its pages owed until they are re-read and stamped. The map: `specdoc map`.',
@@ -1529,7 +1536,7 @@ export function agentTargets(list) {
   for (const n of names) if (!AGENT_TARGETS[n]) throw new UsageError(`--agents: unknown agent "${n}" (use claude, agents-md (codex, jules, amp), cursor or all)`);
   return [...new Set(names)].map((n) => ({ file: AGENT_TARGETS[n], head: n === 'cursor' ? CURSOR_HEAD : '' }));
 }
-export const rulesText = (root, tool) => RULES.replaceAll('<root>', root).replaceAll('<tool>', tool);
+export const rulesText = (root, tool) => RULES.replaceAll('<root>', root).replaceAll('<todo>', path.posix.join(path.posix.dirname(root), 'todo')).replaceAll('<tool>', tool);
 const RULES_OPEN = '<!-- specdoc:rules -->';
 const RULES_CLOSE = '<!-- /specdoc:rules -->';
 const RULES_BLOCK = /<!-- specdoc:rules -->[\s\S]*?<!-- \/specdoc:rules -->/;
@@ -1974,6 +1981,7 @@ v7:
   comments [--all] [--json]            open comments (--all adds answered and closed)
   answer <id> <text...> | close <id>   answer a comment (status answered), or close the thread
   usage [--json]                       per page: times delivered to the agent, owed, stamped (and stamps that changed nothing)
+  todo [--json]                        the to-do lists (docs/todo/): done/total each, then all that waits on the human, numbered
   prune [--days N] [--json]            suggestions only: pages not delivered or owed in N days (default 42), small pages to merge`;
 
 function parseArgs(argv) {

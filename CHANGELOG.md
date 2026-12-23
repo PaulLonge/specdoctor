@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — 2026-12-23
+
+- **To-do lists** (`docs/todo/YYYY-MM-DD-what.md`): one dated file of tick boxes per piece of work. `specdoc todo` counts them and gathers
+  what waits on the human (`"human"` in `specdoc.json`) as one numbered list. SessionStart names the unfinished lists, Stop asks once for a
+  finished one to be deleted, `check` warns about finished, undated and empty lists.
+- **Rule 9** in the rules block now says so. After updating, run `specdoc init --rules CLAUDE.md` (and `--agents agents-md` where used).
+
 ## 1.2.1 — 2026-12-11
 
 - A global install (`npm install -g specdoctor`) is now a first-class way to run it: init, setup and the hooks write plain `specdoc` (from the PATH), so one `npm update -g specdoctor` updates every project and no copy lives in the repo. `init --mcp` writes `specdoc mcp` for it.

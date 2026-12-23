@@ -2,7 +2,7 @@
 
 # Index
 
-## live (15)
+## live (16)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -16,13 +16,14 @@
 | [decision-map-look](decision-map-look.md) | decision | Decision: the map's look | Skins for style (10 Dec), then v7: plain and readable, the contour redesign dropped; effort on what the map does; since 11 Dec only paper and night remain. |
 | [decision-name-specdoctor](decision-name-specdoctor.md) | decision | Decision: the name is specdoctor | Paul chose specdoctor (of specdoctor / specdoc / driftstop) on 10 Dec 2026; the file is still specdoc.mjs. |
 | [decision-node-builtins-only](decision-node-builtins-only.md) | decision | Decision: Node built-ins only | specdoctor has no npm dependencies and no build step: copy specdoc.mjs and lib/ into a project and run it with Node 22+. |
+| [decision-open-work-too](decision-open-work-too.md) | decision | Decision: specdoctor covers open work too, not only design pages | What is unfinished and what waits on the human is part of "easy to ask what's going on"; it lives in dated to-do lists the tool counts, and length limits on state files are a separate global hook. |
 | [decision-optional-switches](decision-optional-switches.md) | decision | Decision: installs and the model are optional switches | Real parsers and the model are allowed, but as switches that are off by default, so the public repo stays install-free. |
 | [decision-owed-that-means-something](decision-owed-that-means-something.md) | decision | Decision: make owed pages rare, specific and cheap, and show which pages earn their keep (built at once, not in phases) | Fix the two weak points named in decision-use-before-posting together - stamps becoming a ritual and costing re-reads, and page sprawl - before the hooks go on in Paul's repos. |
 | [decision-publish-and-polish](decision-publish-and-polish.md) | decision | Decision: publish on npm and the MCP registry; polish the GitHub page | Publish specdoctor to npm and list the MCP server in the registries; set the repo description and topics, tag v1; add a demo GIF, badges, CONTRIBUTING, a roadmap and unresolved-import reporting. |
 | [decision-trust-not-a-lens](decision-trust-not-a-lens.md) | decision | Decision: trust is specdoctor's business, not the reader's | The map does not show trust states; one quiet "being re-checked" mark is all a reader sees. |
 | [decision-use-before-posting](decision-use-before-posting.md) | decision | Decision: use it on my own projects before posting; the thesis is keeping docs accurate as you go | Paul holds off the Reddit post and runs specdoctor's hooks in his own repos first. The thesis is upkeep, not "docs help"; the public trials measured stale vs accurate docs, not upkeep. |
 
-## built (58)
+## built (59)
 
 | id | type | title | summary |
 |---|---|---|---|
@@ -79,11 +80,12 @@
 | [survey-and-suggest](survey-and-suggest.md) |  | survey and suggest | survey drafts areas, page skeletons and proved facts for a project with few pages; suggest proposes facts for one page. |
 | [this-change](this-change.md) |  | This change | What this branch touched: files changed against the default branch (or the last 10 commits on it), uncommitted work, their pages. |
 | [time-slider](time-slider.md) |  | The time slider | Under the map, a slider (and play) shows each page's status at up to 24 points in git history; pages not yet written are faded. |
+| [todo-lists](todo-lists.md) |  | To-do lists: open work the tool counts | One dated file of tick boxes per piece of work in docs/todo/; `specdoc todo` counts them and gathers what waits on the human; hooks show open lists and ask for finished ones to be deleted. |
 | [trail](trail.md) |  | The trail: where the agent is | One JSON line per agent step in .specdoctor/trail.jsonl, written by the hooks and stamp, tailed by serve and shown on the map. |
 | [unresolved-imports](unresolved-imports.md) |  | What the graph could not read | Every import is resolved, external or unresolved, and code files in unparsed languages are counted, so a clean boundary is not read as a complete one. |
 | [usage](usage.md) |  | specdoc usage: which pages reach the agent | A plain table of the usage counters per page and one honest line on stamps, e.g. "re-stamps that changed nothing 31 of 40". |
 | [usage-counters](usage-counters.md) |  | Usage counters that outlive the trail | .specdoctor/usage.json counts, per page, how often it reached the agent, was owed and was stamped (and whether the stamp changed the page), plus which pages arrive together. |
-| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs setup, overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage and prune. |
+| [v6-commands](v6-commands.md) |  | The v6 and v7 commands | lib/cli.mjs runs setup, overview, areas, survey, suggest, decisions, map, hook, comment(s), answer, close, serve, which, mcp ([[mcp]]), usage, prune and todo. |
 
 ## planned (5)
 
